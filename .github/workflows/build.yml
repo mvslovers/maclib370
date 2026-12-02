@@ -1,18 +1,20 @@
-# Build and check the packages on every PR and push to main (#3); release.yml
-# calls it with the tag's version.
+# Build and check the packages on every PR and push to main and next (#3);
+# release.yml calls it with the tag's version.
 #
-#   verify   tools/extract.py --verify: every member against MANIFEST.tsv
-#   package  tools/package.py (fails on a name both libraries carry, compared
-#            without case), tools/checkpkg.sh, the Homebrew formula renders,
-#            and tools/smoke.sh with the latest released as370: no -I through
-#            the maclib370 slot (cc370 1.6.0 on), a control without it, and
+#   verify   tools/extract.py --verify: every member of every system against
+#            its MANIFEST.tsv
+#   package  tools/package.py (fails on a name two libraries of one system
+#            carry, compared without case), tools/checkpkg.sh, the Homebrew
+#            formula renders, and tools/smoke.sh with the latest released
+#            as370: no -I through the maclib370 slot (skipped while that
+#            as370 only knows the 1.x layout, #9), a control without it, and
 #            -I (#6)
 
 name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, next]
   pull_request:
   workflow_call:
     inputs:
@@ -86,7 +88,7 @@ jobs:
         run: |
           mkdir -p unpacked
           tar xzf "dist/maclib370-${{ steps.pkg.outputs.version }}.tar.gz" -C unpacked
-          sh tools/smoke.sh "$AS370" unpacked/macros
+          sh tools/smoke.sh "$AS370" unpacked/mvs/macros
 
       - name: Keep the packages
         uses: actions/upload-artifact@v4

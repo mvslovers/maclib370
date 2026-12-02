@@ -1,4 +1,4 @@
-# maclib370 -- written by tools/extract.py, do not edit
+# maclib370 mvs -- written by tools/extract.py, do not edit
 # maclib: SYS1.MACLIB from dasd/tk5res.390, volume sha256 449ae2385610f61e3b1428adc8b0351675989556edbdef0e474c8a5d66b6ef08
 # amodgen: SYS1.AMODGEN from dasd/tk5dlb.392, volume sha256 9f13dbaaadca89e2da31e6b83ee7f221c7cba08168d3242de41682e5c02caa20
 library	member	records	sha256_ebcdic	sha256_macro

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Extract maclib370 from the frozen TK5 DASD copy.
+"""Extract maclib370's MVS libraries from the frozen TK5 DASD copy.
 
     python3 tools/extract.py --frozen ~/MVSTK5-REF-frozen-20260911
     python3 tools/extract.py --unloaded DIR      # DIR/MACLIB, DIR/AMODGEN
@@ -19,10 +19,15 @@ file and checks it against that sum.
 The run fails, and writes nothing, if a member is not a whole number of 80-byte
 records or if the two libraries share a member name (they are installed into
 one directory).
+
+The result is mvs/maclib/, mvs/amodgen/ and mvs/MANIFEST.tsv.  --verify checks
+every system's MANIFEST.tsv (mvs/, and cms/ once it has one).
 """
-import argparse, hashlib, os, re, shutil, subprocess, sys, tempfile
+import argparse, glob, hashlib, os, re, shutil, subprocess, sys, tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SYSTEM = "mvs"
+MVS = os.path.join(ROOT, SYSTEM)
 
 # The input, pinned: MVSTK5-REF, frozen 2026-09-11 (SHA256SUMS of that copy).
 LIBS = (
@@ -78,21 +83,33 @@ def render(data):
 
 
 def verify():
-    """Re-encode every .macro file and check it against MANIFEST.tsv."""
-    bad = n = 0
-    for line in open(os.path.join(ROOT, "MANIFEST.tsv")):
-        if line.startswith("#") or line.startswith("library\t"):
-            continue
-        lib, name, recs, ebcdic, _ = line.rstrip("\n").split("\t")
-        text = open(os.path.join(ROOT, lib, name + ".macro"), "rb").read().decode("utf-8")
-        recs_ = text.split("\n")[:-1]
-        ok = all(len(r) == 80 for r in recs_) and len(recs_) == int(recs) and \
-            hashlib.sha256("".join(recs_).encode("cp037")).hexdigest() == ebcdic
-        bad += not ok; n += 1
-        if not ok:
-            print(f"verify: {lib}/{name}.macro does not re-encode to its EBCDIC sum")
-    print(f"verify: {n - bad} of {n} members re-encode to their EBCDIC SHA-256")
-    return 1 if bad or not n else 0
+    """Re-encode every .macro file and check it against its system's
+    MANIFEST.tsv; the member paths in a manifest are relative to its system
+    directory."""
+    manifests = sorted(glob.glob(os.path.join(ROOT, "*", "MANIFEST.tsv")))
+    if not manifests:
+        print("verify: no */MANIFEST.tsv")
+        return 1
+    rc = 0
+    for mf in manifests:
+        base = os.path.dirname(mf)
+        bad = n = 0
+        for line in open(mf):
+            if line.startswith("#") or line.startswith("library\t"):
+                continue
+            lib, name, recs, ebcdic, _ = line.rstrip("\n").split("\t")
+            text = open(os.path.join(base, lib, name + ".macro"), "rb").read().decode("utf-8")
+            recs_ = text.split("\n")[:-1]
+            ok = all(len(r) == 80 for r in recs_) and len(recs_) == int(recs) and \
+                hashlib.sha256("".join(recs_).encode("cp037")).hexdigest() == ebcdic
+            bad += not ok; n += 1
+            if not ok:
+                print(f"verify: {os.path.relpath(base, ROOT)}/{lib}/{name}.macro "
+                      "does not re-encode to its EBCDIC sum")
+        print(f"verify: {os.path.basename(base)}: {n - bad} of {n} members "
+              "re-encode to their EBCDIC SHA-256")
+        rc |= 1 if bad or not n else 0
+    return rc
 
 
 def main():
@@ -129,18 +146,18 @@ def main():
 
         # Everything checked; now replace the tree.
         for d, dsn, vol, want in LIBS:
-            out = os.path.join(ROOT, d)
+            out = os.path.join(MVS, d)
             if os.path.isdir(out):
                 shutil.rmtree(out)
             os.makedirs(out)
         rows = []
         for (d, name), (data, r) in sorted(rendered.items()):
-            open(os.path.join(ROOT, d, name + ".macro"), "wb").write(r)
+            open(os.path.join(MVS, d, name + ".macro"), "wb").write(r)
             rows.append(f"{d}\t{name}\t{len(data) // 80}\t{hashlib.sha256(data).hexdigest()}"
                         f"\t{hashlib.sha256(r).hexdigest()}\n")
 
-    with open(os.path.join(ROOT, "MANIFEST.tsv"), "w") as f:
-        f.write("# maclib370 -- written by tools/extract.py, do not edit\n")
+    with open(os.path.join(MVS, "MANIFEST.tsv"), "w") as f:
+        f.write("# maclib370 mvs -- written by tools/extract.py, do not edit\n")
         for d, dsn, vol, want in LIBS:
             f.write(f"# {d}: {dsn} from {vol}, volume sha256 {want}"
                     f"{'' if mode == 'frozen' else ' (NOT checked: --unloaded)'}\n")

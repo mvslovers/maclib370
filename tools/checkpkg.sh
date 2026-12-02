@@ -1,8 +1,10 @@
 #!/bin/sh
 # checkpkg.sh DIST VERSION - check the artifacts tools/package.py made (#3).
 #
-# Needs dpkg-deb and rpm (CI: Ubuntu).  The member count is taken from the
-# repository, not written down here.
+# Needs dpkg-deb and rpm (CI: Ubuntu).  The systems and their member counts are
+# taken from the repository, not written down here: every system directory
+# (mvs/, cms/) that has a library must be in the packages, in a directory of
+# its own, and no file may sit where two systems would share it.
 #
 # RC: 0 when every check passed, 1 otherwise; each check prints one line.
 
@@ -74,10 +76,31 @@ check "files outside the sysroot (rpm)" \
     "$(rpm -qp --qf '[%{FILEMODES:perms} %{FILENAMES}\n]' "$RPM" 2>/dev/null \
        | awk '/^-/ {print $2}' | grep -vc "^/$SYS/")" "0"
 
-members=$(find "$ROOT/maclib" "$ROOT/amodgen" -name '*.macro' | wc -l | tr -d ' ')
-check "tarball members = repository members" \
-    "$(echo "$t" | grep -c '^macros/[^/]*\.macro$')" "$members"
-for f in macros/GETMAIN.macro macros/CVT.macro MANIFEST.tsv README.md LICENSE; do
+for sys in mvs cms; do
+    [ -d "$ROOT/$sys" ] || continue
+    members=$(find "$ROOT/$sys" -name '*.macro' | wc -l | tr -d ' ')
+    [ "$members" -gt 0 ] || continue
+    check "tarball $sys members = repository members" \
+        "$(echo "$t" | grep -c "^$sys/macros/[^/]*\.macro\$")" "$members"
+    for f in VERSION MANIFEST.tsv; do
+        check "tarball has $sys/$f" "$(echo "$t" | grep -cx "$sys/$f")" "1"
+    done
+    check "metadata $sys version" \
+        "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["systems"][sys.argv[2]]["version"])' "$META" "$sys")" \
+        "$(tr -d '[:space:]' < "$ROOT/$sys/VERSION")"
+    got_sys=$((got_sys + 1))
+done
+check "at least one system packaged" "$([ "${got_sys:-0}" -gt 0 ] && echo yes)" "yes"
+# the systems never share a directory: no member outside <system>/macros/
+check "no macros/ at the top (old layout)" \
+    "$(echo "$t" | grep -c '^macros\(/\|$\)')" "0"
+check "no member outside <system>/macros/" \
+    "$(echo "$t" | grep '\.macro$' | grep -vc '^[a-z]*/macros/[^/]*\.macro$')" "0"
+check "tarball has mvs/macros/GETMAIN.macro" \
+    "$(echo "$t" | grep -cx 'mvs/macros/GETMAIN.macro')" "1"
+check "tarball has mvs/macros/CVT.macro" \
+    "$(echo "$t" | grep -cx 'mvs/macros/CVT.macro')" "1"
+for f in README.md LICENSE; do
     check "tarball has $f" "$(echo "$t" | grep -cx "$f")" "1"
 done
 echo "tarball: $(echo "$t" | wc -l | tr -d ' ') files"
