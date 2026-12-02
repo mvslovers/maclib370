@@ -1,0 +1,7 @@
+# The CMS libraries in the order of a GLOBAL MACLIB: the first library that
+# has a member of a name supplies it to cms/macros; the same-named members of
+# the others stay in their directory and are not installed.  tools/package.py
+# requires every library directory to be listed.
+cmslib
+dmsgpi
+osmacro

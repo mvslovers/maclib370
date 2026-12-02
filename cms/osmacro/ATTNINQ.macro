@@ -1,0 +1,211 @@
+         MACRO                                                          00400016
+&NAME    ATTNINQ  &GACB,&MODE=,&TYP=,&UNIT=,&MF=                   RSTB 00800016
+         LCLA  &MFL,&MFE,&MODNUM,&JMPNUM                           RSTB 01200016
+         LCLC  &NAMGACB,&NAMEM,&BRADDR,&CTYPE,&C0,&C1,&LIST        RSTB 01600016
+         LCLA  &TYPE                                               RSTB 02000016
+         LCLA  &SWITCH                                             RSTB 02400016
+&NAMEM   SETC  '&NAME'                                             RSTB 02800016
+.*0655,000000-999999                                               RSTB 03200016
+         AIF   (T'&MF EQ 'O').SFORM                                RSTB 03600016
+         AIF   (N'&MF EQ 2).EFORM                                  RSTB 04000016
+         AIF   ('&MF(1)' EQ 'L').LFORM                             RSTB 04400016
+.MFERR   IHBERMAC 35,,&MF               ERROR MSG FOR INVALID MF   RSTB 04800016
+         MEXIT                                                     RSTB 05200016
+.ER1     IHBERMAC  2                                               RSTB 05600016
+         MEXIT                                                     RSTB 06000016
+.EFORM   AIF   ('&MF(1)' NE 'E').MFERR                             RSTB 06400016
+&MFE     SETA  1                        SET E-FORM SWITCH          RSTB 06800016
+         AGO   .ANYFRM                                             RSTB 07200016
+.LFORM   ANOP                                                      RSTB 07600016
+&MFL     SETA  1                        SET L-FORM SWITCH          RSTB 08000016
+         AGO   .ANYFRM                                             RSTB 08400016
+.SFORM   AIF   (T'&GACB EQ 'O').ER1                                RSTB 08800016
+.ANYFRM  ANOP                                                      RSTB 09200016
+&NAMGACB SETC  '&GACB'                                             RSTB 09600016
+.TSTMOD  AIF   (T'&MODE EQ 'O').RMOD    TEST FOR NO MODE SPECIFIED RSTB 10000016
+         AIF   ('&MODE' EQ 'R').RMOD    TEST FOR RELINQUISH MODE   RSTB 10400016
+         AIF   ('&MODE' EQ 'W').WMOD    TEST FOR WAIT MODE         RSTB 10800016
+         AIF   ('&MODE' EQ 'CLEAR').CLMOD                          RSTB 11200016
+         AIF   (N'&MODE NE 2).MODERR                               RSTB 11600016
+         AIF   ('&MODE(1)' EQ 'C').CMOD      TEST FOR COND.MODE    RSTB 12000016
+.MODERR  IHBERMAC 180,MODE,R            ERROR MSG FOR INVALID MODE RSTB 12400016
+.RMOD    ANOP                           ASSUMES  R MODE            RSTB 12800016
+&MODNUM  SETA  1                                                   RSTB 13200016
+         AGO   .SETJMP                                             RSTB 13600016
+.WMOD    ANOP                                                      RSTB 14000016
+&MODNUM  SETA  2                        SET CODE FOR MODE          RSTB 14400016
+         AGO   .SETJMP                                             RSTB 14800016
+.CLMOD   ANOP                                                      RSTB 15200016
+&MODNUM  SETA  8                       SET CODE                    RSTB 15600016
+.SETJMP  ANOP                                                      RSTB 16000016
+&JMPNUM  SETA  10                                                  RSTB 16400016
+.SETUP   AIF   ('&MFL' EQ '1').FORML   MF=L                        RSTB 16800016
+         AIF   ('&MFE' EQ '1').FORME   MF=E                        RSTB 17200016
+.PARAM   CNOP  0,4                                                 RSTB 17600016
+         AIF   (T'&GACB EQ 'O').BROVER                             RSTB 18000016
+.GOON    AIF   ('&GACB'(1,1) EQ '(').REGACB                        RSTB 18400016
+.BROVER  ANOP                                                      RSTB 18800016
+&NAMEM   BAL   1,*+&JMPNUM                                         RSTB 19200016
+IHBL&SYSNDX DC A(&NAMGACB)             GACB ADDRESS                RSTB 19600016
+            DC AL1(&MODNUM)            MODE TYPE                   RSTB 20000016
+         AIF   ('&UNIT' EQ 'ALL').ALL                              RSTB 20400016
+         AIF   (T'&UNIT EQ 'N').UNIT                               RSTB 20800016
+         AIF   (T'&UNIT EQ 'O').ALL                                RSTB 21200016
+.ALLERR  IHBERMAC  180,UNIT,ALL                                    RSTB 21600016
+.ALL     DC    AL1(255)                ALL OPTION FOR UNIT         RSTB 22000016
+.MORE    AIF   ('&MODNUM' NE '4').FINI                             RSTB 22400016
+         DC    AL2(&TYPE)              TYPE                        RSTB 22800016
+         DC    A(&BRADDR)              BRANCH ADDRESS              RSTB 23200016
+.FINI    AIF   (&SWITCH EQ 1).REG                                  RSTB 23600016
+.SYMB    L     15,&GACB+48             LOAD ATTNINQ (IGG0190K) ADR RSTB 24000016
+.BRANCH  BALR  14,15                   BRANCH TO CONTROL SECTION   RSTB 24400016
+         MEXIT                                                     RSTB 24800016
+.UNIT    AIF   ('&UNIT' LT '1' OR '&UNIT' GT '25').ALLERR          RSTB 25200016
+         DC    AL1(&UNIT)              UNIT OPTION                 RSTB 25600016
+         AGO   .MORE                                               RSTB 26000016
+.REG     L     15,48&GACB              LOAD ATTNINQ (IGG0190K)ADR  RSTB 26400016
+         AGO   .BRANCH                                             RSTB 26800016
+.REGACB  ANOP                                                      RSTB 27200016
+&NAMGACB SETC  '&GACB'(2,K'&GACB-2)    GET REGISTER NUMBER         RSTB 27600016
+&NAMEM   ST    &NAMGACB,IHBL&SYSNDX    STORE GACB ADR IN PARM LIST RSTB 28000016
+&NAMEM   SETC  ' '                                                 RSTB 28400016
+&NAMGACB SETC  '0'                                                 RSTB 28800016
+&SWITCH  SETA  1                                                   RSTB 29200016
+         AGO   .BROVER                                             RSTB 29600016
+.CMOD    ANOP                                                      RSTB 30000016
+&MODNUM  SETA  4                       SET MODE TYPE               RSTB 30400016
+&JMPNUM  SETA  16                                                  RSTB 30800016
+         AIF   (T'&TYP NE 'O').FNDTYP  CHECK FOR TYPE OPTION       RSTB 31200016
+.TYPANY  ANOP                                                      RSTB 31600016
+&TYPE    SETA  0                                                   RSTB 32000016
+.BRTST   AIF   ('&MFE' EQ '2').ETYPOK                              RSTB 32400016
+         AIF   (T'&MODE(2) NE 'O').BRADR                           RSTB 32800016
+         IHBERMAC 178,BRADDR,0         ERROR USE FOR NO BRANCH ADR RSTB 33200016
+&BRADDR  SETC  '0'                                                 RSTB 33600016
+         AGO   .SETUP                                              RSTB 34000016
+.BRADR   AIF   ('&MODE(2)'(1,1) EQ '(').BREG                       RSTB 34400016
+&BRADDR  SETC  '&MODE(2)'              SET BRANCH ADR              RSTB 34800016
+         AGO   .SETUP                                              RSTB 35200016
+.BREG    ANOP                                                      RSTB 35600016
+&BRADDR  SETC  '&MODE(2)'(2,K'&MODE(2)-2)   GET REGISTER           RSTB 36000016
+         AIF   ('&MFL' EQ '1' OR '&MFE' EQ '1').SETUP              RSTB 36400016
+         CNOP  0,4                          STORE BRANCH ADR       RSTB 36800016
+&NAMEM   ST    &BRADDR,IHBL&SYSNDX+8   ST. BRNCH ADR IN PARM LIST  RSTB 37200016
+&NAMEM   SETC  ' '                                                 RSTB 37600016
+&BRADDR  SETC  '0'                                                 RSTB 38000016
+         AGO   .GOON                                               RSTB 38400016
+.FNDTYP  AIF   ('&TYP' EQ 'ANY').TYPANY                            RSTB 38800016
+         AIF   ('&TYP' EQ 'END').TYPEND                            RSTB 39200016
+         AIF   ('&TYP' EQ 'LP').TYPLP                              RSTB 39600016
+         AIF   ('&TYP' EQ 'EOS').TYPEOS                            RSTB 40000016
+         AIF   ('&TYP' EQ 'CANCEL').TYPCAN                         RSTB 40400016
+         AIF   ('&TYP' EQ 'AE').TYPAE                              RSTB 40800016
+         AIF   (K'&TYP NE 5).TYPERR                                RSTB 41200016
+         AIF   ('&TYP'(1,3) EQ 'PFK').TYPPFK                       RSTB 41600016
+.TYPERR  IHBERMAC 180,TYP,ANY          ERR MSG ASSUMES TYP=ANY     RSTB 42000016
+         AGO   .TYPANY                                             RSTB 42400016
+.TYPEND  ANOP                                                      RSTB 42800016
+&TYPE    SETA  1                       SET TYPE CODE FOR END KEY   RSTB 43200016
+         AGO   .BRTST                                              RSTB 43600016
+.TYPLP   ANOP                                                      RSTB 44000016
+&TYPE    SETA  2                            TYP FOR LP             RSTB 44400016
+         AGO   .BRTST                                              RSTB 44800016
+.TYPEOS  ANOP                                                      RSTB 45200016
+&TYPE    SETA  3                            TYP FOR EOS            RSTB 45600016
+         AGO   .BRTST                                              RSTB 46000016
+.TYPCAN  ANOP                                                      RSTB 46400016
+&TYPE    SETA  4                       TYP FOR CANCEL KEY          RSTB 46800016
+         AGO   .BRTST                                              RSTB 47200016
+.TYPAE   ANOP                                                      RSTB 47600016
+&TYPE    SETA  5                       TYP FOR AE                  RSTB 48000016
+         AGO   .BRTST                                              RSTB 48400016
+.TYPPFK  ANOP                                                      RSTB 48800016
+&CTYPE   SETC  '&TYP'(4,2)                                         RSTB 49200016
+&C0      SETC  '&TYP'(4,1)                                         RSTB 49600016
+&C1      SETC  '&TYP'(5,1)                                         RSTB 50000016
+         AIF   ('&C0' EQ '3').HAD1                                 RSTB 50400016
+         AGO   .HAD2                                               RSTB 50800016
+.HAD1    AIF   ('&C1' EQ '0' OR '&C1' EQ '1').HAD                  RSTB 51200016
+         AGO   .TYPERR                                             RSTB 51600016
+.HAD2    AIF   ('&C0' EQ '0' OR '&C0' EQ '1' OR '&C0' EQ '2').HA   RSTB 52000016
+         AGO   .TYPERR                                             RSTB 52400016
+.HA      AIF   ('&C1' EQ '0' OR '&C1' EQ '1' OR '&C1' EQ '2' OR '&C1' E-52800016
+               Q '9').HAD                                          RSTB 53200016
+.HAD     ANOP                                                      RSTB 53600016
+&TYPE    SETA  &CTYPE+8                                            RSTB 54000016
+         AGO   .BRTST                                              RSTB 54400016
+.FORML   DS    0F                                                  RSTB 54800016
+         AIF   (T'&GACB EQ 'O').SET0                               RSTB 55200016
+   AIF   ('&GACB'(1,1) GE 'A' AND '&GACB'(1,1) LE 'Z').SETGACB     RSTB 55600016
+         IHBERMAC  180,GACB,0          INVALID GACB NOTATION       RSTB 56000016
+.SET0    ANOP                                                      RSTB 56400016
+&NAMGACB SETC  '0'                                                 RSTB 56800016
+.SETGACB ANOP                                                      RSTB 57200016
+&NAME    DC    A(&NAMGACB)             GACB ADR                    RSTB 57600016
+         DC    AL1(&MODNUM)            MODE TYP                    RSTB 58000016
+         AIF   ('&UNIT' EQ 'ALL').LALL                             RSTB 58400016
+         AIF   (T'&UNIT EQ 'N').LUNIT                              RSTB 58800016
+         AIF   (T'&UNIT EQ 'O').LALL                               RSTB 59200016
+.LALLER  IHBERMAC  180,UNIT,ALL                                    RSTB 59600016
+.LALL    DC    AL1(255)                ALL OPTION FOR UNIT         RSTB 60000016
+.GOONL   AIF   ('&MODNUM' EQ '4').GOONL1                           RSTB 60400016
+         DC    AL2(0)                  TYPE                        RSTB 60800016
+         DC    A(0)                    BRANCH ADR                  RSTB 61200016
+         MEXIT                                                     RSTB 61600016
+.LUNIT   AIF   ('&UNIT' LT '1' OR '&UNIT' GT '25').LALLER          RSTB 62000016
+         DC    AL1(&UNIT)              UNIT OPTION                 RSTB 62400016
+         AGO   .GOONL                                              RSTB 62800016
+.GOONL1  DC    AL2(&TYPE)              TYPE OPTION                 RSTB 63200016
+         AIF   ('&MODE(2)'(1,1) LT 'A').BRERR                      RSTB 63600016
+         AIF   ('&MODE(2)'(1,1) LE 'Z').GOONL2                     RSTB 64000016
+.BRERR   IHBERMAC  180,BRADDR,0                                    RSTB 64400016
+         DC    A(0)                    BRANCH ADDRESS              RSTB 64800016
+         MEXIT                                                     RSTB 65200016
+.GOONL2  DC    A(&BRADDR)              BRANCH ADDRESS              RSTB 65600016
+         MEXIT                                                     RSTB 66000016
+.FORME   AIF   ('&MF(2)'(1,1) EQ '(').REGMF                        RSTB 66400016
+&NAME    LA    1,&MF(2)                LOAD PARAM LIST ADR IN REG1 RSTB 66800016
+.EGACB   AIF   (T'&GACB EQ 'O').CHECK                              RSTB 67200016
+         AIF   ('&GACB'(1,1) EQ '(').EREGACB                       RSTB 67600016
+         LA    0,&GACB                                             RSTB 68000016
+         ST    0,0(1)                  STORE GACB ADR IN PARAM LISTRSTB 68400016
+.CHECK   AIF   (T'&MODE EQ 'O').ETYP                               RSTB 68800016
+         MVI   4(1),&MODNUM            SET MODE CODE               RSTB 69200016
+         AIF   ('&MODNUM' NE '4').ETYP                             RSTB 69600016
+         AIF   ('&MODE(2)'(1,1) EQ '(').EBREG                      RSTB 70000016
+         LA    0,&BRADDR                                           RSTB 70400016
+         ST    0,8(1)                  ST BRNCH ADRS IN PARM LIST  RSTB 70800016
+.ETYP    AIF   (T'&TYP EQ 'O').EUNIT                               RSTB 71200016
+         AIF   ('&MODE(1)' EQ 'C').ETYPOK                          RSTB 71600016
+&MFE     SETA  2                                                   RSTB 72000016
+         AGO   .FNDTYP                                             RSTB 72400016
+.ETYPOK  MVI   7(1),&TYPE              MOVE IN TYPE CODE           RSTB 72800016
+.EUNIT   AIF   (T'&UNIT EQ 'O').ENDE                               RSTB 73200016
+         AIF   (T'&UNIT EQ 'N').UNITE                              RSTB 73600016
+         AIF   ('&UNIT' NE 'ALL').ALLERE                           RSTB 74000016
+.ALLE    MVI   5(1),255                MOVE UNIT OPT IN PARM LIST  RSTB 74400016
+.ENDE    AIF   (T'&GACB EQ 'O').GETADR                             RSTB 74800016
+         AIF   (&SWITCH EQ 1).REG                                  RSTB 75200016
+         AGO   .SYMB                                               RSTB 75600016
+.GETADR  L     15,0(1)                 LOAD GACB ADR FROM PARM LISTRSTB 76000016
+         L     15,48(15)               LOAD ATTNINQ ADR (IGG019OK) RSTB 76400016
+         AGO   .BRANCH                                             RSTB 76800016
+.ALLERE  IHBERMAC  180,UNIT,ALL                                    RSTB 77200016
+         AGO   .ALLE                                               RSTB 77600016
+.UNITE   AIF   ('&UNIT' LT '1' OR '&UNIT' GT '25').ALLERE          RSTB 78000016
+         MVI   5(1),&UNIT              MOVE UNIT OPT IN PARM LIST  RSTB 78400016
+         AGO   .ENDE                                               RSTB 78800016
+.REGMF   ANOP                                                      RSTB 79200016
+&LIST    SETC  '&MF(2)'(2,K'&MF(2)-2)                              RSTB 79600016
+&NAME    LR    1,&LIST                                             RSTB 80000016
+         AGO   .EGACB                                              RSTB 80400016
+.EREGACB ANOP                                                      RSTB 80800016
+&NAMGACB SETC  '&GACB'(2,K'&GACB-2)                                RSTB 81200016
+         ST    &NAMGACB,0(1)           STORE GACB ADR IN PARM LIST RSTB 81600016
+&SWITCH  SETA  1                                                   RSTB 82000016
+         AGO   .CHECK                                              RSTB 82400016
+.EBREG   ANOP                                                      RSTB 82800016
+&BRADDR  SETC  '&MODE(2)'(2,K'&MODE(2)-2)                          RSTB 83200016
+         ST    &BRADDR,8(1)            ST BRANCH ADR IN PARM LIST  RSTB 83600016
+         AGO   .ETYP                                               RSTB 84000016
+         MEND                                                           84400016

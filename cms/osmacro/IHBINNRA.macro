@@ -1,0 +1,78 @@
+         MACRO                                                          00020000
+&NAME    IHBINNRA  &A,&B,&C,&D,&E                                  LC0A 00028019
+.*0000000360                                                       LC0A 00036017
+         LCLA  &ASUM                                              19015 00038019
+         LCLB  &BIT(2)                                            19015 00040019
+         LCLC  &GVALU                                              LC0A 00044017
+&GVALU   SETC  'IHB'.'&SYSNDX'                                     LC0A 00052017
+         AIF   ('&E' EQ '').NOPT                                  19015 00052519
+&BIT(1)  SETB  ('&E' EQ 'REWIND')                                 19015 00053019
+&BIT(2)  SETB  ('&E' EQ 'LEAVE')                                  19015 00053519
+&ASUM    SETA  &BIT(1)*32+&BIT(2)*48                              19015 00054019
+         AIF   ('&A' EQ '(1)' OR '&A'(1,1) EQ '(').LDREG          19015 00054519
+         CNOP  0,4                                                19015 00055019
+&NAME    BAL   1,*+8                    BR AROUND LIST            19015 00055519
+         DC    AL1(&ASUM)               OPTION BYTE               19015 00056019
+         DC    AL3(&A(1))                                         19015 00056519
+         L     1,0(1)                   LOAD REG 1                19015 00057019
+         AGO   .END                                               19015 00057519
+.LDREG   ANOP                                                     19015 00058019
+         AIF   ('&A' EQ '(1)').ORIT                               19015 00058519
+         CNOP  0,4                                                19015 00059019
+&NAME    BAL   1,*+8                    BR AROUND LIST            19015 00059519
+         DC    AL1(&ASUM)               OPTION BYTE               19015 00060519
+         DC    AL3(0)                                             19015 00061519
+         L     1,0(1)                   LOAD R 1 WITH OPTION BYTE 19015 00062519
+         OR    1,&A(1)                  OR IN DCB ADDRESS         19015 00063519
+         AGO   .END                                               19015 00064519
+.ORIT    ANOP                                                     19015 00065519
+         CNOP  0,4                                                19015 00066519
+&NAME    O     1,*+8                    SET OPTION BYTE IN REG 1  19015 00067519
+         B     *+8                                                19015 00068519
+         DC    AL1(&ASUM)               OPTION BYTE               19015 00069519
+         DC    AL3(0)                                             19015 00070519
+         AGO   .END                                               19015 00071519
+.NOPT    AIF   ('&A' EQ '' OR '&A' EQ '(1)').NAMEIT               19015 00072519
+         AIF   ('&A'(1,1) EQ '(').REGA                                  00080000
+         AIF   ('&C' NE '').HOH1                                   LC0A 00090017
+&NAME    LA    1,&A                              LOAD PARAMETER REG 1   00100000
+         AGO   .CHKB                                                    00120000
+.REGA    ANOP                                                           00140000
+&NAME    LR    1,&A(1)                           LOAD PARAMETER REG 1   00160000
+         AGO   .CHKB                                                    00180000
+.NAMEIT  AIF   ('&NAME' EQ '').CHKB                                     00200000
+&NAME    DS    0H                                                       00220000
+.CHKB    AIF   ('&B' EQ '' OR '&B' EQ '(0)').END                        00240000
+         AIF   ('&B'(1,1) EQ '(').REGB                                  00260000
+         AIF   ('&A' EQ '').GEN                                    LC0A 00265017
+         AIF   ('&D' EQ '1').END                                   LC0A 00270017
+.GEN     ANOP                                                      LC0A 00275017
+         LA    0,&B                              LOAD PARAMETER REG 0   00280000
+         AGO   .END                                                     00300000
+.HOH1    ANOP                                                      LC0A 00300717
+         AIF   ('&C' EQ '1').H1                                    LC0A 00301417
+&NAME    L     0,&GVALU  LOAD FOR HIARCHY ZERO                     LC0A 00302117
+         AGO   .HCHK                                               LC0A 00302817
+.H1      ANOP                                                      LC0A 00303517
+&NAME    L     0,&GVALU.A    LOAD FOR HIARCHY ONE                  LC0A 00304217
+.HCHK    ANOP                                                      LC0A 00304917
+         CNOP  2,4                                                 LCOA 00305619
+         LA    1,&A                                                LC0A 00306317
+         OR    1,0                                                 LC0A 00307017
+         AIF   ('&D' NE '1').TTT                                   LC0A 00307717
+         LA    0,*+8                                               LC0A 00308417
+         B     *+16                                                LC0A 00309117
+         DC    CL8'&B'                                             LC0A 00309817
+         AGO   .SSS                                                LC0A 00310517
+.TTT     ANOP                                                      LC0A 00311217
+         B     *+8                                                 LC0A 00311917
+.SSS     AIF   ('&C' EQ '1').L1                                    LC0A 00312617
+&GVALU   EQU   *                                                   LC0A 00313317
+         DC    X'01000000'                                         LC0A 00314017
+         AGO   .CHKB                                               LC0A 00314717
+.L1      ANOP                                                      LC0A 00315417
+&GVALU.A EQU   *                                                   LC0A 00316117
+         DC    X'02000000'                                         LC0A 00316817
+         AGO   .CHKB                                               LC0A 00317517
+.REGB    LR    0,&B(1)                           LOAD PARAMETER REG 0   00320000
+.END     MEND                                                           00340000

@@ -1,0 +1,98 @@
+         MACRO                                                          01000013
+&NAME    MSGTYPE &PAR,&BLANK=YES                                        01500020
+         GBLA  &IEDQZD                                                  02000020
+         GBLB  &IEDQZA(64)                                              02500020
+         GBLB  &SHDR,&RHDR                                              03000013
+         GBLC  &IEDQZB,&IEDQZC,&IEDQZJ                                  03500020
+         GBLC  &SEND,&TEXT,&MGTP                                        04000013
+         LCLA  &CNT                                                     05000013
+         LCLB  &NOGO                                                    06000013
+         LCLC  &TEMP                                                    07000013
+.* 015000-025000,035000,070400-070600,071600-079200               20002 07020020
+.* 070800-071400                                                  20018 07040020
+.*             VERSION DATED AUGUST 21, 1970                      20002 07060020
+.*D077200-078200                                                  R1501 07065020
+.*A077400-078000                                                  R1501 07070020
+.*             VERSION DATED OCTOBER 20, 1970                     R1501 07075020
+         AIF   (NOT &IEDQZA(9)).TSOCHK                            20018 07080020
+         MNOTE 12,'***  IHB312  MUST FOLLOW STARTMH MACRO WITH TSOMH=NO*07100020
+               '                                                        07120020
+         AGO   .END                                               20018 07140020
+.TSOCHK  AIF   (NOT &IEDQZA(7)).CQTAM                             20002 07160020
+         SPACE 1 .                                                20002 07180020
+         AIF   (&IEDQZA(3) OR &IEDQZA(4)).CHECK                   20002 07200020
+         MNOTE 12,'***  IHB070  SEQUENCE ERROR-MUST FOLLOW INHDR OR OUT*07220020
+               HDR MACRO'                                               07240020
+         AGO   .MEND                                              20002 07260020
+.CHECK   AIF   ('&PAR' EQ '').SET                                 20002 07280020
+         IEDQCHAR 8,&PAR                                                07300020
+         AIF   (&IEDQZA(24)).ERR                                  20002 07320020
+         AIF   (&IEDQZD GT 8).ERR                                 20002 07340020
+         AGO   .SET                                               20002 07360020
+.ERR     MNOTE 12,'***  IHB300  TYPE OPERAND INVALID AS SPECIFIED'      07380020
+         AGO   .MEND                                              20002 07400020
+.SET     AIF   (NOT &IEDQZA(20)).PARM                             20002 07420020
+         AIF   (&IEDQZA(4)).SND                                   20002 07440020
+         B     &IEDQZB .                                          20002 07460020
+         AGO   .EX                                                20002 07480020
+.SND     B     &IEDQZC .                                          20002 07500020
+.EX      AIF   ('&IEDQZJ' EQ '').PARM                             20002 07520020
+&IEDQZJ  DS    0H .                                               20002 07540020
+.PARM    ANOP                                                           07560020
+&IEDQZJ  SETC  'IEDX'.'&SYSNDX'                                   20002 07580020
+         AIF   ('&NAME' EQ '').FT                                 20002 07600020
+&NAME    DS    0H .                                               20002 07620020
+.FT      AIF   ('&PAR' EQ '').MEND                                20002 07640020
+.SCN     IEDQSCAN &IEDQZD,&PAR,&BLANK                                   07660020
+         AIF   (&IEDQZA(24)).MEND                                 20002 07680020
+         LTR   15,15 .                                            20002 07700020
+         BNP   &IEDQZJ  .                                         R1501 07740020
+         L     1,IEDADBUF .             GET BUFFER ADDRESS        R1501 07780020
+         STH   15,24(,1) .              PUT SCAN IN BUFFER        20002 07840020
+.MEND    SPACE 2 .                                                20002 07860020
+&IEDQZA(20) SETB 1                                                20002 07880020
+         MEXIT                                                          07900020
+.CQTAM   ANOP                                                           07920020
+         AIF   (&SHDR OR &RHDR).OK                                      08000013
+         MNOTE 12,'***  IHB070  SEQUENCE ERROR-MUST FOLLOW SENDHDR OR RX09000013
+               CVHDR MACRO'                                             10000013
+&NOGO    SETB  1                                                        11000013
+.OK      AIF   ('&PAR' EQ '').GOOD                                      12000013
+         AIF   (K'&PAR LT 4 OR '&PAR'(K'&PAR,1) NE '''').ER             13000013
+         AIF   ('&PAR'(1,1) EQ 'C' OR '&PAR'(1,1) EQ 'X').VAL           14000013
+         AGO   .ER                                                      15000013
+.VAL     AIF   ('&PAR'(2,1) EQ 'L').LEN                                 16000013
+&CNT     SETA  (K'&PAR-2)/2                                             17000013
+         AIF   ('&PAR'(1,2) EQ 'X''').CK                                18000013
+&CNT     SETA  K'&PAR-3                                                 19000013
+         AIF   ('&PAR'(1,2) NE 'C''').ER                                20000013
+.CK      AIF   (&CNT LT 9 AND &CNT GT 0).GOOD                           21000013
+         AGO   .ER                                                      22000013
+.LEN     AIF   ('&PAR'(4,1) NE '''' OR '&PAR'(3,1) GT '8' OR '&PAR'(3,1X23000013
+               ) LT '1').ER                                             24000013
+&TEMP    SETC  '&PAR'(3,1)                                              25000013
+&CNT     SETA  &TEMP                                                    26000013
+         AGO   .GOOD                                                    27000013
+.ER      MNOTE 12,'***  IHB002  INVALID MSG. TYPE CODE OPERAND SPECIFIEX28000013
+               D'                                                       29000013
+&NOGO    SETB  1                                                        30000013
+.GOOD    AIF   (&NOGO).END                                              31000013
+         AIF   ('&MGTP' EQ '').NOTP                                     32000013
+&NAME    BC    15,&TEXT                                                 33000013
+         AIF   ('&PAR' EQ '').BL                                        34000013
+         AGO   .NOTP1                                                   35000013
+.NOTP    ANOP                                                           36000013
+&MGTP    SETC  '&NAME'                                                  37000013
+.NOTP1   AIF   ('&PAR' EQ '').END                                       38000013
+&MGTP    L     15,=V(IECKTYPE)         ADDRESS OF MSGTYPE ROUTINE       39000013
+&MGTP    SETC  'IHB'.'&SYSNDX'                                          40000013
+         LA    1,&MGTP                 ADDRESS OF NEXT MSGTYPE MACRO    41000013
+         BALR  14,15                   LINK TO MSGTYPE ROUTINE          42000013
+         DC    FL2'&CNT'               FIELD SIZE                       43000013
+         DC    &PAR                    MSG. TYPE CODE                   44000013
+         DS    0H                                                       45000013
+         AGO   .END                                                     46000013
+.BL      ANOP                                                           47000013
+&MGTP    EQU   *                                                        48000013
+&MGTP    SETC  ''                                                       49000013
+.END     MEND                                                           50000013

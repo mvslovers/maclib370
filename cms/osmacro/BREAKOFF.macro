@@ -1,0 +1,10 @@
+         MACRO                                                          09000013
+&NAME    BREAKOFF &COUNT                                                18000013
+&NAME    L     15,=V(IECKBRKF)         ENTRY POINT BREAKOFF ROUTINE     27000013
+         BALR  14,15                   TO BREAKOFF ROUTINE              36000013
+         AIF   ('&COUNT' EQ '').ZERO                                    45000013
+         DC    AL2(&COUNT)                                              54000013
+         AGO   .END                                                     63000013
+.ZERO    DC    AL2(0)                                                   72000013
+.END     SPACE                                                          81000013
+         MEND                                                           90000013

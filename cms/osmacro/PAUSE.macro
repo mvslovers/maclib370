@@ -1,0 +1,43 @@
+         MACRO                                                          02000013
+&NAME    PAUSE &PAR1,&PAR2                                              04000013
+         GBLB  &SEN                                                     06000013
+         LCLA  &CNT,&IX,&COUNT                                          08000013
+         LCLB  &NOGO                                                    10000013
+         LCLC  &GNAME                                                   12000013
+&IX      SETA  1                                                        14000013
+         AIF   (&SEN).SEQOK                                             16000013
+         MNOTE 12,'***  IHB070  SEQUENCE ERROR-MUST FOLLOW SEND DELIMITX18000013
+               ER MACRO'                                                20000013
+&NOGO    SETB  1                                                        22000013
+.SEQOK   AIF   ('&PAR1' NE '' AND '&PAR2' NE '').OK                     24000013
+         MNOTE 12,'***  IHB004  REQUIRED OPERAND(S) NOT SPECIFIED'      26000013
+         MEXIT                                                          28000013
+.OK      AIF   (K'&PAR1 LT 5 OR K'&PAR1 GT 7 OR '&PAR1'(K'&PAR1,1) NE 'X30000013
+               ''').ER                                                  32000013
+         AIF   ('&PAR1'(1,2) EQ 'X''' AND K'&PAR1 EQ 5).OK2             34000013
+         AIF   ('&PAR1'(1,4) EQ 'XL1''' AND K'&PAR1 GT 5).OK2           36000013
+.ER      MNOTE 12,'***  IHB002  INVALID CHARACTER OPERAND SPECIFIED'    38000013
+&NOGO    SETB  1                                                        40000013
+.OK2     AIF   (K'&PAR2 LT 5 OR '&PAR2'(K'&PAR2,1) NE '''').ER2         42000013
+&CNT     SETA  &CNT+1                                                   44000013
+         AIF   ('&PAR2'(&CNT,2) EQ 'X''').FND                           46000013
+         AIF   ('&PAR2'(&CNT,1) LE '9' AND '&PAR2'(&CNT,1) GE '0' AND KX48000013
+               '&PAR2 NE &CNT).OK2                                      50000013
+.ER2     MNOTE 12,'***  IHB002  INVALID ''ID'' OPERAND SPECIFIED'       52000013
+         MEXIT                                                          54000013
+.FND     AIF   ((K'&PAR2-&CNT)/2*2 NE K'&PAR2-&CNT OR K'&PAR2-&CNT LT 4X56000013
+               ).ER2                                                    58000013
+.OK5     AIF   ('&PAR2'(1,2) EQ 'X''').BY                               60000013
+&GNAME   SETC  '&PAR2'(1,&CNT-1)                                        62000013
+&IX      SETA  &GNAME                                                   64000013
+.BY      AIF   (&NOGO).END                                              66000013
+&COUNT   SETA  &IX*((K'&PAR2-2-&CNT)/2)                                 68000013
+&CNT     SETA  (&IX*((K'&PAR2-2-&CNT)/2))/2*2+14                        70000013
+&NAME    LA    3,*+&CNT                COMPUTE RETURN ADDRESS           72000013
+         L     15,=V(IECKPAUS)         ADDRESS OF PAUSE ROUTINE         74000013
+         BALR  14,15                   TO THE PAUSE ROUTINE             76000013
+         DC    AL2(&COUNT)                                              78000013
+         DC    &PAR1                                                    80000013
+         DC    &PAR2                                                    82000013
+         DS    0H                                                       84000013
+.END     MEND                                                           86000013

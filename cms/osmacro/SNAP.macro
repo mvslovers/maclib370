@@ -1,0 +1,356 @@
+         MACRO                                                          00020000
+&NAME    SNAP  &DCB=,&TCB=,&SDATA=,&PDATA=,&STORAGE=,&LIST=,&ID=,&MF=   00040000
+.*00130290,0404                                                    5139 00050016
+.*3530063600                                                       2607 00055018
+         LCLC  &C1,&C2,&GNAME                                           00060000
+         LCLB  &B0,&B1,&B2,&B3,&B4,&B5,&B6,&B7,&B8,&B9,&B10,&B11,&B12,&X00080000
+               B13,&B14,&B15,&B16                                       00100000
+         LCLA   &FLAGS1,&FLAGS2,&CTR1,&CTR2,&DISP                       00120000
+&B0      SETB  1                                                        00140000
+&B1      SETB  ('&TCB' NE '')                                           00160000
+         AIF   ('&SDATA' EQ '').ABC7                                    00180000
+         AIF    ('&SDATA'(1,1) EQ '(').ABC2                             00200000
+&B2      SETB  ('&SDATA' EQ 'ALL' OR '&SDATA' EQ 'CB')                  00220000
+&B3      SETB  ('&SDATA' EQ 'ALL' OR '&SDATA' EQ 'TRT')                 00240000
+&B4      SETB  ('&SDATA' EQ 'ALL' OR '&SDATA' EQ 'NUC')                 00260000
+&B7      SETB  ('&SDATA' EQ 'ALL' OR '&SDATA' EQ 'Q')                   00280000
+&CTR1    SETA  &B2+&B3+&B4+&B7                                          00300000
+         AIF   ('&CTR1' EQ '0').MSG2                                    00320000
+         AGO   .ABC7                                                    00340000
+.ABC2    ANOP                                                           00360000
+&CTR1    SETA  N'&SDATA                                                 00380000
+&CTR2    SETA  0                                                        00400000
+.LOOPA   ANOP                                                           00420000
+&CTR2    SETA  &CTR2+1                                                  00440000
+&C1      SETC  '&SDATA(&CTR2)'                                          00460000
+         AIF   ('&C1' EQ 'TRT').ABC4                                    00480000
+         AIF   ('&C1' EQ 'NUC').ABC5                                    00500000
+         AIF   ('&C1' EQ 'CB').ABC6                                     00520000
+         AIF   ('&C1' EQ 'Q').ABC67                                     00540000
+         AIF   ('&C1' EQ 'ALL').SETALL                                  00560000
+         AGO   .MSG2                                                    00580000
+.ABC3    ANOP                                                           00600000
+         AIF   ('&CTR2' NE '&CTR1').LOOPA                               00620000
+         AGO   .ABC7                                                    00640000
+.ABC4    ANOP                                                           00660000
+&B3      SETB  1                                                        00680000
+         AGO   .ABC3                                                    00700000
+.ABC5    ANOP                                                           00720000
+&B4      SETB  1                                                        00740000
+         AGO   .ABC3                                                    00760000
+.ABC6    ANOP                                                           00780000
+&B2      SETB  1                                                        00800000
+         AGO   .ABC3                                                    00820000
+.ABC67   ANOP                                                           00840000
+&B7      SETB  1                                                        00860000
+         AGO   .ABC3                                                    00880000
+.SETALL  ANOP                                                           00900000
+&B2      SETB  1                                                        00920000
+&B3      SETB  1                                                        00940000
+&B4      SETB  1                                                        00960000
+&B7      SETB  1                                                        00980000
+.ABC7    ANOP                                                           01000000
+&B5      SETB  ('&STORAGE' NE '')                                       01020000
+&B16     SETB  ('&LIST' NE '')                                          01040000
+         AIF   ('&B5' EQ '1' AND '&B16' EQ '1').MSG4                    01060000
+         AIF   ('&B5' EQ '0').ABC7B                                     01080000
+&CTR1    SETA  N'&STORAGE                                               01100000
+         AIF   ('&CTR1' LT '2').MSG4                                    01120000
+.ABC7A   ANOP                                                           01140000
+&CTR1    SETA  &CTR1-2                                                  01160000
+         AIF   ('&CTR1' EQ '0').ABC7C                                   01180000
+         AIF   ('&CTR1' LT '1').MSG4                               0880 01200017
+         AGO   .ABC7A                                                   01220000
+.ABC7B   ANOP                                                           01240000
+         AIF   ('&B16' EQ '0').ABC7C                                    01260000
+         AIF   (N'&LIST NE 1).MSG4                                      01280000
+.ABC7C   ANOP                                                           01300000
+&B6      SETB  ('&ID' NE '')                                            01320000
+         AIF   ('&PDATA' EQ '').ABC18                                   01340000
+         AIF   ('&PDATA'(1,1) EQ '(').ABC8                              01360000
+&B8 SETB ('&PDATA' EQ 'SAH' OR '&PDATA' EQ 'SA' OR '&PDATA' EQ 'ALL')   01380000
+&B9      SETB  ('&PDATA' EQ 'SAH')                                      01400000
+&B10      SETB  ('&PDATA' EQ 'REGS' OR '&PDATA' EQ 'ALL')               01420000
+&B11 SETB ('&PDATA' EQ 'LPA' OR '&PDATA' EQ 'ALLPA' OR '&PDATA' EQ 'ALLX01440000
+               ')                                                       01460000
+&B12 SETB ('&PDATA' EQ 'JPA' OR '&PDATA' EQ 'ALLPA' OR '&PDATA' EQ 'ALLX01480000
+               ')                                                       01500000
+.PDATA1  ANOP                                                           01520000
+&B13     SETB  ('&PDATA' EQ 'PSW' OR '&PDATA' EQ 'ALL')                 01540000
+&B14     SETB  ('&PDATA' EQ 'SPLS' OR '&PDATA' EQ 'ALL')                01560000
+&CTR1    SETA  &B8+&B9+&B10+&B11+&B12+&B13+&B14                         01580000
+         AIF   ('&CTR1' EQ '0').MSG3                                    01600000
+&B15     SETB  0                                                        01620000
+         AGO   .ABC18                                                   01640000
+.ABC8    ANOP                                                           01660000
+&CTR1    SETA  N'&PDATA                                                 01680000
+&CTR2    SETA  0                                                        01700000
+.LOOPB   ANOP                                                           01720000
+&CTR2    SETA  &CTR2+1                                                  01740000
+&C1      SETC  '&PDATA(&CTR2)'                                          01760000
+         AIF   ('&C1' EQ 'SA').ABC10                                    01780000
+         AIF   ('&C1' EQ 'SAH').ABC11                                   01800000
+         AIF   ('&C1' EQ 'REGS').ABC12                                  01820000
+         AIF   ('&C1' EQ 'LPA').ABC13                                   01840000
+         AIF   ('&C1' EQ 'JPA').ABC14                                   01860000
+         AIF   ('&C1' EQ 'ALLPA').ABC15                                 01880000
+         AIF   ('&C1' EQ 'PSW').ABC16                                   01900000
+         AIF   ('&C1' EQ 'SPLS').ABC17                                  01920000
+         AIF   ('&C1' EQ 'ALL').ABC17A                                  01940000
+         AGO   .MSG3                                                    01960000
+.ABC9    ANOP                                                           01980000
+         AIF   ('&CTR2' NE '&CTR1').LOOPB                               02000000
+         AGO   .ABC18                                                   02020000
+.ABC10    ANOP                                                          02040000
+&B8      SETB  1                                                        02060000
+         AGO   .ABC9                                                    02080000
+.ABC11   ANOP                                                           02100000
+&B8      SETB    1                                                      02120000
+&B9      SETB  1                                                        02140000
+         AGO    .ABC9                                                   02160000
+.ABC12    ANOP                                                          02180000
+&B10     SETB  1                                                        02200000
+         AGO   .ABC9                                                    02220000
+.ABC13   ANOP                                                           02240000
+&B11     SETB  1                                                        02260000
+         AGO   .ABC9                                                    02280000
+.ABC14   ANOP                                                           02300000
+&B12     SETB   1                                                       02320000
+         AGO   .ABC9                                                    02340000
+.ABC15    ANOP                                                          02360000
+&B11     SETB  1                                                        02380000
+&B12     SETB  1                                                        02400000
+         AGO   .ABC9                                                    02420000
+.ABC16    ANOP                                                          02440000
+&B13     SETB  1                                                        02460000
+         AGO   .ABC9                                                    02480000
+.ABC17    ANOP                                                          02500000
+&B14     SETB   1                                                       02520000
+         AGO   .ABC9                                                    02540000
+.ABC17A  ANOP                                                           02560000
+&B8      SETB  1                                                        02580000
+&B10     SETB  1                                                        02600000
+&B11     SETB  1                                                        02620000
+&B12     SETB  1                                                        02640000
+&B13     SETB  1                                                        02660000
+&B14     SETB  1                                                        02680000
+.ABC18    ANOP                                                          02700000
+&FLAGS1  SETA  128*&B0+64*&B1+32*&B2+16*&B3+8*&B4+4*&B5+4*&B16+2*&B6+1*X02720000
+               &B7                                                      02740000
+&FLAGS2  SETA  128*&B8+64*&B9+32*&B10+16*&B11+8*&B12+4*&B13+2*&B14+1*&BX02760000
+               15                                                       02780000
+         AIF   ('&DCB' EQ '' AND ('&MF' EQ '')).MSG1                    02800000
+         AIF   ('&MF' EQ '').STYPE                                      02820000
+         AIF   ('&MF' EQ 'L').LTYPE                                     02840000
+         AIF   ('&MF'(1,3) NE '(E,').MSG5                               02860000
+         AIF ('&NAME' EQ '').NONM                                       02880000
+&NAME    DS    0H                                                  0918 02900017
+.NONM    ANOP                                                           02920000
+&C1      SETC  '&MF(2)'                                                 02940000
+         AIF   ('&C1'(1,1) EQ '(').REG                                  02960000
+         LA    1,&MF(2)                                            0918 02980017
+         AGO   .CONT0                                                   03000000
+.REG     ANOP                                                           03020000
+         AIF   ('&C1' EQ '(1)').CONT0                                   03040000
+         LR    1,&C1         GET ADDR OF PAR LIST                       03060000
+.CONT0   ANOP                                                           03080000
+         AIF   ('&DCB' EQ '').NODCB                                     03100000
+         AIF   ('&DCB'(1,1) EQ '(').REGDCB                              03120000
+         LA    0,&DCB        GET DCB ADDRESS                            03140000
+         ST    0,4(0,1)      STORE INTO PARAMETER LIST                  03160000
+         AGO    .NODCB                                                  03180000
+.REGDCB  ANOP                                                           03200000
+         ST    &DCB,4(0,1)         STORE DCB ADDRESS                    03220000
+.NODCB   ANOP                                                           03240000
+         AIF   (('&FLAGS1' EQ '128') AND ('&FLAGS2' EQ '0')).NOID M3854 03250020
+         AIF   (('&FLAGS1' EQ '194') OR ('&FLAGS1' EQ '130')).TCBID     03260020
+         AIF   ('&FLAGS1' EQ '192').TCBID2                        M3854 03270020
+         MVI   2(1),&FLAGS1       SET OPTION FLAGS                      03340000
+         MVI   3(1),&FLAGS2       SET OPTION FLAGS                      03360000
+         AGO   .SKAL1                                                   03380000
+.TCBID   ANOP                                                           03400000
+         OI    2(1),&FLAGS1       SET OPTION FLAGS                      03420000
+.TCBID1  ANOP                                                           03440000
+         AIF   ('&TCB' NE '''S''').SKAL1                                03460000
+         NI    2(1),X'BF'     SPECIFY CURRENT TCB                       03480000
+         AGO   .CTCB                                                    03500000
+.SKAL1   ANOP                                                           03520000
+         AIF   ('&B1' EQ '0').CTCB                                      03540000
+         AIF   ('&TCB'(1,1) EQ '(').REGTCB                              03560000
+         L     0,&TCB        GET TCB ADDRESS                            03580000
+         ST    0,8(0,1)      STORE INTO PARAMETER LIST                  03600000
+         AGO   .CTCB                                                    03620000
+.TCBID2  ANOP                                                           03640000
+         AIF   ('&TCB' EQ '''S''').TCBID1                               03660000
+         OI    2(1),&FLAGS1     SET OPTION FLAGS                        03680000
+         AGO   .SKAL1                                                   03700000
+.REGTCB    ANOP                                                         03720000
+         ST    &TCB,8(0,1)         STORE TCB ADDRESS                    03740000
+.CTCB    ANOP                                                           03760000
+         AIF   ('&B5' EQ '0').NOSHOT                                    03780000
+&CTR1    SETA  N'&STORAGE                                               03800000
+         LA    0,16(0,1)           SET UP SNAPSHOT LIST ADDRESS         03820000
+         ST    0,12(0,1)                                                03840000
+.DPA1    ANOP                                                           03860000
+&CTR2    SETA   0                                                       03880000
+&DISP    SETA  12                                                       03900000
+.LOOP1   ANOP                                                           03920000
+&CTR2    SETA  &CTR2+1                                                  03940000
+&DISP    SETA  &DISP+4                                                  03960000
+&C1      SETC  '&STORAGE(&CTR2)'                                        03980000
+         AIF   ('&STORAGE(&CTR2)'(1,1) EQ '(').STOR1                    04000000
+         AIF   ('&MF' EQ '').AIF1                                       04020000
+         LA    0,&STORAGE(&CTR2)   GET STARTING/ENDING ADDRESS     5139 04040016
+         ST    0,&DISP.(0,1)                                            04060000
+         AGO   .AIF1                                                    04080000
+.STOR1   ANOP                                                           04100000
+         ST    &C1,&DISP.(0,1)          GET STARTING/ENDING ADDRESS     04120000
+.AIF1    ANOP                                                           04140000
+         AIF   ('&CTR2' NE '&CTR1').LOOP1                               04160000
+         MVI   &DISP.(1),X'80'       SET END OF LIST INDICATOR          04180000
+         AIF   ('&MF' EQ '').HOCH                                       04200000
+.NOSHOT  ANOP                                                           04220000
+         AIF   ('&B16' EQ '0').IDPREP                                   04240000
+         AIF   ('&LIST'(1,1) EQ '(').LL1                                04260000
+         LA    0,&LIST       GET ADDRESS OF SNAPSHOT LIST               04280000
+         ST    0,12(0,1)     STORE IN PARAMETER LIST                    04300000
+         AGO   .IDPREP                                                  04320000
+.LL1     ANOP                                                           04340000
+         ST  &LIST,12(0,1)        STORE SNAPSHOT LIST ADDR IN PARM LIST 04360000
+.IDPREP  ANOP                                                           04380000
+         AIF   ('&B6' EQ '0').NOID                                      04400000
+         AIF   ('&ID'(1,1) EQ '(').IDPREP1                              04420000
+         MVI   0(1),&ID            GET ID NUMBER                        04440000
+         AGO    .NOID                                                   04460000
+.IDPREP1  ANOP                                                          04480000
+         STC   &ID,0(1)         GET ID NUMBER                           04500000
+.NOID    ANOP                                                           04520000
+         SVC   51                                                       04540000
+         MEXIT                                                          04560000
+.STYPE   ANOP                                                           04580000
+&GNAME   SETC  'IHB'.'&SYSNDX'                                          04600000
+         CNOP  0,4                                                      04620000
+&NAME    BAL   1,&GNAME            BRANCH AROUND PARAM LIST             04640000
+.LSTYPE  ANOP                                                           04660000
+         AIF   ('&B6' EQ '0').NOIDS                                     04680000
+         AIF   ('&ID'(1,1) EQ '(').NOIDS                                04700000
+         DC    AL1(&ID)            ID NUMBER                            04720000
+         AGO   .CONT2                                                   04740000
+.NOIDS   ANOP                                                           04760000
+         DC    AL1(0)           ID NUMBER                               04780000
+.CONT2   ANOP                                                           04800000
+         DC    AL1(0)                                                   04820000
+         DC    AL1(&FLAGS1)        OPTION FLAGS                         04840000
+         DC    AL1(&FLAGS2)        OPTION FLAGS                         04860000
+         AIF    ('&DCB' EQ '').DCBA0                                    04880000
+         AIF   ('&DCB'(1,1) EQ '(').DCBA0                          9943 04890017
+         DC    A(&DCB)             DCB ADDRESS                          04900000
+         AGO   .DCBA1                                                   04920000
+.DCBA0   ANOP                                                           04940000
+         DC    A(0)          DCB ADDRESS                                04960000
+.DCBA1    ANOP                                                          04980000
+         DC    A(0)                TCB ADDRESS                          05000000
+         AIF   ('&B5' EQ '0' AND '&B16' EQ '0').SS3                     05020000
+         AIF   ('&B5' EQ '1').SS1                                       05040000
+         AIF   ('&LIST'(1,1) EQ '(').SS3                                05060000
+         DC    A(&LIST)      ADDRESS OF SNAPSHOT LIST                   05080000
+         AGO   .CONT8                                                   05100000
+.SS1     ANOP                                                           05120000
+&CTR1    SETA  N'&STORAGE                                               05140000
+         AGO   .SS2                                                     05160000
+.SS3     ANOP                                                           05180000
+         DC    A(0)                ADDRESS OF SNAP-SHOT LIST            05200000
+         AGO   .CONT8                                                   05220000
+.SS2     ANOP                                                           05240000
+         DC    A(*+4)              ADDRESS OF SNAP-SHOT LIST            05260000
+&CTR2    SETA  0                                                        05280000
+.LOOP3   ANOP                                                           05300000
+&CTR2    SETA  &CTR2+1                                                  05320000
+         AIF   ('&STORAGE(&CTR2)' EQ '').STYPE3                         05340000
+         AIF   ('&STORAGE(&CTR2)'(1,1) EQ '(').STYPE2                   05360000
+         DC    A(&STORAGE(&CTR2))     STARTING/ENDING ADDRESS           05380000
+.STYPE1  ANOP                                                           05400000
+         AIF   ('&CTR2' NE '&CTR1').LOOP3                               05420000
+.CONT8   ANOP                                                           05440000
+         AIF   ('&MF' EQ 'L').EXIT                                      05460000
+&GNAME   DS    0H                                                       05480000
+         AIF   ('&B6' EQ '0').HOCH0                                     05500000
+         AIF   ('&ID'(1,1) NE '(').HOCH0                                05520000
+         STC   &ID,0(1)         GET ID NUMBER                           05540000
+.HOCH0    ANOP                                                          05560000
+         AIF   ('&B5' EQ '0').HOCH1                                     05580000
+         AGO   .DPA1                                                    05600000
+.HOCH    ANOP                                                           05620000
+         AIF   ('&B1' EQ '0').YYY                                  9943 05640017
+         AIF   ('&TCB'(1,1) EQ '(').XXX                                 05660000
+         L     0,&TCB        GET TCB ADDRESS                            05680000
+         ST    0,8(0,1)      STORE IN PARAMETER LIST                    05700000
+         AGO   .YYY                                                9943 05720017
+.HOCH1   ANOP                                                           05740000
+         AIF   ('&B16' EQ '0').HOCH                                     05760000
+         AIF   ('&LIST'(1,1) EQ '(').XXX2                               05780000
+         AIF   ('&MF' EQ '').HOCH                                       05800000
+         LA    0,&LIST             GET ADDRESS OF SNAPSHOT LIST         05820000
+         ST    0,12(0,1)           STORE INTO PARAM LIST                05840000
+         AGO   .HOCH                                                    05860000
+.XXX2    ANOP                                                           05880000
+         ST    &LIST,12(0,1)       STORE SNAPSHOT ADDRESS INTO PARAM    05900000
+         AGO   .HOCH                                                    05920000
+.STYPE2  ANOP                                                           05940000
+         AIF   ('&MF' EQ 'L').MSG4                                      05960000
+         DC    A(0)          STARTING/ENDING ADDRESS                    05980000
+         AGO   .STYPE1                                                  06000000
+.STYPE3   ANOP                                                          06020000
+         AIF   ('&MF' EQ '').MSG4                                       06040000
+         DC    A(0)         STARTING/ENDING ADDRESS                     06060000
+          AGO   .STYPE1                                                 06080000
+.XXX     ANOP                                                           06100000
+         ST    &TCB,8(0,1)         STORE ADDRESS OF TCB INTO PARAM LIST 06120000
+.YYY     AIF   ('&DCB'(1,1) NE '(').SVC51                          9943 06126017
+         ST    &DCB,4(0,1)          STORE DCB ADDR IN PARM LIST    9943 06132017
+.SVC51   ANOP                                                           06140000
+         SVC   51                                                       06160000
+         AGO   .EXIT1                                                   06180000
+.EXIT    ANOP                                                           06200000
+         AIF   ('&STORAGE' EQ '').EXIT1                                 06220000
+         ORG   *-4                                                      06240000
+         DC    X'80'                                                    06260000
+         ORG   *+3                                                      06280000
+.EXIT1   ANOP                                                           06300000
+         MEXIT                                                          06320000
+.LTYPE   ANOP                                                           06340000
+         AIF   ('&TCB' NE '').MSG6                                 2607 06360018
+         AIF   ('&STORAGE' EQ '').LTYPE1                                06380000
+         AIF   ('&STORAGE'(2,1) EQ '(').MSG4                            06400000
+         AGO   .LTYPE2                                                  06420000
+.LTYPE1  ANOP                                                           06440000
+         AIF   ('&LIST' EQ '').LTYPE2                                   06460000
+         AIF   ('&LIST'(1,1) EQ '(').MSG4                               06480000
+.LTYPE2  ANOP                                                           06500000
+&NAME    DS    0F                                                       06520000
+         AGO   .LSTYPE                                                  06540000
+.MSG1    IHBERMAC  6                                                    06560000
+         MEXIT                                                          06580000
+.MSG2    ANOP                                                           06600000
+&B2      SETB  1                                                        06620000
+&B3      SETB  0                                                        06640000
+&B4      SETB  0                                                        06660000
+&B7      SETB  0                                                        06680000
+         IHBERMAC  183,&SDATA,CB                                        06700000
+         AGO   .ABC7                                                    06720000
+.MSG4    IHBERMAC  189                                                  06740000
+         MEXIT                                                          06760000
+.MSG3    ANOP                                                           06780000
+&B8      SETB  1                                                        06800000
+&B9      SETB    0                                                      06820000
+&B10     SETB  1                                                        06840000
+&B11     SETB  1                                                        06860000
+&B12     SETB  1                                                        06880000
+&B13     SETB  1                                                        06900000
+&B14     SETB  1                                                        06920000
+         IHBERMAC  183,&PDATA,ALL                                       06940000
+         AGO   .ABC18                                                   06960000
+.MSG5    IHBERMAC  35,,&MF                                              06980000
+         MEXIT                                                          07000000
+.MSG6    IHBERMAC   197                                            2607 07010018
+         MEND                                                           07020000

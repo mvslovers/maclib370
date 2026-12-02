@@ -1,0 +1,450 @@
+         MACRO                                                          00020000
+&A       DUMP  &B,&C,&D,&NAME=,&DATAM=,&DSECT=,&SELECT=                 00040000
+         GBLC  &TTSECT                       NAME FROM TEST OPEN        00060000
+         GBLA  &TTID                         MACRO SEQUENCE NUMBER      00080000
+         LCLB  &G,&H,&I,&J,&K,&L,&M,&N,&P,&Q        FOR FLAGS           00100000
+         LCLA  &TTCNT,&TTK,&TTCT,&TTN        TO COUNT WITH              00120000
+         LCLC  &TTT                          FOR TYPE OF SYMBOL         00140000
+         LCLC  &TTYPE                        FOR TYPE CODE              00160000
+         LCLA  &TTSEL                        FOR SELECT KEYWORD         00180000
+         LCLA  &TTDAFO                       FOR DATAM KEYWORD          00200000
+         LCLC  &TTDAT,&TTDAL,&TTDAS               DITTO                 00220000
+         LCLC  &X(15)                        FOR ADDRESSES              00240000
+         LCLA  &Z,&T,&S                                                 00260000
+         LCLA  &TTRR                         FOR REGISTERS              00280000
+         LCLB  &Y                            FOR IMBEDDED QUOTES        00300000
+&S       SETA  &SYSNDX                       SHORTEN SYSNDX NAME        00320000
+         AIF   ('&TTSECT' NE '').A           GO IF TEST WAS OPENED      00340000
+         MNOTE 8,'***  IEGM01 - TEST HAS NOT BEEN OPENED'               00360000
+         MEXIT                                                          00380000
+.A       AIF   ('&B' EQ 'DATA').B            DUMP DATA                  00400000
+         AIF   ('&B' EQ 'PANEL').C           DUMP PANEL                 00420000
+         AIF   ('&B' EQ 'COMMENT').D         DUMP COMMENT               00440000
+         AIF   ('&B' EQ 'TABLE').E           DUMP TABLE                 00460000
+         AIF   ('&B' EQ 'MAP').F             DUMP MAP                   00480000
+         AIF   ('&B' EQ 'CHANGES').G         DUMP CHANGES               00500000
+         MNOTE 2,'***  IEGM052 - &B. NOT A VALID OPERAND FOR DUMP'      00520000
+         MEXIT                                                          00540000
+.B       ANOP                                                           00560000
+&TTYPE   SETC  '06'                          TYPE FOR DUMP DATA         00580000
+         AIF   ('&C' NE '').Z1               GO IF ADDR. SPECIFIED      00600000
+         MNOTE 8,'***  IEGM06 - DUMP &C. ADDRESS NOT SPECIFIED'         00620000
+         MEXIT                                                          00640000
+.C       ANOP                                                           00660000
+&TTYPE   SETC  '16'                          TYPE FOR DUMP PANEL        00680000
+         AGO   .Z1                                                      00700000
+.D       ANOP                                                           00720000
+         AIF   ('&C' EQ '').D16              COMMENT NOT SPECIFIED      00740000
+&TTK     SETA  K'&C                          GET CHARACTER COUNT        00760000
+         AIF   ('&C'(1,1) NE '''').D16       GO IF                      00780000
+         AIF   ('&C'(&TTK,1) NE '''').D16      INVALID                  00800000
+         AIF   (&TTK LT 3).D16                   COMMENT                00820000
+&TTYPE   SETC  '1A'                          TYPE FOR DUMP COMMENT      00840000
+         AGO   .Z1                                                      00860000
+.D16     MNOTE 8,'***  IEGM31 - COMMENT IS INVALID'                     00880000
+         MEXIT                                                          00900000
+.E       ANOP                                                           00920000
+&TTYPE   SETC  '1E'                          TYPE FOR DUMP TABLE        00940000
+         AIF   ('&C' EQ 'DCB').ZY            DCB TABLE                  00960000
+         AIF   ('&C' EQ 'DEB').ZY            DEB TABLE                  00980000
+         AIF   ('&C' EQ 'TCB').Z1            TCB TABLE                  01000000
+         MNOTE 8,'***  IEGM32 - &C. NOT A VALID TABLE TYPE'             01020000
+         MEXIT                                                          01040000
+.F       ANOP                                                           01060000
+&TTYPE   SETC  '12'                          TYPE FOR DUMP MAP          01080000
+         AGO   .Z1                                                      01100000
+.G       ANOP                                                           01120000
+&TTYPE   SETC  '0E'                          TYPE FOR DUMP CHANGES      01140000
+         AIF   ('&C' NE '').Z1               GO IF ADDR. SPECIFIED      01160000
+         MNOTE 8,'***  IEGM06 - DUMP &C. ADDRESS NOT SPECIFIED'         01180000
+         MEXIT                                                          01200000
+.ZY      AIF   ('&D' NE '').Z1               DCB/DEB ADDR. PRESENT      01220000
+         MNOTE 8,'***  IEGM06 - DUMP &C. ADDRESS NOT SPECIFIED'         01240000
+         MEXIT                                                          01260000
+.Z1      MNOTE *,'***  IEGM09* - MACRO NUMBER &TTID. IN &TTSECT.'       01280000
+&TTSECT  CSECT                                , TESTRAN CSECT           01300000
+         ORG   *-1                           ORG OVER LAST END ENTRY    01320000
+IHBR&S   EQU   *                             NAME THE FIRST BYTE        01340000
+&A       DC    X'&TTYPE'                     TYPE                       01360000
+         DC    AL1(&TTID)                    IDENT                      01380000
+&TTID    SETA  &TTID+1                       SET UP NEXT I/D CODE       01400000
+         DC    AL1(IHBS&S-IHBR&S)            LENGTH                     01420000
+&Z       SETA  1                                                        01440000
+         AIF   ('&B' EQ 'PANEL').C0          DUMP PANEL                 01460000
+         AIF   ('&B' EQ 'COMMENT').D1        DUMP COMMENT               01480000
+         AIF   ('&B' EQ 'TABLE').E1          DUMP TABLE                 01500000
+         AIF   ('&B' EQ 'MAP').F1            DUMP MAP                   01520000
+&TTK     SETA  K'&C                          SET UP                     01540000
+&T       SETA  2                               CONTROLS FOR             01560000
+&Z       SETA  1                                 ADDRESS ROUTINE        01580000
+         AGO   .Y1                                                      01600000
+.B12     ANOP                                                           01620000
+&T       SETA  3                             CONTROL RETURN FROM .Y1    01640000
+         AIF   ('&DATAM' NE '').Z5           NO DATAM                   01660000
+         AIF   ('&D' NE '').B19              GO IF TO ADDR. GIVEN       01680000
+.B1      ANOP                                                           01700000
+&Z       SETA  1                                                        01720000
+         AIF   (T'&C EQ 'M').Y17             TYPE IS MACRO              01740000
+         AIF   (T'&C EQ 'N').Y17             TYPE IS SELF DEFINING VAL. 01760000
+         AIF   (T'&C EQ 'O').Y17             TYPE IS OMITTED OPERAND    01780000
+         AIF   (T'&C EQ 'T').Y17             TYPE IS EXTERNAL SYMBOL    01800000
+         AIF   (T'&C EQ 'U').Y17             TYPE IS UNDEFINED          01820000
+&Z       SETA  L'&C                          GET LENGTH                 01840000
+&TTT     SETC  T'&C                          GET TYPE                   01860000
+         AGO   .Y17                                                     01880000
+.B19     ANOP                                                           01900000
+&TTK     SETA  K'&D                          SET UP CONTROLS            01920000
+&Z       SETA  1                               FOR ADDRESSES            01940000
+         AGO   .Y1                                                      01960000
+.B32     AIF   ('&SELECT' NE '').Z2          SELECT CODE SPECIFIED      01980000
+         AGO   .Z8                                                      02000000
+.C0      AIF   ('&C' EQ '').C8               GO IF NO PANEL ADDRESSES   02020000
+&TTRR    SETA  0                             INITIALIZE CONTROLS TO     02040000
+&TTCT    SETA  0                               PROCESS REGISTERS        02060000
+.C1      ANOP                                                           02080000
+&TTCT    SETA  &TTCT+1                       REG. COUNT +1              02100000
+         AIF   (&TTCT GT N'&C).C8            GO IF LAST REG. PROCESSED  02120000
+&TTK     SETA  K'&C(&TTCT)                   CHAR. COUNT THIS NOTATION  02140000
+&Z       SETA  1                                                        02160000
+         AIF   ('&C(&TTCT)'(1,2) EQ 'G''').C5    GO IF GEN. REG.        02180000
+         AIF   ('&C(&TTCT)'(1,2) EQ 'F''').C5    GO IF F. P. REG.       02200000
+         AGO   .C9                           INVALID REG. NOTATION      02220000
+.C5      AIF   ('&C(&TTCT)'(&TTK,1) NE '''').C9 INVALID REG. NOTATION   02240000
+&X(1)    SETC  ''                                                       02260000
+&X(2)    SETC  ''                                                       02280000
+&X(3)    SETC  ''                                                       02300000
+&X(4)    SETC  ''                                                       02320000
+&X(5)    SETC  ''                                                       02340000
+&X(6)    SETC  ''                                                       02360000
+&X(7)    SETC  ''                                                       02380000
+&X(8)    SETC  ''                                                       02400000
+&X(9)    SETC  ''                                                       02420000
+&X(10)   SETC  ''                                                       02440000
+&TTCNT   SETA  2                                                        02460000
+&G       SETB  ('&C(&TTCT)'(1,1) EQ 'F')     FLT. PT. FLAG              02480000
+.C2      ANOP                                                           02500000
+&TTCNT   SETA  &TTCNT+1                      CHAR. COUNT +1             02520000
+         AIF   (&TTCNT GT &TTK).C9           NO END DELIMITER           02540000
+&Z       SETA  1                                                        02560000
+         AIF   ('&C(&TTCT)'(&TTCNT,1) EQ '''' AND &TTCNT EQ &TTK).C4    02580000
+         AIF   ('&C(&TTCT)'(&TTCNT,1) EQ ',').C3   END START OF RANGE   02600000
+&X(&Z)   SETC  '&X(&Z)'.'&C(&TTCT)'(&TTCNT,1)  GET NEXT CHARACTER       02620000
+         AIF   (&TTCNT/&Z NE 8).C2           NOT 8TH CHAR. THIS GROUP   02640000
+&Z       SETA  &Z+1                          SET FOR NEXT 8             02660000
+         AGO   .C2                           LOOP                       02680000
+.C3      ANOP                                                           02700000
+&TTN     SETA  &TTCNT                        SET CONTROLS FOR HIGH      02720000
+&Z       SETA  6                               LIMIT OF RANGE           02740000
+.C7      ANOP                                                           02760000
+&TTCNT   SETA  &TTCNT+1                      CHAR. COUNT +1             02780000
+         AIF   (&TTCNT GT &TTK).C9           NO END DELIMITER           02800000
+         AIF   ('&C(&TTCT)'(&TTCNT,1) EQ '''' AND &TTCNT EQ &TTK).C6    02820000
+&X(&Z)   SETC  '&X(&Z)'.'&C(&TTCT)'(&TTCNT,1)  GET NEXT CHARACTER       02840000
+         AIF   ((&TTCNT-&TTN)/(&Z-5) NE 8).C7  NOT 8TH CHAR. THIS GROUP 02860000
+&Z       SETA  &Z+1                          FOR NEXT GROUP             02880000
+         AGO   .C7                                                      02900000
+.C4      ANOP                                                           02920000
+&TTRR    SETA  &TTRR+1                       COUNT REG. ENTRIES         02940000
+&Z       SETA  &G*16                         INDIVIDUAL REG. FLAG       02960000
+         DC    AL1(16+&Z+&X(1)&X(2)&X(3)&X(4)&X(5)) RR FIELD            02980000
+         AGO   .C1                                                      03000000
+.C6      ANOP                                                           03020000
+&TTRR    SETA  &TTRR+1                       COUNT REG. ENTRIES         03040000
+&Z       SETA  &G*64                         REG. RANGE FLAG            03060000
+         DC    AL1(64+&Z+&X(1)&X(2)&X(3)&X(4)&X(5)) RR FIELD            03080000
+         DC    AL1(&X(6)&X(7)&X(8)&X(9)&X(10)) RR FIELD PART 2          03100000
+         AGO   .C1                                                      03120000
+.C9      MNOTE 4,'***  IEGM33 - INVALID REGISTER NOTATION'              03140000
+         DC    XL2'400F'                     RR FIELD FOR ALL GR.'S     03160000
+         DC    XL2'8006'                     RR FIELD FOR ALL FP.R.'S   03180000
+&TTRR    SETA  &TTRR+2                       COUNT OF ENTRIES +2        03200000
+.C8      AIF   ('&SELECT' NE '').Z2          SELECT CODE SPECIFIED      03220000
+         AGO   .C11                                                     03240000
+.D1      ANOP                                                           03260000
+&TTN     SETA  1                               PROCESS COMMENT          03280000
+IHBY&S   EQU   *                             TO COMPUTE COMMENT LENGTH  03300000
+.D4      AIF   (&TTN+8 GE &TTK-1).D5         END OF COMMENT             03320000
+&TTCT    SETA  0                                                        03340000
+         AIF   ('&C'(&TTN+8,1) EQ '''').RET  LAST CHAR. IN GROUP IS ''  03360000
+         AIF   ('&C'(&TTN+8,1).'&C'(&TTN+8,1) EQ '&&').RET              03380000
+&TTN     SETA  &TTN+8                        SET CONTROLS TO GET        03400000
+&TTCT    SETA  8                               NEXT 8 CHARS.            03420000
+         AGO   .D9                                                      03440000
+.RET     ANOP                                                           03460000
+&TTN     SETA  &TTN+1                        CHARS. PROCESSED +1        03480000
+&Y       SETB  ((&Y AND '&C'(&TTN,1) NE '''' AND '&C'(&TTN,1).'&C'(&TTN-03500000
+               ,1) NE '&&') OR (NOT &Y AND ('&C'(&TTN,1) EQ '''' OR '&C-03520000
+               '(&TTN,1).'&C'(&TTN,1) EQ '&&')))                        03540000
+&TTCT    SETA  &TTCT+1                       GROUP COUNT +1             03560000
+         AIF   (&TTCT LT 8).RET              GO IF MORE TO PROCESS      03580000
+.D9      ANOP                                                           03600000
+&Z       SETA  &Y                            COMPUTE NUMBER OF          03620000
+&TTT     SETC  '&C'(&TTN-7,8-&Z)               CHARACTERS               03640000
+&TTN     SETA  &TTN-&Y                           TO BE GENERATED        03660000
+&Y       SETB  0                             RESET FLAG                 03680000
+         DC    C'&TTT'                       COMMENT                    03700000
+         AGO   .D4                           LOOP                       03720000
+.D5      AIF   (&TTN+1 EQ &TTK).D2           GO IF END OF COMMENT       03740000
+&TTT     SETC  '&C'(&TTN+1,&TTK-&TTN-1)      GET LAST CHARACTERS        03760000
+         DC    C'&TTT'                       LAST OF COMMENT            03780000
+.D2      ANOP                                                           03800000
+IHBZ&S   EQU   *                             TO COMPUTE COMMENT LENGTH  03820000
+         AIF   ('&SELECT' NE '').Z2          SELECT CODE SPECIFIED      03840000
+         DC    AL1(IHBZ&S-IHBY&S)            FLAG BYTE                  03860000
+         AGO   .Z24                                                     03880000
+.E1      ANOP                                                           03900000
+&G       SETB  ('&C' EQ 'TCB')               SET TABLE                  03920000
+&H       SETB  ('&C' EQ 'DCB')                 TYPE                     03940000
+&I       SETB  ('&C' EQ 'DEB')                 FLAG                     03960000
+&TTCNT   SETA  &G*12+&H*4+&I*8               TABLE TYPE CODE            03980000
+         DC    AL1(&TTCNT)                   TT FIELD                   04000000
+&TTCNT   SETA  0                             CLEAR FOR FLAGS            04020000
+         AIF   (&G AND '&SELECT' NE '').Z2   TCB TABLE WITH SELECT      04040000
+         AIF   (&G).B35                      TCB WITHOUT SELECT         04060000
+.E5      ANOP                                                           04080000
+&T       SETA  3                             SET CONTROLS FOR           04100000
+&TTK     SETA  K'&D                            ADDRESS ROUTINE          04120000
+         AIF   ('&SELECT' NE '').Z2          SELECT CODE SPECIFIED      04140000
+         AGO   .Y1                                                      04160000
+.F1      AIF   ('&SELECT' EQ '').Z24         GO IF NO SELECT CODE       04180000
+.Z2      ANOP                                                           04200000
+&TTSEL   SETA  0                                                        04220000
+         AIF   ('&SELECT' LE '8' AND '&SELECT' GE '1').ZZ               04240000
+         MNOTE 4,'***  IEGM10 - SELECT CODE INVALID AND IGNORED'        04260000
+         AGO   .Z4A                                                     04280000
+.ZZ      ANOP                                                           04300000
+&TTSEL   SETA  1                             SET CONTROLS TO            04320000
+&TTCNT   SETA  8                               PROCESS SELECT CODE      04340000
+.Z3      AIF   ('&TTCNT' EQ '&SELECT').Z4    PROCESSING COMPLETED       04360000
+&TTCNT   SETA  &TTCNT-1                      CONVERT USER'S CODE        04380000
+&TTSEL   SETA  &TTSEL*2                        TO TIA TABLE CODE        04400000
+         AGO   .Z3                           LOOP                       04420000
+.Z4      DC    AL1(&TTSEL)                   SELECT CODE                04440000
+.Z4A     ANOP                                                           04460000
+&TTCNT   SETA  0                             CLEAR FOR FLAGS            04480000
+         AIF   ('&B' EQ 'PANEL').C11         DUMP PANEL                 04500000
+         AIF   ('&B' EQ 'COMMENT').D3        DUMP COMMENT               04520000
+         AIF   ('&B' EQ 'TABLE' AND &G).E8   TCB AND SELECT CODE        04540000
+         AIF   ('&B' EQ 'TABLE').Y1          OTHER DUMP TABLE           04560000
+         AIF   ('&B' EQ 'MAP').Z24           DUMP MAP                   04580000
+.B35     AIF   ('&DATAM' NE '').Z8           DATAM IS PRESENT           04600000
+         AGO   .B44                                                     04620000
+.C11     AIF   ('&DATAM' NE '').Z5           GO IF DATAM PRESENT        04640000
+         AGO   .C20                                                     04660000
+.D3      DC    AL1(IHBZ&S-IHBY&S+128)        FLAG BYTE                  04680000
+         AGO   .Z24                                                     04700000
+.Z5      ANOP                                                           04720000
+&TTCNT   SETA  1                             SET CONTROLS TO            04740000
+&TTK     SETA  K'&DATAM                        PROCESS DATAM            04760000
+         AIF   ('&DATAM'(1,1) EQ 'L').Z6     GO IF NO DATAM TYPE        04780000
+         AIF   ('&DATAM'(1,1) EQ 'S').Z7     GO IF NO DATAM LENGTH      04800000
+&TTDAT   SETC  '&DATAM'(1,1)                 GET TYPE CHAR.             04820000
+         AIF   (&TTK EQ 1).Z9                GO IF TYPE ONLY            04840000
+&TTCNT   SETA  2                                                        04860000
+         AIF   ('&DATAM'(2,1) NE 'L').Z7     GO IF NO DATAM LENGTH      04880000
+.Z6      ANOP                                                           04900000
+&TTCNT   SETA  &TTCNT+1                      CHARACTER COUNT +1         04920000
+         AIF   (&TTCNT GT &TTK).Z9           GO IF END OF DATAM         04940000
+         AIF   ('&DATAM'(&TTCNT,1) LT '0').Z7       GO IF END OF LENGTH 04960000
+&TTDAL   SETC  '&TTDAL'.'&DATAM'(&TTCNT,1)   GET NEXT LENGTH CHAR.      04980000
+         AGO   .Z6                           LOOP                       05000000
+.Z7      AIF   ('&DATAM'(&TTCNT,1) NE 'S').Z9         GO IF NOT SCALING 05020000
+&TTDAS   SETC  '&DATAM'(&TTCNT+1,&TTK-&TTCNT)   GET SCALE               05040000
+.Z9      ANOP                                                           05060000
+&TTDAFO  SETA  0                             INITIALIZE FORMAT CODE     05080000
+&G       SETB  ('&TTDAT' EQ 'X')             SET                        05100000
+&H       SETB  ('&TTDAT' EQ 'B')               UP                       05120000
+&J       SETB  ('&TTDAT' EQ 'I')               FLAG                     05140000
+&K       SETB  ('&TTDAT' EQ 'F')               TO                       05160000
+&L       SETB  ('&TTDAT' EQ 'H')               INDICATE                 05180000
+&M       SETB  ('&TTDAT' EQ 'E')               DATAM                    05200000
+&N       SETB  ('&TTDAT' EQ 'D')               FORMAT                   05220000
+&P       SETB  ('&TTDAT' EQ 'P')               OVERRIDER                05240000
+&Q       SETB  ('&TTDAT' EQ 'Z')               CODE                     05260000
+&TTDAFO  SETA  &G+&H*10+&J*11+&K*2+&L*2      TIA CODE FOR               05280000
+&TTDAFO  SETA  &TTDAFO+&M*3+&N*3+&P*4+&Q*5     FORMAT OVERRIDER         05300000
+         AIF   ('&TTDAT' EQ 'C').Z12         GO IF CHAR. TYPE           05320000
+         AIF   ('&TTDAT' EQ '').Z15          TYPE NOT SPECIFIED         05340000
+         AIF   ('&TTDAL' NE '').Z17          GO IF LENGTH PRESENT       05360000
+         AIF   (NOT &L).Z16                  NOT 1/2 WORD FIXED PT.     05380000
+&TTDAL   SETC  '2'                           USE IMPLIED LENGTH         05400000
+         AGO   .Z17                                                     05420000
+.Z16     AIF   (NOT &M).Z10                  NOT SHORT FLT. PT.         05440000
+&TTDAL   SETC  '4'                           USE IMPLIED LENGTH         05460000
+         AGO   .Z17                                                     05480000
+.Z10     AIF   (NOT &N).Z17                  NOT LONG FLT. PT.          05500000
+&TTDAL   SETC  '8'                           USE IMPLIED LENGTH         05520000
+.Z17     AIF   (&TTDAFO GT 0 AND &TTDAFO LE 11).Z12   GO IF VALID TYPE  05540000
+         MNOTE 4,'***  IEGM34 - INVALID TYPE CODE IN &DATAM.'           05560000
+.Z15     ANOP                                                           05580000
+&TTDAFO  SETA  60                            MAKE TYPE INVALID          05600000
+.Z12     AIF   ('&B' EQ 'PANEL').Z8          DUMP DATA OR CHANGES       05620000
+         AIF   ('&D' NE '').B19              END ADDR. WAS SPECIFIED    05640000
+         AIF   ('&TTDAL' EQ '').B1           NO LENGTH OVERRIDER        05660000
+&Z       SETA  &TTDAL                        USE LENGTH OVERRIDER       05680000
+         AGO   .Y17                            TO GENERATE END ADDR.    05700000
+.Z8      AIF   ('&TTDAS' EQ '').Z13          NO SCALING                 05720000
+         AIF   (&TTDAFO LT 2).Z13            SCALE NOT VALID FOR        05740000
+         AIF   (&H).Z13                        CHAR., HEX OR BINARY     05760000
+         DC    HL2'&TTDAS'                   SCALING                    05780000
+.Z13     AIF   (&TTDAFO GT 11).Z14           INVALID TYPE               05800000
+         AIF   ('&TTDAT' EQ '').Z14          NO TYPE OVERRIDER          05820000
+         DC    AL1(&TTDAFO)                  DATAM FO FIELD             05840000
+.Z14     AIF   ('&TTDAL' EQ '').Z18          NO LENGTH                  05860000
+         AIF   (&J).Z18                      TYPE IS INSTRUCTION        05880000
+         DC    AL2(&TTDAL)                   DATAM L FIELD              05900000
+.Z18     AIF   ('&B' EQ 'PANEL').C20         DUMP PANEL                 05920000
+.B44     AIF   ('&NAME' EQ '').B45           NO NAME MODIFIER           05940000
+&TTK     SETA  K'&NAME                       LENGTH OF NAME             05960000
+         DC    AL1(&TTK)                     LENGTH OF NAME FIELD       05980000
+         DC    C'&NAME'                      NAME FIELD                 06000000
+.B45     AIF   ('&DSECT' EQ '').B47          GO IF NO DSECT             06020000
+&TTK     SETA  K'&DSECT(1)                   GET DSECT NAME             06040000
+         DC    AL1(&TTK)                     LENGTH OF DSECT NAME       06060000
+&TTT     SETC  '1'                           ASSUMED REPEAT COUNT       06080000
+         AIF   (N'&DSECT EQ 1).B46           NO DSECT REPEAT COUNT      06100000
+&TTT     SETC  '&DSECT(2)'                   GET REPEAT COUNT           06120000
+.B46     DC    AL1(&TTT)                     DSECT REPEAT COUNT         06140000
+         DC    SL2(&DSECT(1))                BASE AND DISPLACEMENT      06160000
+         DC    C'&DSECT(1)'                  DSECT NAME                 06180000
+.B47     ANOP                                                           06200000
+&TTCNT   SETA  0                             CLEAR FLAGS                06220000
+         AIF   ('&DSECT' EQ '').B48          GO IF NO DSECT             06240000
+&TTCNT   SETA  &TTCNT+4                      SET DSECT FLAG             06260000
+.B48     AIF   ('&NAME' EQ '').Z19           GO IF NO NAME              06280000
+&TTCNT   SETA  &TTCNT+8                      SET NAME FLAG              06300000
+         AGO   .Z19                                                     06320000
+.C20     ANOP                                                           06340000
+&TTCNT   SETA  0                             CLEAR FLAGS                06360000
+         AGO   .Z19                                                     06380000
+.E8      ANOP                                                           06400000
+&TTCNT   SETA  0                             CLEAR FLAGS                06420000
+         AIF   ('&C' EQ 'TCB').Z19           DUMP TCB TABLE             06440000
+&TTCNT   SETA  &TTCNT+1                      A FIELD FLAG               06460000
+         AGO   .Z19                                                     06480000
+.Y1      ANOP                                                           06500000
+&X(1)    SETC  ''                                                       06520000
+&X(2)    SETC  ''                                                       06540000
+&X(3)    SETC  ''                                                       06560000
+&X(4)    SETC  ''                                                       06580000
+&X(5)    SETC  ''                                                       06600000
+&X(6)    SETC  ''                                                       06620000
+&X(7)    SETC  ''                                                       06640000
+&X(8)    SETC  ''                                                       06660000
+&X(9)    SETC  ''                                                       06680000
+&X(10)   SETC  ''                                                       06700000
+&X(11)   SETC  ''                                                       06720000
+&X(12)   SETC  ''                                                       06740000
+&X(13)   SETC  ''                                                       06760000
+&X(14)   SETC  ''                                                       06780000
+&X(15)   SETC  ''                                                       06800000
+&TTCNT   SETA  0                             INITIALIZE                 06820000
+&TTCT    SETA  0                               ADDRESS ROUTINE          06840000
+&Z       SETA  1                                 CONTROLS               06860000
+.Y2      ANOP                                                           06880000
+&TTCNT   SETA  &TTCNT+1                                                 06900000
+         AIF   (&TTCNT GT &TTK).Y10          GO IF END OF ADDRESS       06920000
+         AIF   (&T NE 2).Y3                  NOT 1ST ADDRESS            06940000
+         AIF   (&TTCNT EQ 1).YX              GO IF 1ST CHARACTER        06960000
+         AIF   ('&C'(&TTCNT,1) NE '(').YX    GO                         06980000
+         AIF   ('&C'(&TTCNT-1,1) EQ '*').YX    IF NOT                   07000000
+         AIF   ('&C'(&TTCNT-1,1) EQ '+').YX        END                  07020000
+         AIF   ('&C'(&TTCNT-1,1) EQ '-').YX          OF                 07040000
+         AIF   ('&C'(&TTCNT-1,1) EQ '/').YX            DISPLACEMENT     07060000
+         AGO   .YB                                                      07080000
+.YX      ANOP                                                           07100000
+&X(&Z)   SETC  '&X(&Z)'.'&C'(&TTCNT,1)       GET NEXT CHARACTER         07120000
+         AGO   .Y4                                                      07140000
+.Y3      AIF   (&TTCNT EQ 1).YW              FIRST CHARACTER            07160000
+         AIF   ('&D'(&TTCNT,1) NE '(').YW    GO                         07180000
+         AIF   ('&D'(&TTCNT-1,1) EQ '*').YW    IF NOT                   07200000
+         AIF   ('&D'(&TTCNT-1,1) EQ '+').YW        END                  07220000
+         AIF   ('&D'(&TTCNT-1,1) EQ '-').YW          OF                 07240000
+         AIF   ('&D'(&TTCNT-1,1) EQ '/').YW            DISPLACEMENT     07260000
+         AGO   .YB                                                      07280000
+.YW      ANOP                                                           07300000
+&X(&Z)   SETC  '&X(&Z)'.'&D'(&TTCNT,1)       GET NEXT CHARACTER         07320000
+.Y4      ANOP                                                           07340000
+&TTCT    SETA  &TTCT+1                       GROUP CHAR. COUNT +1       07360000
+         AIF   (&TTCT LT 8).Y2               GROUP NOT FULL             07380000
+&TTCT    SETA  0                             SET CONTROLS FOR           07400000
+&Z       SETA  &Z+1                            NEXT GROUP               07420000
+         AGO   .Y2                           LOOP                       07440000
+.YB      ANOP                                SET CONTROLS FOR           07460000
+&Z       SETA  6                               INDEX PORTION            07480000
+&TTCT    SETA  0                                 OF ADDRESSES           07500000
+.Y5      ANOP                                                           07520000
+&TTCNT   SETA  &TTCNT+1                      CHAR. COUNT +1             07540000
+         AIF   (&T NE 2).Y6                  NOT 1ST ADDRESS            07560000
+         AIF   ('&C'(&TTCNT,1) EQ ',').YD    GO IF END OF INDEX         07580000
+         AIF   ('&C'(&TTCNT,1) EQ ')').Y10   GO IF END OF ADDR.         07600000
+&X(&Z)   SETC  '&X(&Z)'.'&C'(&TTCNT,1)       GET NEXT CHARACTER         07620000
+.YC      ANOP                                                           07640000
+&TTCT    SETA  &TTCT+1                       GROUP CHAR. COUNT +1       07660000
+         AIF   ('&TTCT' LT '8').Y5           GROUP NOT FULL             07680000
+&TTCT    SETA  0                             SET CONTROLS FOR           07700000
+&Z       SETA  &Z+1                            NEXT GROUP               07720000
+         AGO   .Y5                           LOOP                       07740000
+.Y6      AIF   ('&D'(&TTCNT,1) EQ ',').YD    END INDEX PORTION          07760000
+         AIF   ('&D'(&TTCNT,1) EQ ')').Y10   END INDEX, NO BASE         07780000
+&X(&Z)   SETC  '&X(&Z)'.'&D'(&TTCNT,1)       GET NEXT INDEX CHAR.       07800000
+         AGO   .YC                           LOOP                       07820000
+.YD      ANOP                                SET CONTROLS FOR           07840000
+&Z       SETA  11                              BASE PORTION             07860000
+&TTCT    SETA  0                                  OF ADDRESSES          07880000
+.Y7      ANOP                                                           07900000
+&TTCNT   SETA  &TTCNT+1                      CHAR. COUNT +1             07920000
+         AIF   (&T NE 2).Y8                  NOT 1ST ADDRESS            07940000
+         AIF   ('&C'(&TTCNT,1) EQ ')').Y10   GO IF END OF BASE          07960000
+&X(&Z)   SETC  '&X(&Z)'.'&C'(&TTCNT,1)       GET NEXT BASE CHAR.        07980000
+.YE      ANOP                                                           08000000
+&TTCT    SETA  &TTCT+1                       GROUP CHAR. COUNT +1       08020000
+         AIF   (&TTCT LT 8).Y7               GROUP NOT FULL             08040000
+&TTCT    SETA  0                             SET CONTROLS FOR           08060000
+&Z       SETA  &Z+1                            NEXT GROUP               08080000
+         AGO   .Y7                           LOOP                       08100000
+.Y8      AIF   ('&D'(&TTCNT,1) EQ ')').Y10   GO IF END OF BASE          08120000
+&X(&Z)   SETC  '&X(&Z)'.'&D'(&TTCNT,1)       GET NEXT BASE CHAR.        08140000
+         AGO   .YE                           LOOP                       08160000
+.Y10     ANOP                                                           08180000
+&Z       SETA  0                                                        08200000
+.Y17     AIF   ('&X(11)' NE '').Y18          BASE REG. SPECIFIED        08220000
+         AIF   ('&DSECT' NE '').Y18          DSECT IS SPECIFIED         08240000
+         AIF   ('&X(6)' EQ '').Y11           NO INDEXING                08260000
+         DC    AL1(16+&X(6).&X(7).&X(8).&X(9).&X(10))     A FLD OR      08280000
+         DC    AL3(&X(1).&X(2).&X(3).&X(4).&X(5)+&Z) A FIELD AL BYTES   08300000
+         AGO   .Y16                                                     08320000
+.Y11     DC    X'10'                   A FLD OR BYTE                    08340000
+         DC    AL3(&X(1).&X(2).&X(3).&X(4).&X(5)+&Z) A FIELD AL BYTES   08360000
+         AGO   .Y16                                                     08380000
+.Y18     AIF   ('&X(6)' EQ '').Y14           NO INDEX                   08400000
+         DC    AL1(32+&X(6).&X(7).&X(8).&X(9).&X(10))  A FIELD OR BYTE  08420000
+         AIF   ('&DSECT' EQ '').Y15          GO IF NO DSECT             08440000
+         AIF   ('&X(11)' NE '').Y15          EXPLICIT ADDRESS           08460000
+.Y13     DC    SL2(&X(1)&X(2)&X(3)&X(4)&X(5)+&Z)                        08480000
+         AGO   .Y16                                                     08500000
+.Y14     DC    X'20'                         A FIELD OR BYTE            08520000
+         AIF   ('&X(11)' EQ '').Y13          IMPLIED ADDRESS            08540000
+.Y15     DC    AL2(&X(1).&X(2).&X(3).&X(4).&X(5)+4096*(&X(11).&X(12).&X-08560000
+               (13).&X(14).&X(15))+&Z)                                  08580000
+.Y16     AIF   (&T EQ 2).B12                 1ST ADDRESS EXIT           08600000
+         AIF   ('&B' EQ 'TABLE').E8          EXIT IF DUMP TABLE         08620000
+         AGO   .B32                          OTHER EXIT                 08640000
+.Z19     AIF   (&J).Z29               IF INSTRUCTION FO, SKIP FLAG      08660000
+&G       SETB  ('&TTDAL' NE '')                                         08680000
+&TTCNT   SETA  &TTCNT+16*&G                  SET DATAM LENGTH FLAG      08700000
+.Z29     ANOP                                                           08720000
+&G       SETB  ('&TTDAT' NE '' AND &TTDAFO LE 11)                       08740000
+&TTCNT   SETA  &TTCNT+32*&G                  SET DATAM TYPE FLAG        08760000
+&G       SETB  ('&TTDAS' NE '')                                         08780000
+&TTCNT   SETA  &TTCNT+64*&G                  DATAM SCALE FLAG           08800000
+&G       SETB  ('&SELECT' NE '' AND '&SELECT' LE '8' AND '&SELECT' GE '-08820000
+               1')                                                      08840000
+&TTCNT   SETA  &TTCNT+128*&G                 SET SELECT FLAG            08860000
+         DC    AL1(&TTCNT)                   FLAG BYTE                  08880000
+         AIF   ('&B' NE 'PANEL').Z24         BYPASS NEXT INSTRUCTION    08900000
+         DC    AL1(&TTRR)                    FLAG BYTE PART 2           08920000
+.Z24     ANOP                                                           08940000
+IHBS&S   DC    X'62'                         ENTRY END CODE             08960000
+&SYSECT  CSECT                                , PROBLEM PROGRAM CSECT   08980000
+         MEND                                                           09000000

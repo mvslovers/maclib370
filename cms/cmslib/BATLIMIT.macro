@@ -1,0 +1,20 @@
+         MACRO                                                          00001000
+         BATLIMIT &SECT                                                 00002000
+         AIF   ('&SECT' EQ 'CSECT').CSECT                               00003000
+BATLSECT DSECT                                                          00004000
+         AGO   .CONT                                                    00005000
+.CSECT   ANOP                                                           00006000
+         ENTRY DMSBTPLM                                                 00007000
+DMSBTPLM DS    0F                                                       00008000
+.CONT    ANOP                                                           00009000
+*                                                                       00010000
+*        CMS BATCH USER JOB LIMITS                                      00011000
+*                                                                       00012000
+BATCPUL  DC    H'32767' -     VIRT.CPU LIMIT (SEC.)   - CAN BE RESET    00013000
+BATCPUC  DC    H'0'     -     CURRENT CPU COUNT       - DO NOT RESET    00014000
+BATPRTL  DC    H'32767' -     NO. PRINTED LINES LIMIT - CAN BE RESET    00015000
+BATPRTC  DC    H'0'     -     CURRENT LINE COUNT      - DO NOT RESET    00016000
+BATPUNL  DC    H'32767' -     NO. PUNCHED CARDS LIMIT - CAN BE RESET    00017000
+BATPUNC  DC    H'0'     -     CURRENT CARD COUNT      - DO NOT RESET    00018000
+         SPACE                                                          00019000
+         MEND                                                           00020000

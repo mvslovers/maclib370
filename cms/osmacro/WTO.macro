@@ -1,0 +1,191 @@
+         MACRO                                                          00020000
+&NAME    WTO   &MESG,&MF=I,&ROUTCDE=,&DESC=,&MSGTYP=,&MCSFLAG=          00040018
+         GBLB  &IHBWTL,&IHBWTOR                                         00060000
+         LCLA  &I,&N,&J                                                 00062018
+         LCLB  &NODFLT                                                  00064018
+         LCLB  &B(16)                                                   00066018
+         LCLB  &SWM                                                     00068018
+         LCLB  &MCS                                                     00070018
+         LCLC  &CFLG(15),&CD(8)                                         00072018
+         LCLC  &GNAME                                                   00080000
+         AIF   (N'&SYSLIST LE 1).PARMSOK                         A28262 00085020
+         MNOTE 12,'EXCESSIVE POSITIONAL PARAMETERS'              A28262 00090020
+.PARMSOK ANOP                                                    A28262 00095020
+&GNAME   SETC  'IHB'.'&SYSNDX'                                          00100000
+         AIF   ('&MF' EQ 'I').IROUT                                     00120000
+         AIF   ('&MF' EQ 'L').LROUT                                     00140000
+         AIF   (N'&MF NE 2).E1                                          00160000
+         AIF   ('&MF(1)' NE 'E').E1                                     00180000
+&NAME    IHBINNRA &MF(2)                                                00200000
+         AIF   (&IHBWTL).END                                            00220000
+         SVC   35                                ISSUE SVC              00240000
+         AGO   .END                                                     00260000
+.LROUT   AIF   (&IHBWTOR).MESCHK                                        00280000
+&NAME    DS    0F                                                       00300000
+.MESCHK  AIF   ('&MESG' EQ '').E2                                       00320000
+&I       SETA  1                                                        00320818
+&MCS     SETB  (T'&ROUTCDE NE'O' OR T'&MSGTYP NE 'O')              MCS  00321618
+&B(3)    SETB  0                                                   MCS  00322418
+         AIF   (T'&DESC EQ 'O').SETNCLR                                 00323218
+&MCS     SETB  1                                                        00323618
+.*                                                                      00325618
+.*  DESCRIPTOR CODES                                                    00326418
+.*                                                                      00327218
+.DCHK    ANOP                                                           00328018
+&N       SETA  &DESC(&I)                                                00328818
+&I       SETA  &I+1                                                     00329618
+         AIF   (&N GE 1 AND &N LE 16).ASSIGND                           00330418
+         MNOTE 8,'&DESC(&I) IS INVALID DESCRIPTOR- IGNORED'             00331218
+         AGO   .NXTD                                                    00332018
+.ASSIGND ANOP                                                           00332818
+&B(&N)   SETB  1                                                        00334418
+.NXTD    AIF   (&I LE N'&DESC).DCHK                                     00335218
+&I       SETA  1                                                        00336018
+         AGO   .SETNCLR                                                 00338418
+.*                                                                      00339218
+.*  ROUTE CODES                                                         00340018
+.*                                                                      00340818
+.RTCHK   AIF   (T'&ROUTCDE NE 'O').RCHK0                                00341618
+.DEFLAG  ANOP                                                           00342418
+&I       SETA  3                                                        00343218
+         AIF   (&J EQ N'&MCSFLAG OR T'&MCSFLAG EQ 'O').DODEF            00344018
+&J       SETA  &J+1                                                     00344818
+         AIF   ('&MCSFLAG(&J)' EQ 'REG0' OR '&MCSFLAG(&J)' EQ 'QREG0').*00345618
+               SETNCLR                                                  00346418
+         AGO   .DEFLAG                                                  00347218
+.DODEF   ANOP                                                           00348018
+&B(2)    SETB  (&MCS)                                                   00348818
+&I       SETA  3                                                        00349618
+         AGO   .SETNCLR                                                 00350418
+.*                                                                      00351218
+.RCHK0   ANOP                                                           00352018
+.RCHK    ANOP                                                           00352818
+&N       SETA  &ROUTCDE(&I)                                             00353618
+&I       SETA  &I+1                                                     00354418
+         AIF   (&N GE 1 AND &N LE 16).ASSIGNR                           00355218
+         MNOTE 8,'ROUTCDE(&I) IS INVALID ROUTE- IGNORED'                00356018
+         AGO   .NXTR                                                    00356818
+.ASSIGNR ANOP                                                           00357618
+&NODFLT  SETB  (&NODFLT OR &N NE 16)                                    00358418
+&B(&N)   SETB  1                                                        00359218
+.NXTR    AIF   (&I LE N'&ROUTCDE).RCHK                                  00360018
+&I       SETA  3                                                        00360818
+&B(2)    SETB  (&B(2) OR NOT &NODFLT)                                   00361618
+&NODFLT  SETB  0                                                        00362418
+&B(16)   SETB  0                                                        00363218
+.NOT11   ANOP                                                           00363818
+.*                                                                      00364018
+.*  SET OUTPUT AREAS AND CLEAR BINARY FLAGS                             00364818
+.*                                                                      00365618
+.SETNCLR ANOP                                                           00366418
+&CD(&I)  SETC  '&B(1)&B(2)&B(3)&B(4)&B(5)&B(6)&B(7)&B(8)'               00367218
+&CD(&I+1) SETC '&B(9)&B(10)&B(11)&B(12)&B(13)&B(14)&B(15)&B(16)'        00368018
+&N       SETA  1                                                        00368818
+.CLR     ANOP                                                           00369618
+&B(&N)   SETB  0                                                        00370418
+&N       SETA  &N+1                                                     00371218
+         AIF   (&N LT 17).CLR                                           00372018
+         AIF   (&I EQ 1).RTCHK                                          00372818
+         AIF   (&I EQ 5).FLGCHK0                                        00373618
+         AIF   (&I EQ 7).GENDCS                                         00374418
+.*                                                                      00375218
+.*  MESSAGE TYPES                                                       00376018
+.*                                                                      00376818
+.TYPCHK  AIF   (T'&MSGTYP EQ 'O').FLGCHK0                               00377618
+         AIF   ('&MSGTYP(1)' EQ 'N').FLGCHK0                            00378418
+&I       SETA  5                                                        00379218
+&N       SETA  1                                                        00380018
+         AIF   ('&MSGTYP(1)' EQ 'Y').SETNCLR                            00380818
+&I       SETA  1                                                        00381618
+.*                                                                      00382418
+&CFLG(1) SETC  'JOBNAMES'                                               00383218
+&CFLG(2) SETC  'STATUS'                                                 00384018
+&CFLG(5) SETC  'SHOW'                                              CRJE 00385019
+&CFLG(6) SETC  'SESS'                                            20034  00386020
+.*                                                                      00387218
+.TCHK    AIF   ('&MSGTYP(&I)' EQ '&CFLG(&N)').SETTYP                    00388018
+&N       SETA  &N+1                                                     00388818
+         AIF   (&N LE 8).TCHK                                           00389618
+         MNOTE 8,'MESSAGE TYPE FIELD INVALID- N IS ASSUMED'             00390418
+         AGO   .FLGCHK0                                                 00391218
+.SETTYP  AIF   ('&CFLG(&N)' EQ '').ADDIT                                00392018
+&B(&N)   SETB 1                                                         00392818
+&SWM     SETB  1                                                        00393618
+.ADDIT   ANOP                                                           00394418
+&I       SETA  &I+1                                                     00395218
+&N       SETA  1                                                        00396018
+         AIF   (&I LE N'&MSGTYP).TCHK                                   00396818
+&I       SETA  5                                                        00397618
+         AGO   .SETNCLR                                                 00398418
+.*                                                                      00399218
+.*  MCSFLAGS                                                            00400018
+.*                                                                      00400818
+.FLGCHK0 ANOP                                                           00401618
+&B(1)    SETB  (&MCS)                                                   00402418
+&B(4)    SETB  (&SWM)                                                   00403218
+&I       SETA  7                                                        00404018
+         AIF   (T'&MCSFLAG EQ 'O').SETNCLR                              00404818
+&I       SETA  1                                                        00405618
+&N       SETA  1                                                        00406418
+.*                                                                      00407218
+&CFLG(1) SETC  'REG0'                                                   00408018
+&CFLG(2) SETC  'RESP'                                                   00408818
+&CFLG(3) SETC  ''                                                       00409618
+&CFLG(4) SETC  'REPLY'                                                  00410418
+&CFLG(5) SETC  'BRDCST'                                                 00411218
+&CFLG(6) SETC  'HRDCPY'                                                 00412018
+&CFLG(7) SETC  'QREG0'                                                  00412818
+&CFLG(8) SETC  'NOTIME'                                                 00413218
+&CFLG(13) SETC 'NOCPY'                                                  00413618
+.*                                                                      00414418
+.FLGCHK  AIF   ('&MCSFLAG(&I)' EQ '&CFLG(&N)').SETFLG                   00415218
+&N       SETA  &N+1                                                     00416018
+         AIF   (&N LE 15).FLGCHK                                        00416818
+         MNOTE 8,'&MCSFLAG(&I) IS INVALID- IGNORED'                     00417618
+         AGO   .ADDI                                                    00418418
+.SETFLG  AIF   ('&CFLG(&N)' EQ '').ADDI                                 00419218
+&B(&N+1) SETB  1                                                        00420018
+.ADDI    ANOP                                                           00420818
+&I       SETA  &I+1                                                     00421618
+&N       SETA  1                                                        00422418
+         AIF   (&I LE N'&MCSFLAG).FLGCHK                                00423218
+         AIF   (&B(7) AND &B(14)).MUTEXC  THESE PARAM MUTUALLY EXCLUSIV 00423318
+.*                                      HARDCOPY AND NO HARD COPY       00423418
+         AGO   .SETTER                                                  00423518
+.MUTEXC  ANOP                                                           00423618
+&B(14)   SETB  0                                                        00423718
+         MNOTE 8,'HRDCPY AND NOCPY MUTUALLY EXCLUSIVE, HRDCPY ASSUMED'  00423818
+.SETTER  ANOP                                                           00423918
+&I       SETA  7                                                        00424018
+         AGO   .SETNCLR                                                 00424818
+.*                                                                      00425618
+.*  GENERATE EXPANSION                                                  00426418
+.*                                                                      00427218
+.GENDCS  DC    AL2(&GNAME-*)    MESSAGE LENGTH                          00428018
+         DC    B'&CD(7)&CD(8).'        MCSFLAGS FIELD                   00428818
+         DC    C&MESG                  MESSAGE                          00429618
+&GNAME   EQU   *                                                        00430418
+         AIF   (NOT &MCS).OLDXIT                                        00431218
+         DC    B'&CD(1)&CD(2).'        DESCRIPTOR CODES                 00432018
+         DC    B'&CD(3)&CD(4).'        ROUTING CODES                    00432818
+         AIF   (NOT &SWM AND '&MSGTYP(1)' NE 'Y').OLDXIT                00433618
+         DC    B'&CD(5)&CD(6).'        MESSAGE TYPE FLAGS               00434418
+.*                                                                      00435218
+.*  RESUME CODE OF 'OLD' WTO.                                           00436018
+.*  THIS SEGMENT FINISHES WTO BY ISSUING SVC AND DOING ALIGNMENT.       00436818
+.*                                                                      00437618
+.OLDXIT  AIF   ('&MF' EQ 'I').IRETURN                                   00438418
+         AGO   .END                                                     00440000
+.IROUT   AIF   (&IHBWTOR).MESCHK                                        00460000
+         CNOP  0,4                                                      00480000
+&NAME    BAL   1,&GNAME.A                        BRANCH AROUND MESSAGE  00500000
+         AGO   .MESCHK                                                  00520000
+.IRETURN AIF   (&IHBWTOR).END                                           00540000
+&GNAME.A DS    0H                                                       00560000
+         AIF   (&IHBWTL).END                                            00580000
+         SVC   35                                ISSUE SVC              00600000
+         AGO   .END                                                     00620000
+.E1      IHBERMAC 35,,&MF                                               00640000
+         MEXIT                                                          00660000
+.E2      IHBERMAC 19                                                    00680000
+.END     MEND                                                           00700000

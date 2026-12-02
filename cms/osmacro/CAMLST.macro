@@ -1,0 +1,100 @@
+         MACRO                                                          00050000
+&NAME    CAMLST &PAR1,&PAR2,&PAR3,&PAR4,&OPT1,&OPT2,&OPT3,&DUMMY=       00100000
+         LCLA  &B1,&B2,&B3,&CTR                                         00150000
+         LCLB  &P(16),&OP(3),&D(4),&NOGO                            TSO 00200000
+         AIF   ('&PAR1' EQ '').E1                                       00250000
+         AIF   ('&PAR2' EQ '').E2                                       00300000
+.R1      ANOP                                                           00350000
+&P(1)    SETB  ('&PAR1' EQ 'CAT' OR '&PAR1' EQ 'CATBX')             TSO 00400000
+&P(2)    SETB  ('&PAR1' EQ 'RECAT')                                     00450000
+&P(3)    SETB  ('&PAR1' EQ 'UNCAT' OR '&PAR1' EQ 'UCATDX')          TSO 00500000
+&P(4)    SETB  ('&PAR1' EQ 'BLDX' OR '&PAR1' EQ 'CATBX')            TSO 00550000
+&P(5)    SETB  ('&PAR1' EQ 'BLDG')                                      00600000
+&P(6)    SETB  ('&PAR1' EQ 'BLDA')                                      00650000
+&P(7)    SETB  ('&PAR1' EQ 'LNKX')                                      00700000
+&P(8)    SETB  ('&PAR1' EQ 'DLTX' OR '&PAR1' EQ 'UCATDX')           TSO 00750000
+&P(9)    SETB  ('&PAR1' EQ 'DLTA')                                      00800000
+&P(10)   SETB  ('&PAR1' EQ 'DRPX')                                      00850000
+&P(11)   SETB  ('&PAR1' EQ 'NAME')                                      00900000
+&P(12)   SETB  ('&PAR1' EQ 'BLOCK')                                     00950000
+&P(13)   SETB  ('&PAR1' EQ 'SEARCH')                                    01000000
+&P(14)   SETB  ('&PAR1' EQ 'SEEK')                                      01050000
+&P(15)   SETB  ('&PAR1' EQ 'SCRATCH')                                   01100000
+&P(16)   SETB  ('&PAR1' EQ 'RENAME')                                    01150000
+&CTR     SETA  &P(1)+&P(2)+&P(3)+&P(4)+&P(5)+&P(6)+&P(7)+&P(8)+&P(9)    01200000
+&CTR     SETA  &CTR+&P(10)+&P(11)+&P(12)+&P(13)+&P(14)+&P(15)+&P(16)    01250000
+         AIF   (&CTR EQ 0).E3                                       TSO 01300000
+&D(1)    SETB  ('&PAR3' NE '')                                          01350000
+&D(2)    SETB  ('&PAR4' NE '')                                          01400000
+         AIF   (NOT &D(1) AND (&P(13) OR &P(14) OR &P(16))).E4          01450000
+.R3      AIF   (&D(1) AND &P(15)).E5                                    01500000
+         AIF   (NOT &D(2) AND (&P(1) OR &P(2) OR &P(6) OR &P(7) OR &P(1X01550000
+               1) OR &P(12) OR &P(13) OR &P(14) OR &P(15) OR &P(16))).E 01600000
+         AIF   (&P(1) AND &P(4)).R2                                 TSO 01650000
+         AIF   (&D(2) AND (&P(3) OR &P(4) OR &P(5) OR &P(8) OR &P(9) ORX01700000
+               &P(10))).E6                                              01750000
+.R2      AIF   ('&OPT1' EQ '').CONTA                                    01800000
+         AIF   ('&OPT1' NE 'DELETE').E7                                 01850000
+&OP(1)   SETB  1                                                        01900000
+         AIF   (NOT &P(5)).E7                                           01950000
+.CONTA   AIF   ('&OPT2' EQ '').CONTB                                    02000000
+&OP(2)   SETB  ('&OPT2' EQ 'EMPTY')                                     02050000
+&OP(3)   SETB  ('&OPT2' EQ 'OVRD')                                      02100000
+         AIF   (&OP(2)+&OP(3)  NE 1).E8                                 02150000
+         AIF   (NOT &P(5) AND &OP(2) OR(NOT &P(15) AND &OP(3))).E8      02200000
+.CONTB   AIF   ('&OPT3' EQ '' AND &P(5)).E10                            02250000
+         AIF   ('&OPT3' NE '' AND NOT &P(5)).E11                        02300000
+         AIF   (&NOGO EQ 1).END                                         02350000
+&B1      SETA  128*&D(1)+64*&D(2)+32*&P(1)+20*&P(2)+8*&P(3)+2*&P(12) O  02370020
+&D(4)    SETB  (&P(3) OR &P(8))                                     TSO 02450000
+&B1      SETA  &B1+4*(&P(11)+&P(5)+&P(6)+&P(7)+&D(4)+&P(9)+&P(10))  TSO 02470020
+&D(3)    SETB  (&P(1) OR &P(4))                                     TSO 02550000
+&B1      SETA  &B1+4*&D(3)+&P(13)+&P(15)+&P(16)                     TSO 02600000
+&B2      SETA  128*&P(14)+64*&P(4)+32*&P(5)+16*&P(6)+8*&P(7)+4*&P(8)+&PX02650000
+               (9)                                                      02700000
+&B3      SETA  128*&P(10)+64*&P(15)+32*&P(16)+64*&OP(1)+16*&OP(3)+8*&OPX02750000
+               (2)                                                      02800000
+&NAME    DS    0F                                ALIGN ON FULL WORD     02850000
+         DC    AL1(&B1)                          THREE BYTES OF FLAGS   02900000
+         DC    AL1(&B2)                          INDICATING THE FUNC-   02950000
+         DC    AL1(&B3)                          TION TO BE PERFORMED   03000000
+         AIF   (&P(5)).CONTC                                            03050000
+         DC    AL1(0)                            NO OPTION THREE        03100000
+         AGO   .CONTD                                                   03150000
+.CONTC   DC    AL1(&OPT3)                        NO. OF ENTRIES         03200000
+.CONTD   DC    A(&PAR2)                          PARAMETER TWO          03250000
+         AIF   (&D(1)).CONTE                                            03300000
+         DC    A(0)                              PARAM. THREE OMMITTED  03350000
+         AGO   .CONTF                                                   03400000
+.CONTE   DC    A(&PAR3)                          PARAMETER THREE        03450000
+.CONTF   AIF   (NOT &D(2)).END                                          03500000
+         DC    A(&PAR4)                          PARAMETER FOUR         03550000
+         MEXIT                                                          03600000
+.E       IHBERMAC 5                     PAR4 MISSING                    03650000
+         MEXIT                                                          03700000
+.E1      IHBERMAC 2                     PAR1 MISSING                    03750000
+         MEXIT                                                          03800000
+.E2      IHBERMAC 3                     PAR2 MISSING                    03850000
+&NOGO    SETB  1                                                        03900000
+         AGO   .R1                                                      03950000
+.E3      IHBERMAC 36,,&PAR1             PAR1 INVALID                    04000000
+         MEXIT                                                          04050000
+.E4      IHBERMAC 4                     PAR3 MISSING                    04100000
+&NOGO    SETB  1                                                        04150000
+         AGO   .R3                                                      04200000
+         MEXIT                                                          04250000
+.E5      IHBERMAC 60,,&PAR3             PAR3 W/SCRATCH                  04300000
+         MEXIT                                                          04350000
+.E6      IHBERMAC 39,,&PAR4             PAR4 NOT ALLOWED                04400000
+&NOGO    SETB  1                                                        04450000
+         AGO   .R2                                                      04500000
+.E7      IHBERMAC 50,,&OPT1             OPTN1 INVALID                   04550000
+&NOGO    SETB  1                                                        04600000
+         AGO   .CONTA                                                   04650000
+.E8      IHBERMAC 51,,&OPT2             OPTN2 INVALID                   04700000
+&NOGO    SETB  1                                                        04750000
+         AGO   .CONTB                                                   04800000
+.E10     IHBERMAC 52                    OPTN3 MISSING                   04850000
+         MEXIT                                                          04900000
+.E11     IHBERMAC 53,,&OPT3             OPTN3 INVALID                   04950000
+.END     MEND                                                           05000000

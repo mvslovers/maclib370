@@ -1,0 +1,20 @@
+         MACRO                                                          04000013
+&NAME    SEQIN &PAR1                                                    08000013
+         GBLB  &RHDR                                                    12000013
+         LCLB  &NOGO                                                    16000013
+         AIF   (&RHDR).VAL                                              20000013
+         MNOTE 12,'***  IHB070  SEQUENCE ERROR-MUST FOLLOW RCVHDR MACROX24000013
+               '                                                        28000013
+&NOGO    SETB  1                                                        32000013
+.VAL     AIF   ('&PAR1' EQ '').SKIP                                     36000013
+         AIF   ('&PAR1' GT '0' AND '&PAR1' LT '5').SKIP                 40000013
+         MNOTE 12,'***  IHB002  INVALID VALUE OPERAND SPECIFIED'        44000013
+         MEXIT                                                          48000013
+.SKIP    AIF   (&NOGO).END                                              52000013
+&NAME    L     15,=V(IECKSEQN)         ADDRESS OF SEQUENCE NUMBR. RT.   56000013
+         BALR  14,15                   LINK TO ROUTINE                  60000013
+         AIF   ('&PAR1' EQ '').BL                                       64000013
+         DC    XL2'&PAR1'          HEADER FIELD SIZE                    68000013
+         AGO   .END                                                     72000013
+.BL      DC    X'FFFF'             ALL ONES                             76000013
+.END     MEND                                                           80000013

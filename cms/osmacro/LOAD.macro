@@ -1,0 +1,98 @@
+         MACRO                                                          01000017
+&NAME    LOAD  &EP=,&EPLOC=,&DE=,&DCB=,&HIARCHY=                        02000017
+.*0014000200,004400                                                LCS0 03000017
+         AIF   ('&HIARCHY' EQ '' OR '&HIARCHY' EQ '0' OR '&HIARCHY' EQ C04000017
+               '1').CONTA                                               05000017
+         IHBERMAC  195                                                  06000017
+         MEXIT                                                          07000017
+.CONTA   AIF   ('&HIARCHY' EQ '').CONT                                  08000017
+         CNOP  0,4                                                      09000017
+.CONT    AIF   ('&EP' NE '').PROCEP     BRANCH IF EP PRESENT            10000017
+         AIF   ('&EPLOC' EQ '' AND '&DE' EQ '').E1                      11000017
+         AIF   ('&EPLOC' NE '' AND '&DE' NE '').E2                      12000017
+         AIF   ('&DE&EPLOC'(1,1) NE '(').RXTYPE                         13000017
+         AIF   ('&DE(1)&EPLOC(1)' NE '0').NOTZER                        13200017
+&NAME    DS    0H                                                       13300017
+         AGO   .EPHERE                                                  13400017
+.NOTZER  ANOP                                                           13600017
+&NAME    LA    0,0(&EPLOC(1)&DE(1)) LOAD PARAMETER INTO REGISTER ZERO   14000017
+         AGO   .EPHERE                                                  15000017
+.RXTYPE  ANOP                                                           16000017
+&NAME    LA    0,&EPLOC&DE         LOAD PARAMETER INTO REGISTER ZERO    17000017
+.EPHERE  AIF   ('&DCB' NE '').DCB                                       18000017
+.EPOK    AIF   ('&HIARCHY' NE '').FIN                                   19000017
+.SRONE   ANOP                                                           20000017
+         SR    1,1                 SHOW NO DCB PRESENT                  21000017
+.SVC     AIF   ('&DE' EQ '').HIAR                                       22000017
+         LNR   0,0   LOAD NEGITIVE OF REG. ZERO TO INDICATE DE          23000017
+.HIAR    ANOP                                                           24000017
+         SVC   8                   ISSUE LOAD SVC                       25000017
+         MEXIT                                                          26000017
+.FIN     ANOP                                                           27000017
+         L     1,*+8    NO DCB SPECIFIED,HIARCHY SPECIFIED              28000017
+         AGO   .TESTO                                                   29000017
+.DCB     AIF   ('&DCB'(1,1) NE '(').RXSPEC                              30000017
+         LA    1,0(&DCB(1))        LOAD ADDR. OF DCB INTO REG. ONE      31000017
+         AGO   .TESTHY                                                  32000017
+.RXSPEC  ANOP                                                           33000017
+         LA    1,&DCB              LOAD ADDR. OF DCB INTO REG. ONE      34000017
+.TESTHY  AIF   ('&HIARCHY' EQ '').SVC                                   35000017
+         O     1,*+8               INSERT HIARCHY PARAMETER             36000017
+.TESTO   ANOP                                                           37000017
+         B     *+8   BRANCH AROUND CONSTANT(S)                          38000017
+         AIF   ('&HIARCHY' EQ '1').HONE                                 39000017
+         DC    X'01000000'         HIARCHY ZERO SPECIFIED               40000017
+         AGO   .SVC                                                     41000017
+.HONE    ANOP                                                           42000017
+         DC    X'02000000'         HIARCHY ONE SPECIFIED                43000017
+         AGO   .SVC                                                     44000017
+.PROCEP  AIF   ('&EPLOC' NE '' OR '&DE' NE '').E2                       45000017
+         AIF   ('&EP'(1,1) EQ '(').E4                                   46000017
+         AIF   ('&HIARCHY' NE '').IARCHY                                47000017
+&NAME    LA    0,*+8               LOAD PARAMETER INTO REGISTER ZERO    48000017
+         B     *+12  BRANCH AROUND CONSTANT(S)                          49000017
+         DC    CL8'&EP'            ENTRY POINT NAME                     50000017
+         AIF   ('&DCB' NE '').NEXTON                                    51000017
+         AGO  .SRONE                                                    52000017
+.NEXT    ANOP                                                           53000017
+         LA    1,0(&DCB(1))        LOAD ADDR. OF DCB INTO REG. ONE      54000017
+         AGO   .SVC                                                     55000017
+.NEXTON  AIF   ('&DCB'(1,1) EQ '(').NEXT                                56000017
+         LA    1,&DCB              LOAD ADDR. OF DCB INTO REG. ONE      57000017
+         AGO   .SVC                                                     58000017
+.IARCHY  AIF   ('&DCB' NE '').PREDCB                                    59000017
+&NAME    LA    0,*+16              LOAD PARAMETER INTO REGISTER ZERO    60000017
+         L     1,*+8               NO DCB SPECIFIED,HIARCHY SPECIFIED   61000017
+         B     *+16  BRANCH AROUND CONSTANT(S)                          62000017
+         AIF   ('&HIARCHY' EQ '1').HIAR1                                63000017
+         DC    X'01000000'         HIARCHY ZERO SPECIFIED               64000017
+         AGO   .EP                                                      65000017
+.HIAR1   ANOP                                                           66000017
+         DC    X'02000000'         HIARCHY ONE SPECIFIED                67000017
+.EP      ANOP                                                           68000017
+         DC    CL8'&EP'            ENTRY POINT NAME                     69000017
+         AGO   .SVC                                                     70000017
+.PREDCB  ANOP                                                           71000017
+&NAME    LA    0,*+20              LOAD PARAMETER INTO REGISTER ZERO    72000017
+         AIF   ('&DCB'(1,1) EQ '(').OKAY                                73000017
+         LA    1,&DCB              LOAD ADDR. OF DCB INTO REG. ONE      74000017
+         AGO  .PAST                                                     75000017
+.OKAY    ANOP                                                           76000017
+         LA    1,0(&DCB(1))   LOAD ADDR. OF DCB INTO REG. ONE           77000017
+.PAST    ANOP                                                           78000017
+         O     1,*+8               GENERATE HIARCHY PARAMETER           79000017
+         B     *+16  BRANCH AROUND CONSTANT(S)                          80000017
+         AIF   ('&HIARCHY' EQ '1').PASS                                 81000017
+         DC    X'01000000'         HIARCHY ZERO SPECIFIED               82000017
+         AGO   .PASSES                                                  83000017
+.PASS    ANOP                                                           84000017
+         DC    X'02000000'         HIARCHY ONE SPECIFIED                85000017
+.PASSES  ANOP                                                           86000017
+         DC    CL8'&EP'            ENTRY POINT NAME                     87000017
+         AGO   .SVC                                                     88000017
+.E1      IHBERMAC 31,345                                                89000017
+         MEXIT                                                          90000017
+.E2      IHBERMAC 88,345                                                91000017
+         MEXIT                                                          92000017
+.E4      IHBERMAC  26                                                   93000017
+         MEND                                                           94000017

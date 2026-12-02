@@ -1,0 +1,15 @@
+         MACRO                                                          06000013
+&NAME    DIRECT &PAR1                                                   12000013
+         AIF   ('&PAR1' NE '').CONT                                     18000013
+         MNOTE 12,'***  IHB001  DEST. OPERAND REQ''D-NOT SPECIFIED'     24000013
+         MEXIT                                                          30000013
+.CONT    AIF   ('&PAR1'(1,1) NE '=').OK                                 36000013
+         AIF   (K'&PAR1 LT 5 OR K'&PAR1 GT 14).ER1                      42000013
+         AIF   ('&PAR1'(2,1) EQ 'C').OK                                 48000013
+.ER1     MNOTE 12,'***  IHB002  INVALID DEST. OPERAND SPECIFIED'        54000013
+         MEXIT                                                          60000013
+.OK      ANOP                                                           66000013
+&NAME    LA    2,&PAR1                 ADDRESS OF DEST. NAME            72000013
+         L     15,=V(IECKDRCT)         ADDRESS OF DIRECT ROUTINE        78000013
+         BALR  14,15                   TO THE DIRECT ROUTINE            84000013
+         MEND                                                           90000013

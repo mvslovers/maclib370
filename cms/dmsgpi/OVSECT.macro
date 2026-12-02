@@ -1,0 +1,10 @@
+         MACRO                                                          00001000
+         OVSECT                                                         00002000
+* THIS MACRO DESCRIBES THE FIRST FEW WORDS OF THE DMSOVS MODULE.        00003000
+OVSECT   DSECT                                                          00004000
+OVSGO    B     *-*                     BRANCH TO THIS POINT FOR TRACE   00005000
+AERR     DC    A(0)                    ADDRESS OF DMSERR                00006000
+AWAIT    DC    A(0)                    ADDRESS OF CONWAIT               00007000
+LENOVS   DC    A(0)                    LENGTH OF DMSOVS IN DWORDS       00008000
+         EJECT                                                          00009000
+         MEND                                                           00010000

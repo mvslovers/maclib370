@@ -1,0 +1,15 @@
+         MACRO                                                          00020000
+&NAME    POINT &DCB,&LOC,&DUMMY=                                        00030017
+         LCLB  &NOGO                                                    00040017
+         AIF   ('&DCB' EQ '').ERR1                                      00060000
+.R1      AIF   ('&LOC' EQ '').ERR2                                      00070017
+         AIF   (&NOGO EQ 1).TERM                                        00080017
+&NAME    IHBINNRA &DCB,&LOC                                             00100000
+         L     15,84(0,1)                        LOAD POINT RTN ADDRESS 00120000
+         BAL   14,4(15,0)                        LINK TO POINT ROUTINE  00140000
+         MEXIT                                                          00160000
+.ERR1    IHBERMAC 6                                                     00180000
+&NOGO    SETB  1                                                        00190017
+         AGO   .R1                                                      00200017
+.ERR2    IHBERMAC 3                                                     00220000
+.TERM    MEND                                                           40220017

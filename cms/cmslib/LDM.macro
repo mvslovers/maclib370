@@ -1,0 +1,4 @@
+         MACRO                                                          00001000
+&NM      LDM   &R1,&R2,&FIELD                                           00002000
+&NM      DMSDM &R1,&R2,&FIELD,LD,8                                      00003000
+         MEND                                                           00004000

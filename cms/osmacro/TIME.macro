@@ -1,0 +1,32 @@
+         MACRO                                                          00020000
+&NAME    TIME  &UNIT,&ADDR                                        20071 00040020
+         LCLA  &CTR                                                     00060000
+         LCLB  &B(3)                                              20071 00070020
+         AIF   (('&UNIT' EQ 'DEC' OR '&UNIT' EQ '' OR '&UNIT' EQ 'TU' O*00080020
+               R '&UNIT' EQ 'BIN') AND '&ADDR' NE '').ERR1        20071 00090020
+&B(1)    SETB  ('&UNIT' EQ 'DEC' OR '&UNIT' EQ '')                      00100000
+&B(2)    SETB  ('&UNIT' EQ 'BIN')                                       00120000
+&B(3)    SETB  ('&UNIT' EQ 'MIC')                                 20071 00130020
+         AIF   ('&UNIT' EQ 'TU').TU                                     00140000
+         AIF   (&B(1)+&B(2)+&B(3) NE 1).E1                        20071 00160020
+&CTR     SETA  &B(2)+2*&B(1)+3*&B(3)                              20071 00180020
+&NAME    LA    1,&CTR.(0,0)                      LOAD 1 TO SPECIFY UNIT 00200000
+         AIF   ('&UNIT' NE 'MIC').SVC                             20071 00202020
+         AIF   ('&ADDR' EQ '').ERR2                               20071 00204020
+         AIF   ('&ADDR'(1,1) EQ '(').REG                          20071 00206020
+         LA    0,&ADDR                                            20071 00208020
+         AGO   .SVC                                               20071 00210020
+.REG     ANOP                                                     20071 00212020
+         AIF   ('&ADDR' EQ '(0)').SVC                             20071 00214020
+         LR    0,&ADDR                                            20071 00216020
+         AGO   .SVC                                                     00220000
+.TU      ANOP                                                           00240000
+&NAME    SR    1,1                               ZERO 1 TO SPECIFY UNIT 00260000
+.SVC     SVC   11                                ISSUE TIME SVC         00280000
+         MEXIT                                                          00300000
+.E1      IHBERMAC 36,378,&UNIT              INVALID UNIT SPECIFIED      00320000
+         MEXIT                                                    20071 00324020
+.ERR1    IHBERMAC  236                                            20071 00328020
+         MEXIT                                                    20071 00332020
+.ERR2    IHBERMAC 3                                               20071 00336020
+         MEND                                                           00340000

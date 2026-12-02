@@ -1,0 +1,19 @@
+         MACRO                                                          04000017
+         WRU                                                            08000017
+         GBLB  &BWTTA,&WRUHDR,&WRUEND                                   12000017
+         GBLB  &RCV,&SEN,&SHDR                                          16000017
+         GBLC  &MGTP                                                    20000017
+         AIF   (&BWTTA).OK1                                             24000017
+         MNOTE 12,'***   IHB030 LPS MACRO WRU IMPROPERLY USED.'         28000017
+         MEXIT                                                          32000017
+.OK1     AIF   (&RCV AND NOT &SEN).NOTOK                                36000017
+         AIF   (&SHDR OR '&MGTP' EQ 'E').OK2                            40000017
+.NOTOK   MNOTE 12,'***  IHB070  SEQUENCE ERROR-MUST FOLLOW SENDHDR OR  X44000017
+               ENDSEND MACRO '                                          48000017
+         MEXIT                                                          52000017
+.OK2     AIF   (&SHDR).SHDR                                             56000017
+&WRUEND  SETB  1                                                        60000017
+         AGO   .END                                                     64000017
+.SHDR    ANOP                                                           68000017
+&WRUHDR  SETB  1                                                        72000017
+.END     MEND                                                           76000017

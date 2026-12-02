@@ -1,0 +1,27 @@
+         MACRO                                                          00001000
+         ADTSECT &SECT                                                  00002000
+         GBLC  &T                                                       00003000
+         AIF   ('&SECT' EQ 'CSECT').CSECT                               00004000
+&T       SETC  'V'                                                      00005000
+ADTSECT  DSECT                                                          00006000
+         AGO   .CONT                                                    00007000
+.CSECT   ANOP                                                           00008000
+&T       SETC  'A'                                                      00009000
+ADTSECT  DS    0D                                                       00010000
+         ENTRY ADTSECT                                                  00011000
+.CONT    ANOP                                                           00012000
+*                                                                       00013000
+*        ACTIVE DISK TABLE                                              00014000
+*                                                                       00015000
+ADTA     ADTGEN A,ADTB,ADISK,00                                         00016000
+ADTB     ADTGEN B,ADTC,BDISK,00                                         00017000
+ADTC     ADTGEN C,ADTD,CDISK,00                                         00018000
+ADTD     ADTGEN D,ADTE,DDISK,00                                         00019000
+ADTE     ADTGEN E,ADTF,EDISK,00                                         00020000
+ADTF     ADTGEN F,ADTG,FDISK,00                                         00021000
+ADTG     ADTGEN G,ADTS,GDISK,00                                         00022000
+ADTS     ADTGEN S,ADTY,SDISK,41                                         00023000
+ADTY     ADTGEN Y,ADTZ,YDISK,00                                         00024000
+ADTZ     ADTGEN Z,0,ZDISK,00                                            00025000
+         EJECT                                                          00026000
+         MEND                                                           00027000

@@ -1,0 +1,44 @@
+         MACRO                                                          00020000
+&NAME    POST  &ECB,&CODE,&TJID=                                  20021 00030020
+         LCLC  &SGNAME                                            20021 00040020
+&SGNAME  SETC  'POST'.'&SYSNDX'                                   20021 00050020
+         AIF   ('&ECB' EQ '').E1                                        00060000
+&NAME    IHBINNRA &ECB                      LOAD REG 1                  00080000
+         AIF   ('&CODE' EQ '' OR '&CODE' EQ '0').SREG                   00100000
+         AIF   ('&CODE'(1,1) EQ '(').CONTA                              00120000
+         AIF   (T'&CODE NE 'N').CONT                                    00140000
+         AIF   (&CODE GE 4095).CONT                                     00160000
+         IHBINNRA ,&CODE.(0,0)                                          00180000
+         AGO   .CKID                                              20021 00200020
+.CONTA   IHBINNRA ,&CODE                    LOAD REG 0                  00220000
+         AGO   .CKID                                              20021 00240020
+.CONT    CNOP  0,4                                                      00260000
+         B     *+8                               BRANCH AROUND CODE     00280000
+         DC    AL4(&CODE)                   CODE VALUE             MO16 00300016
+         L     0,*-4                             LOAD CODE VALUE        00320000
+         AGO   .CKID                                              20021 00330020
+.SVC     SVC   2                                 ISSUE POST SVC         00340000
+         MEXIT                                                          00360000
+.SREG    SR    0,0                               SET CODE VALUE OF 0    00380000
+.CKID    AIF   ('&TJID' EQ '' OR '&TJID' EQ '0').SVC              20021 00382020
+         AIF   (N'&TJID GT 1).ERR4   BR IF MORE THAN 1 TJID       20021 00384020
+         AIF   ('&TJID'(1,1) EQ '(').IDREG  BR IF TJID ADDR IN REG20021 00386020
+         LH    15,&TJID       PUT TJID IN REGISTER 15             20021 00388020
+         CNOP  0,4                                                      00390020
+         B     *+8                                                      00392020
+&SGNAME  DC    F'1'                                                     00394020
+         O    1,&SGNAME     SET LOW ORDER BIT                           00396020
+*                             TJID SPECIFIED                      20021 00398020
+         AGO   .SVC                                                     00400000
+.IDREG   LH    15,0(&TJID)    PUT TJID IN REGISTER 15             20021 00402020
+         CNOP  0,4                                                      00404020
+         B     *+8                                                      00406020
+&SGNAME  DC    F'1'                                                     00408020
+         O    1,&SGNAME     SET LOW ORDER BIT                           00410020
+*                             TJID SPECIFIED                      20021 00412020
+         AGO   .SVC                                               20021 00414020
+.E1      IHBERMAC 11,351                    ECB MISSING                 00420000
+.*0012,003000                                                      3146 00430015
+         MEXIT                                                    20021 00433020
+.ERR4    IHBERMAC 240        ISSUE 'GT1 TJID SPECIFIED' MSG       M4264 00438020
+         MEND                                                           00440000

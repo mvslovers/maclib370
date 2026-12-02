@@ -1,0 +1,143 @@
+         MACRO                                                          00020000
+&NAME    SPIE  &EXIT,&INTS,&MF=I                                        00040000
+         LCLA  &A,&B,&DNO,&ENO                                          00060000
+         LCLB  &BIT(15),&LR,&IR,&ER                                     00080000
+         LCLC  &C,&D,&E                                                 00100000
+.CONT    AIF   ('&MF' EQ 'L').LROUT                                     00120000
+         AIF   ('&MF' EQ 'I').IROUT                                     00140000
+         AIF   (N'&MF LE 1).ERROR1                                      00160000
+         AIF   ('&MF(1)' NE 'E').ERROR1                                 00180000
+&NAME    IHBINNRA &MF(2)                                                00200000
+.CONTA   AIF   ('&INTS' EQ '').CONTC                                    00220000
+&ER      SETB  1                                                        00240000
+         AGO   .INTROUT                                                 00260000
+.INTROUT ANOP                                                           00280000
+&A       SETA  1                                                        00300000
+.MAINLUP ANOP                                                           00320000
+         AIF   ('&INTS(&A)' EQ '').RETURN                               00340000
+&C       SETC  '&INTS(&A)'                                              00360000
+         AIF   ('&C'(1,1) EQ '(').REGLOOP                               00380000
+         AIF   (T'&INTS(&A) NE 'N').ERROR2                              00400000
+         AIF   (&INTS(&A) LT 1 OR &INTS(&A) GT 15).ERROR2               00420000
+&BIT(&C) SETB  1                                                        00440000
+.RETURN  AIF   (&A EQ N'&INTS).ALLDONE                                  00460000
+&A       SETA  &A+1                                                     00480000
+         AGO   .MAINLUP                                                 00500000
+.REGLOOP AIF   ('&C'(3,1) EQ ',').SHORTNO                               00520000
+&D       SETC  '&C'(2,2)                                                00540000
+&E       SETC  '&C'(5,2)                                                00560000
+         AGO   .SUBLOOP                                                 00580000
+.SHORTNO ANOP                                                           00600000
+&D       SETC  '&C'(2,1)                                                00620000
+         AIF   ('&C'(5,1) EQ ')').SMALLNO                               00640000
+&E       SETC  '&C'(4,2)                                                00660000
+         AGO   .SUBLOOP                                                 00680000
+.SMALLNO ANOP                                                           00700000
+&E       SETC  '&C'(4,1)                                                00720000
+.SUBLOOP ANOP                                                           00740000
+&DNO     SETA  &D                                                       00760000
+&ENO     SETA  &E                                                       00780000
+         AIF   (&DNO GT &ENO OR &DNO LT 1 OR &ENO GT 15).ERROR2         00800000
+.INRLOOP ANOP                                                           00820000
+&BIT(&DNO) SETB 1                                                       00840000
+         AIF   (&DNO EQ &ENO).RETURN                                    00860000
+&DNO     SETA  &DNO+1                                                   00880000
+         AGO   .INRLOOP                                                 00900000
+.ALLDONE AIF   (&ER).CONTB                                              00920000
+         AIF   (&LR).CONTF                                              00940000
+         AGO   .CONTQ                                                   00960000
+.CONTB   AIF   ('&EXIT' EQ '').NONEXIT                                  00980000
+         AIF   ('&EXIT'(1,1) EQ '(').EXITREG                            01000000
+         B     *+10                              BRANCH AROUND CONSTANT 01020000
+         DC    B'0000&BIT(8)&BIT(10)&BIT(13)&BIT(14)' PROGRAM MASK BITS 01040000
+         DC    AL3(&EXIT)                        EXIT ROUTINE ADDRESS   01060000
+         DC    B'0&BIT(1)&BIT(2)&BIT(3)&BIT(4)&BIT(5)&BIT(6)&BIT(7)'    01080000
+         DC    B'&BIT(8)&BIT(9)&BIT(10)&BIT(11)&BIT(12)&BIT(13)&BIT(14)X01100000
+               &BIT(15)'                         INTERUPTION MASK       01120000
+         MVC   0(6,1),*-6                        MOVE TO PARAM LIST     01140000
+         AGO   .SVC                                                     01160000
+.EXITREG ST    &EXIT(1),0(1,0)                   STORE EXIT ROUT. ADDR. 01180000
+.NONEXIT ANOP                                                           01200000
+&A       SETA  &BIT(14)+&BIT(13)*2+&BIT(10)*4+&BIT(8)*8                 01220000
+         MVI   0(1),&A                           MOVE PROGRAM MASK BITS 01240000
+&A       SETA  &BIT(7)+&BIT(6)*2+&BIT(5)*4+&BIT(4)*8+&BIT(3)*16+&BIT(2)X01260000
+               *32+&BIT(1)*64                                           01280000
+         MVI   4(1),&A                           MOVE IN INTERUPT MASK  01300000
+&A       SETA  &BIT(15)+&BIT(14)*2+&BIT(13)*4+&BIT(12)*8+&BIT(11)*16    01320000
+&A       SETA  &A+&BIT(10)*32+&BIT(9)*64+&BIT(8)*128                    01340000
+         MVI   5(1),&A                           MOVE IN INTERUPT MASK  01360000
+         AGO   .SVC                                                     01380000
+.CONTC   AIF   ('&EXIT' EQ '').SVC                                      01400000
+         IC    14,0(1,0)                         SAVE PROGRAM MASK BITS 01420000
+         AIF   ('&EXIT'(1,1) EQ '(').REGEXIT                            01440000
+         LA    15,&EXIT                          LOAD EXIT ROUT. ADDR.  01460000
+         ST    15,0(1,0)                         STORE EXIT ROUT. ADDR. 01480000
+.CONTD   STC   14,0(1,0)                         RESTORE PROG.MASK BITS 01500000
+         AGO   .SVC                                                     01520000
+.REGEXIT ST    &EXIT(1),0(1,0)                   STORE EXIT ROUT. ADDR. 01540000
+         AGO   .CONTD                                                   01560000
+.LROUT   AIF   ('&INTS' EQ '').CONTE                                    01580000
+&LR      SETB  1                                                        01600000
+         AGO   .INTROUT                                                 01620000
+.CONTF   ANOP                                                           01640000
+&NAME    DS    0F                                                       01660000
+         DC    B'0000&BIT(8)&BIT(10)&BIT(13)&BIT(14)' PROGRAM MASK BITS 01680000
+         AIF   ('&EXIT' EQ '').ZEROOUT                                  01700000
+         AIF   ('&EXIT'(1,1) EQ '(').ERROR1                             01720000
+         DC    AL3(&EXIT)                        EXIT ROUTINE ADDRESS   01740000
+         AGO   .CONTG                                                   01760000
+.ZEROOUT DC    AL3(0)                            EXIT ROUTINE ADDRESS   01780000
+.CONTG   DC    B'0&BIT(1)&BIT(2)&BIT(3)&BIT(4)&BIT(5)&BIT(6)&BIT(7)'    01800000
+         DC    B'&BIT(8)&BIT(9)&BIT(10)&BIT(11)&BIT(12)&BIT(13)&BIT(14)X01820000
+               &BIT(15)'                         INTERUPTION MASK       01840000
+         AGO   .END                                                     01860000
+.CONTE   AIF   ('&EXIT' EQ '').ALLZERO                                  01880000
+         AIF   ('&EXIT'(1,1) EQ '(').ERROR1                             01900000
+&NAME    DC    A(&EXIT)                          EXIT ROUTINE ADDRESS   01920000
+         DC    AL2(0)                            INTERUPTION MASK       01940000
+         AGO   .END                                                     01960000
+.ALLZERO DS    0F                                                       01980000
+&NAME    DC    FL6'0'                            PARAMETER LIST         02000000
+         AGO   .END                                                     02020000
+.IROUT   AIF   ('&INTS' EQ '').CONTH                                    02040000
+         AGO   .INTROUT                                                 02060000
+.CONTQ   ANOP                                                           02080000
+         CNOP  2,4                                                      02100000
+&NAME    LA    1,*+12                            LOAD BRANCH ADDRESS    02120000
+         BALR  1,1                               BRANCH AROUND PARAMS.  02140000
+         DC    B'0000&BIT(8)&BIT(10)&BIT(13)&BIT(14)' PROGRAM MASK BITS 02160000
+         AIF   ('&EXIT' EQ '').ZEROA                                    02180000
+         AIF   ('&EXIT'(1,1) EQ '(').SPZERO                             02200000
+         DC    AL3(&EXIT)                        EXIT ROUTINE ADDRESS   02220000
+         AGO   .CONTI                                                   02240000
+.SPZERO  ANOP                                                           02260000
+&IR      SETB  1                                                        02280000
+.ZEROA   DC    AL3(0)                            EXIT ROUTINE ADDRESS   02300000
+.CONTI   DC    B'0&BIT(1)&BIT(2)&BIT(3)&BIT(4)&BIT(5)&BIT(6)&BIT(7)'    02320000
+         DC    B'&BIT(8)&BIT(9)&BIT(10)&BIT(11)&BIT(12)&BIT(13)&BIT(14)X02340000
+               &BIT(15)'                         INTERUPTION MASK       02360000
+         AIF   (NOT &IR).SVC                                            02380000
+         ST    &EXIT(1),0(0,1)                                          02400000
+&A       SETA  &BIT(14)+&BIT(13)*2+&BIT(10)*4+&BIT(8)*8                 02420000
+         MVI   0(1),&A                           MOVE PROGRAM MASK BITS 02440000
+         AGO   .SVC                                                     02460000
+.CONTH   CNOP  2,4                                                      02480000
+&NAME    LA    1,*+12                            LOAD BRANCH ADDRESS    02500000
+         BALR  1,1                               BRANCH AROUND PARAMS.  02520000
+         AIF   ('&EXIT' EQ '').ZEROB                                    02540000
+         AIF   ('&EXIT'(1,1) EQ '(').SPZEROB                            02560000
+         DC    A(&EXIT)                          EXIT ROUTINE ADDRESS   02580000
+         AGO   .CONTJ                                                   02600000
+.SPZEROB ANOP                                                           02620000
+&IR      SETB  1                                                        02640000
+.ZEROB   DC    A(0)                              EXIT ROUTINE ADDRESS   02660000
+.CONTJ   DC    AL2(0)                            INTERUPTION MASK       02680000
+         AIF   (NOT &IR).SVC                                            02700000
+         ST    &EXIT(1),0(1,0)                   STORE EXIT ROUT. ADDR. 02720000
+         AGO   .SVC                                                     02740000
+.ERROR1  IHBERMAC 69                                                    02760000
+         MEXIT                                                          02780000
+.ERROR2  IHBERMAC 37,,&INTS                                             02800000
+         MEXIT                                                          02820000
+.SVC     SVC   14                                ISSUE SPIE SVC         02840000
+.END     MEND                                                           02860000

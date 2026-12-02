@@ -1,0 +1,40 @@
+         MACRO                                                          00001000
+         DEVTAB &SECT                                                   00002000
+         AIF   ('&SECT' EQ 'CSECT').CSECT                               00003000
+DEVTAB   DSECT                                                          00004000
+         AGO   .CONT                                                    00005000
+.CSECT   ANOP                                                           00006000
+DEVTAB   DS    0D                                                       00007000
+         ENTRY DEVTAB                                                   00008000
+         ENTRY CONSOLE                                                  00009000
+         ENTRY ADISK                                                    00010000
+         ENTRY DDISK                                                    00011000
+         ENTRY SDISK                                                    00012000
+         ENTRY YDISK                                                    00013000
+         ENTRY TABEND                                                   00014000
+.CONT    ANOP                                                           00015000
+CONSOLE  DEVGEN 009,0,CON1,CONSI,0                                      00016000
+ADISK    DEVGEN 191,0,DSK1,0,0                                          00017000
+BDISK    DEVGEN 000,0,DSK2,0,0                                          00018000
+CDISK    DEVGEN 000,0,DSK3,0,0                                          00019000
+DDISK    DEVGEN 192,0,DSK4,0,0                                          00020000
+EDISK    DEVGEN 000,0,DSK5,0,0                                          00021000
+FDISK    DEVGEN 000,0,DSK6,0,0                                          00022000
+GDISK    DEVGEN 000,0,DSK7,0,0                                          00023000
+SDISK    DEVGEN 190,0,DSK8,0,0                                          00024000
+YDISK    DEVGEN 19E,0,DSK9,0,0                                          00025000
+ZDISK    DEVGEN 000,0,DSK0,0,0                                          00026000
+READER1  DEVGEN 00C,0,RDR1,0,0                                          00027000
+PUNCH1   DEVGEN 00D,0,PCH1,0,0                                          00028000
+PRINTER1 DEVGEN 00E,0,PRN1,0,0                                          00029000
+READER2  DEVGEN 012,0,RDR2,0,0                                          00030000
+PUNCH2   DEVGEN 013,0,PCH2,0,0                                          00031000
+PRINTER2 DEVGEN 010,0,PRN2,0,0                                          00032000
+TAPE1    DEVGEN 181,0,TAP1,0,0                                          00033000
+TAPE2    DEVGEN 182,0,TAP2,0,0                                          00034000
+TAPE3    DEVGEN 183,0,TAP3,0,0                                          00035000
+TAPE4    DEVGEN 184,0,TAP4,0,0                                          00036000
+DUMMY    DEVGEN 000,0,XXXX,0,0                                          00037000
+TABEND   DS    0D                                                       00038000
+         EJECT                                                          00039000
+         MEND                                                           00040000

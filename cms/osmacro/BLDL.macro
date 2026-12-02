@@ -1,0 +1,12 @@
+         MACRO                                                          00020000
+&NAME    BLDL  &DCB,&LIST,&DUMMY=                                       00040017
+         AIF   ('&DCB' EQ '').E1                                        00060000
+         AIF   ('&LIST' EQ '').E2                                       00080000
+&NAME    IHBINNRA &DCB,&LIST                LOAD REG 1 AND REG 0        00100000
+         SVC   18                                LINK TO BLDL ROUTINE   00120000
+         MEXIT                                                          00140000
+.E1      IHBERMAC 6                     DCB ADDR MISSING                00150019
+         AIF   ('&LIST' EQ '').E2                                       00160019
+         MEXIT                                                          00180000
+.E2      IHBERMAC 34                    LIST ADDR MISSING               05180019
+         MEND                                                           40200017

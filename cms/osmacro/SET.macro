@@ -1,0 +1,429 @@
+         MACRO                                                          00020000
+&A       SET   &B,&C,&D,&DATAM=                                         00040000
+         GBLC  &TTSECT                       NAME FROM TEST OPEN        00060000
+         GBLA  &TTID                         MACRO SEQUENCE NUMBER      00080000
+         LCLB  &G,&R                         FOR FLAGS                  00100000
+         LCLB  &F                                                       00120000
+         LCLC  &TTYPE                        FOR TYPE CODE              00140000
+         LCLA  &TTCNT,&TTCT,&TTK,&T          TO COUNT WITH              00160000
+         LCLC  &TTT                          FOR REGISTER SYMBOLS       00180000
+         LCLC  &TTLN                         FOR LENGTH                 00200000
+         LCLA  &TTN                          FOR NUMBER CHARACTERS      00220000
+         LCLA  &Z1                                                 9927 00226013
+         LCLA  &Y1                                                 9927 00232013
+         LCLC  &X(15)                        FOR A TYPE ADDRESSES       00240000
+         LCLC  &K(21)                                                   00260000
+         LCLA  &KCT,&TTDUPA                                             00280000
+         LCLC  &TTDUPC                                                  00300000
+         LCLA  &TTLCT                                                   00320000
+         LCLA  &Z,&TTDAFO,&S                 TO USE PROPER SYMBOLS      00340000
+         LCLC  &TTDAT,&TTDAL                 FOR DATAM TYPE,LENGTH      00360000
+&S       SETA  &SYSNDX                       SHORTEN SYSNDX NAME        00380000
+.*20780472                                                         9927 00390013
+.* PTM 5910    PREVENTS THE PRINTING OF A FALSE ERROR MSG -IEGM18  5910 00393020
+.* WHEN A LITERAL IS USED IN A SET VARIABLE MACRO                  5910 00396020
+         AIF   ('&TTSECT' NE '').A           GO IF TEST WAS OPENED      00400000
+         MNOTE 8,'***  IEGM01 - TEST HAS NOT BEEN OPENED'               00420000
+         MEXIT                                                          00440000
+.A       AIF   ('&C' NE '' AND '&D' NE '').A1 BOTH ADDRESSES PRESENT    00460000
+         MNOTE 8,'***  IEGM50 - 2ND AND 3RD OPERANDS MUST BE PRESENT'   00480000
+         MEXIT                                                          00500000
+.A1      AIF   ('&B' EQ 'FLAG').B            TYPE IS SET FLAG           00520000
+         AIF   ('&B' EQ 'COUNTER').C         TYPE IS SET COUNTER        00540000
+         AIF   ('&B' EQ 'VARIABLE').D        TYPE IS SET VARIABLE       00560000
+         MNOTE 8,'***  IEGM05 - &B. NOT A VALID OPERAND FOR SET'        00580000
+         MEXIT                                                          00600000
+.B       ANOP                                                           00620000
+         AIF   ('&D'(1,1) NE '=').B3         TEST FOR VALID             00640000
+         AIF   ('&D'(2,1) EQ '0').B3           INTEGER FOR              00660000
+         AIF   ('&D'(2,1) EQ '1').B3           SET FLAG                 00680000
+         MNOTE 8,'***  IEGM51 - SET FLAG CONDITION MUST BE =0 OR =1'    00700000
+         MEXIT                                                          00720000
+.B3      ANOP                                                           00740000
+&TTYPE   SETC  '4E'                          SET TYPE FOR SET FLAG      00760000
+         AGO   .Z1                                                      00780000
+.C       ANOP                                                           00800000
+&TTYPE   SETC  '4A'                          SET TYPE FOR SET COUNTER   00820000
+         AGO   .ZX                                                      00840000
+.D       ANOP                                                           00860000
+&TTYPE   SETC  '52'                          TYPE FOR SET VARIABLE      00880000
+&T       SETA  2                             SET LINKAGE CONTROL        00900000
+.ZX      AIF   ('&D'(1,1) NE '=').Z1         NOT A LITERAL              00920000
+&TTCNT   SETA  1                             INITIALIZE COUNT           00940000
+.ZY      ANOP                                                           00960000
+&TTCNT   SETA  &TTCNT+1                      CHARS. SCANNED + 1         00980000
+         AIF   ('&D'(&TTCNT,1) GE '0').ZY    NUMERIC CHARACTER          01000000
+         AIF   ('&D'(&TTCNT,1) EQ 'A').Z1    TEST                       01020000
+         AIF   ('&D'(&TTCNT,1) EQ 'B').Z1      FOR                      01040000
+         AIF   ('&D'(&TTCNT,1) EQ 'C').Z1      A                        01060000
+         AIF   ('&D'(&TTCNT,1) EQ 'D').Z1      VALID                    01080000
+         AIF   ('&D'(&TTCNT,1) EQ 'E').Z1      TYPE                     01100000
+         AIF   ('&D'(&TTCNT,1) EQ 'F').Z1      CODE                     01120000
+         AIF   ('&D'(&TTCNT,1) EQ 'H').Z1      IN                       01140000
+         AIF   ('&D'(&TTCNT,1) EQ 'P').Z1      THE                      01160000
+         AIF   ('&D'(&TTCNT,1) EQ 'V').Z1      LITERAL                  01180000
+         AIF   ('&D'(&TTCNT,1) EQ 'X').Z1      ****                     01200000
+         AIF   ('&D'(&TTCNT,1) EQ 'Y').Z1      ****                     01220000
+         AIF   ('&D'(&TTCNT,1) EQ 'Z').Z1      ****                     01240000
+         MNOTE 8,'***  IEGM13 - INVALID LITERAL TYPE CODE'              01260000
+         MEXIT                                                          01280000
+.Z1      MNOTE *,'***  IEGM09* - MACRO NUMBER &TTID. IN &TTSECT.'       01300000
+&TTSECT  CSECT                                , TESTRAN CSECT           01320000
+         ORG   *-1                           ORG OVER LAST END ENTRY    01340000
+IHBR&S   EQU   *                             NAME THE FIRST BYTE        01360000
+&A       DC    X'&TTYPE'                     TYPE                       01380000
+         DC    AL1(&TTID)                    IDENT                      01400000
+&TTID    SETA  &TTID+1                       SET UP NEXT I/D            01420000
+         DC    AL1(IHBS&S-IHBR&S)            LENGTH                     01440000
+&Z       SETA  1                                                        01460000
+         AIF   ('&B' EQ 'COUNTER').C1        SET COUNTER                01480000
+         AIF   ('&B' EQ 'VARIABLE').D1       SET VARIABLE               01500000
+.B1      DC    AL3(&C)                       TA FIELD                   01520000
+         AIF   ('&D'(1,1) EQ '=').B2         A FIELD IS AN INTEGER      01540000
+         DC    X'10'                         A FIELD OR BYTE            01560000
+         DC    AL3(&D)                       A FIELD AL BYTES           01580000
+         AGO   .Z                                                       01600000
+.B2      ANOP                                                           01620000
+&TTT     SETC  '&D'(2,1)                     GET THE INTEGER            01640000
+         DC    X'80010&TTT.'                 A FIELD                    01660000
+         AGO   .Z                                                       01680000
+.C1      DC    AL3(&C)                       TA FIELD                   01700000
+&TTK     SETA  K'&D                          GET CHARACTER COUNT        01720000
+&T       SETA  3                             SET CONTROL FOR LINKAGE    01740000
+         AIF   ('&D'(1,1) EQ '=').L          GO IF A FIELD IS LITERAL   01760000
+.C3      AIF   (&TTK EQ 1).Y1                GO IF 1 CHARACTER          01780000
+         AIF   ('&D'(1,2) EQ 'G''').C2       GO IF GEN. REG.            01800000
+         AIF   ('&D'(1,2) NE 'F''').Y1       GO IF NOT A REGISTER       01820000
+.C2      DC    X'30'                         A FIELD OR BYTE            01840000
+&TTT     SETC  '&D'(3,&TTK-3)                GET REG. ADDRESS           01860000
+&G       SETB  ('&D'(1,2) EQ 'F''')          FLT. PT. FLAG              01880000
+         DC    AL1(128*&G+&TTT)              A FIELD AL BYTE            01900000
+         AGO   .Z                                                       01920000
+.D1      AIF   ('&DATAM' EQ '').D4           GO IF NO DATAM             01940000
+&TTCNT   SETA  0                             INITIALIZE CONTROLS        01960000
+&TTK     SETA  K'&DATAM                        FOR DATAM ROUTINE        01980000
+.D2      ANOP                                                           02000000
+&TTCNT   SETA  &TTCNT+1                      POINT TO NEXT CHARACTER    02020000
+         AIF   (&TTCNT GT &TTK).D4           GO IF END OF DATAM         02040000
+         AIF   ('&DATAM'(&TTCNT,1) NE 'L').D2    GO IF LENGTH NOT FOUND 02060000
+.X6      ANOP                                                           02080000
+&TTCNT   SETA  &TTCNT+1                      POINT TO NEXT CHARACTER    02100000
+         AIF   (&TTCNT GT &TTK).D4           END OF SCAN                02120000
+         AIF   ('&DATAM'(&TTCNT,1) LT '0').D4    GO IF END OF LENGTH    02140000
+&TTDAL   SETC  '&TTDAL'.'&DATAM'(&TTCNT,1)       GET NEXT CHAR.         02160000
+&R       SETB  1                             DATAM LENGTH FLAG          02180000
+         AGO   .X6                                                      02200000
+.D4      AIF   (K'&C EQ 1).DZ                GO IF 1 CHARACTER          02220000
+         AIF   ('&C'(1,2) EQ 'F''').DB       GO IF F. P. REG.           02240000
+         AIF   ('&C'(1,2) EQ 'G''').DA       GO IF GEN. REG.            02260000
+.DZ      ANOP                                                           02280000
+&TTDAT   SETC  T'&C                          GET TYPE CODE              02300000
+         AIF   ('&TTDAT' EQ 'M').D5          TYPE = MACRO               02320000
+         AIF   ('&TTDAT' EQ 'N').D5          TYPE = SELF DEFINING VALUE 02340000
+         AIF   ('&TTDAT' EQ 'O').D5          TYPE = OMITTED OPERAND     02360000
+         AIF   ('&TTDAT' EQ 'T').D5          TYPE = EXTERNAL SYMBOL     02380000
+         AIF   ('&TTDAT' EQ 'U').D5          TYPE = UNDEFINED SYMBOL    02400000
+&TTK     SETA  L'&C                          GET LENGTH FROM            02420000
+&TTLN    SETC  '&TTK'                          SYMBOL TABLE             02440000
+         AIF   ('&TTDAL' NE '').D7           GO IF LENGTH FOUND         02460000
+&TTDAL   SETC  '&TTLN'                       SET TWO LENGTHS EQUAL      02480000
+         AGO   .D7                                                      02500000
+.D5      ANOP                                                           02520000
+         AIF   ('&TTDAL' NE '').D3           GO IF LENGTH FOUND         02540000
+         AIF   (K'&D EQ 1).D12               GO IF 1 CHARACTER          02560000
+         AIF   ('&D'(1,2) EQ 'F''').DB       TYPE IS LITERAL            02580000
+         AIF   ('&D'(1,2) EQ 'G''').DA       GO IF GEN. REG.            02600000
+         AIF   ('&D'(1,1) EQ '=').D6         LITERAL OPERAND            02620000
+.D12     ANOP                                                           02640000
+&TTDAT   SETC  T'&D                          GET TYPE CODE              02660000
+         AIF   ('&TTDAT' EQ 'M').D13         TYPE = MACRO               02680000
+         AIF   ('&TTDAT' EQ 'N').D13         TYPE = SELF DEFINING VALUE 02700000
+         AIF   ('&TTDAT' EQ 'O').D13         TYPE = OMITTED OPERAND     02720000
+         AIF   ('&TTDAT' EQ 'T').D13         TYPE = EXTERNAL SYMBOL     02740000
+         AIF   ('&TTDAT' EQ 'U').D13         TYPE = UNDEFINED SYMBOL    02760000
+         AIF   ('&D'(1,1) EQ '=').D7         TYPE IS LITERAL            02780000
+&TTK     SETA  L'&D                          GET LENGTH FROM            02800000
+&TTLN    SETC  '&TTK'                          SYMBOL TABLE             02820000
+         AIF   ('&TTDAL' NE '').D7           GO IF LENGTH FOUND         02840000
+&TTDAL   SETC  '&TTLN'                       SET TWO LENGTHS EQUAL      02860000
+         AGO   .D7                                                      02880000
+.D13     ANOP                                                           02900000
+         AIF   ('&TTDAL' NE '').D3           GO IF LENGTH FOUND         02920000
+         AIF   ('&D'(1,1) EQ '=').D7         TYPE IS LITERAL            02940000
+&TTDAL   SETC  '1'                           LENGTH IS 1 BYTE           02960000
+.D3      ANOP                                                           02980000
+         AIF   (K'&D EQ 1).DY                GO IF 1 CHARACTER          03000000
+         AIF   ('&D'(1,1) EQ '=').D7         THIS IS A LITERAL     5910 03020020
+         AIF   ('&D'(1,2) EQ 'F''').DB       GO IF F.P. REG.            03040000
+         AIF   ('&D'(1,2) NE 'G''').DY       GO IF NOT GEN. REG.        03060000
+.DA      ANOP                                                           03080000
+&TTDAT   SETC  'F'                           TYPE IS FULL WORD FIXED    03100000
+         AIF   ('&TTDAL' NE '').D7           GO IF LENGTH FOUND         03120000
+&TTDAL   SETC  '4'                           LENGTH IS 4 BYTES          03140000
+         AGO   .D7                                                      03160000
+.DB      ANOP                                                           03180000
+&TTDAT   SETC  'D'                           TYPE IS F. P. LONG         03200000
+         AIF   ('&TTDAL' NE '').D7           GO IF LENGTH FOUND         03220000
+&TTDAL   SETC  '8'                           LENGTH IS 8 BYTES          03240000
+         AGO   .D7                                                      03260000
+.DY      ANOP                                                           03280000
+&TTDAT   SETC  T'&D                          GET TYPE CODE              03300000
+         AIF   ('&TTDAT' EQ 'M').D6          TYPE = MACRO               03320000
+         AIF   ('&TTDAT' EQ 'N').D6          TYPE = SELF DEFINING VALUE 03340000
+         AIF   ('&TTDAT' EQ 'O').D6          TYPE = OMITTED OPERAND     03360000
+         AIF   ('&TTDAT' EQ 'T').D6          TYPE = EXTERNAL SYMBOL     03380000
+         AIF   ('&TTDAT' EQ 'U').D6          TYPE = UNDEFINED           03400000
+&TTK     SETA  L'&D                          GET LENGTH FROM            03420000
+&TTLN    SETC  '&TTK'                          SYMBOL TABLE             03440000
+         AGO   .D7                                                      03460000
+.D6      MNOTE *,'***  IEGM18* - FORMAT UNKNOWN. 1 BYTE HEX ASSUMED'    03480000
+&TTDAT   SETC  'X'                           TYPE IS HEXADECIMAL        03500000
+         AIF   ('&TTDAL' NE '').D7           LENGTH WAS FOUND           03520000
+&TTDAL   SETC  '1'                           LENGTH IS 1 BYTE           03540000
+.D7      AIF   (&T NE 2).D9                  NOT 1ST ADDRESS            03560000
+&TTK     SETA  K'&C                          GET CHARACTER COUNT        03580000
+         AIF   (&TTK EQ 1).Y1                GO IF 1 CHARACTER          03600000
+         AIF   ('&C'(1,2) EQ 'G''').D8       GO IF GEN. REG.            03620000
+         AIF   ('&C'(1,2) EQ 'F''').D8       GO IF F.P. REG             03640000
+         AGO   .Y1                                                      03660000
+.D8      DC    X'30'                         A FIELD OR BYTE            03680000
+&TTT     SETC  '&C'(3,&TTK-3)                GET REGISTER ADDRESS       03700000
+&G       SETB  ('&C'(1,2) EQ 'F''')          FLT. PT. REG. FLAG         03720000
+         DC    AL1(128*&G+&TTT)              A FIELD AL BYTE            03740000
+.D9      ANOP                                                           03760000
+&TTK     SETA  K'&D                          SET UP                     03780000
+&T       SETA  3                               CONTROLS FOR             03800000
+&Z       SETA  1                               ADDRESS ROUTINE          03820000
+         AIF   ('&D'(1,1) EQ '=').L          GO IF LITERAL              03840000
+.D10     AIF   (K'&D EQ 1).Y1                SINGLE CHARACTER           03860000
+         AIF   ('&D'(1,2) EQ 'F''').D15      FLT. PT. REGISTER          03880000
+         AIF   ('&D'(1,2) EQ 'G''').D15      GENERAL REGISTER           03900000
+         AGO   .Y1                                                      03920000
+.D15     DC    X'30'                         A FIELD OR BYTE            03940000
+&TTT     SETC  '&D'(3,&TTK-3)                GET REGISTER ADDRESS       03960000
+&G       SETB  ('&D'(1,2) EQ 'F''')          FLT. PT. FLAG              03980000
+         DC    AL1(128*&G+&TTT)              A FIELD AL BYTE            04000000
+         AGO   .Y99                                                     04020000
+.L       ANOP                                                           04040000
+&TTCT    SETA  0                             INITIALIZE                 04060000
+&TTK     SETA  K'&D                          SYMBOLS                    04080000
+&TTCNT   SETA  1                               FOR                      04100000
+&KCT     SETA  1                               LITERAL                  04120000
+&TTLN    SETC  ''                              ROUTINE                  04140000
+.L1      ANOP                                                           04160000
+&TTCNT   SETA  &TTCNT+1                      CHARS. SCANNED +1          04180000
+         AIF   (&TTCNT GE &TTK).L3           END OF SCAN                04200000
+         AIF   (&F).L14                      SCAN IS PAST DUP. FACTOR   04220000
+         AIF   ('&D'(&TTCNT,1) LT '0').L15   THIS IS TYPE CODE          04240000
+&TTDUPC  SETC  '&TTDUPC'.'&D'(&TTCNT,1)      GET DUP. FACTOR            04260000
+         AGO   .L1                                                      04280000
+.L14     AIF   ('&D'(&TTCNT,1) EQ '''').L3   BEGINNING DELIMITER        04300000
+         AIF   ('&D'(&TTCNT,1) EQ '(').L3    BEGINNING DELIMITER        04320000
+         AIF   ('&D'(&TTCNT,1) EQ 'S').L3  SCALING                      04340000
+         AIF   ('&D'(&TTCNT,1) EQ 'E').L3  EXPONENT MODIFIER            04360000
+         AIF   ('&D'(&TTCNT,1) NE 'L').L2    L FOR LENGTH               04380000
+&TTCNT   SETA  &TTCNT+1                      TO BYPASS THE L            04400000
+.L2      ANOP                                                           04420000
+&TTLN    SETC  '&TTLN'.'&D'(&TTCNT,1)        GET LENGTH CHARACTER       04440000
+         AGO   .L1                                                      04460000
+.L15     ANOP                                                           04480000
+&TTT     SETC  '&D'(&TTCNT,1)                GET TYPE CODE              04500000
+&F       SETB  1                             END OF DUP. FACTOR FLAG    04520000
+         AGO   .L1                                                      04540000
+.L3      AIF   ('&TTLN' NE '').L11           LENGTH ALREADY FOUND       04560000
+         AIF   ('&TTT' EQ 'A').L5            DETERMINE                  04580000
+         AIF   ('&TTT' EQ 'V').L5              TYPE                     04600000
+         AIF   ('&TTT' EQ 'Y').L6              CODE                     04620000
+         AIF   ('&TTT' EQ 'D').L4              FOR                      04640000
+         AIF   ('&TTT' EQ 'E').L5              COMPUTATION              04660000
+         AIF   ('&TTT' EQ 'F').L5              OF                       04680000
+         AIF   ('&TTT' EQ 'H').L6              LENGTH                   04700000
+&Z1      SETA  0                                                   9927 04702013
+         AIF   ('&TTT' NE 'C').L62     IS LITERAL A C-TYPE         9927 04704013
+&TTN     SETA  &TTCNT+1                                            9927 04706013
+.DC1     ANOP                                                      9927 04708013
+&Y1      SETA  0        SET COUNTER IN CASE NO && OR '' FOUND      9927 04710013
+         AIF   (('&D'(&TTN,1) NE '''') AND                             C04712013
+               ('&D'(&TTN,1).'&D'(&TTN,1) NE '&&')).DC2            9927 04714013
+.*  IF NOT AN && OR '', GO TRY NEXT CHARACTER                      9927 04716013
+&Y1      SETA  1     SET COUNTER IF ONE '' OR && FOUND             9927 04718013
+.DC2     ANOP                                                      9927 04720013
+&TTN     SETA  &TTN+1     UPDATE POSITION POINTER                  9927 04722013
+&Z1      SETA  &Z1+&Y1                                             9927 04724013
+         AIF   (&TTN GT &TTK).DC3     END OF SCAN                  9927 04726013
+         AGO   .DC1                                                9927 04728013
+.DC3     ANOP                                                      9927 04730013
+&Z1      SETA  &Z1/2       DIVIDE BY TWO FOR CORRECT COUNT OF SPEC 9927 04732013
+.L62     ANOP                                                      9927 04734013
+&TTN     SETA  &TTK-&TTCNT-1-&Z1  DETERMINE NUMBER OF CHARS        9927 04736013
+&TTLN    SETC  '&TTN'                          IN THE TEXT              04740000
+         AIF   ('&TTT' EQ 'Z').L7            CONTINUE                   04760000
+         AIF   ('&TTT' EQ 'P').L8              TO                       04780000
+         AIF   ('&TTT' EQ 'B').L9              DETERMINE                04800000
+         AIF   ('&TTT' EQ 'X').L10             TYPE                     04820000
+         AGO   .L11                                                     04840000
+.L4      ANOP                                                           04860000
+&TTLN    SETC  '8'                           LENGTH IS 8 BYTES          04880000
+         AGO   .L11                                                     04900000
+.L5      ANOP                                                           04920000
+&TTLN    SETC  '4'                           LENGTH IS 4 BYTES          04940000
+         AGO   .L11                                                     04960000
+.L6      ANOP                                                           04980000
+&TTLN    SETC  '2'                           LENGTH IS 2 BYTES          05000000
+         AGO   .L11                                                     05020000
+.L7      AIF   ('&D'(&TTCNT+1,1) EQ '+').L25 SIGNED LITERAL             05040000
+         AIF   ('&D'(&TTCNT+1,1) EQ '-').L25 SIGNED LITERAL             05060000
+         AGO   .L11                                                     05080000
+.L25     ANOP                                                           05100000
+&TTN     SETA  &TTN-1                        SUBTRACT 1 FROM            05120000
+&TTLN    SETC  '&TTN'                          CHARACTER COUNT          05140000
+         AGO   .L11                                                     05160000
+.L8      ANOP                                                           05180000
+         AIF   ('&D'(&TTCNT+1,1) EQ '+').L10 THE LITERAL                05200000
+         AIF   ('&D'(&TTCNT+1,1) EQ '-').L10   IS SIGNED                05220000
+&TTN     SETA  &TTN+1                        ADD ONE TO CHAR. COUNT     05240000
+&TTLN    SETC  '&TTN'                        SET TWO LENGTHS EQUAL      05260000
+         AGO   .L10                                                     05280000
+.L9      ANOP                                                           05300000
+&TTN     SETA  (&TTN+7)/8                    DIVIDE BY 8 FOR            05320000
+&TTLN    SETC  '&TTN'                          BINARY TYPE              05340000
+         AGO   .L11                                                     05360000
+.L10     ANOP                                                           05380000
+&TTN     SETA  (&TTN+1)/2                    DIVIDE BY 2 FOR            05400000
+&TTLN    SETC  '&TTN'                          TYPES P AND X            05420000
+.L11     DC    X'80'                                                    05440000
+         AIF   ('&TTDUPC' EQ '').L17         NO DUP. FACTOR             05460000
+&TTDUPA  SETA  &TTDUPC                       COMPUTE TOTAL              05480000
+&TTN     SETA  &TTLN                           LITERAL                  05500000
+&TTDUPA  SETA  &TTDUPA*&TTN                    LENGTH                   05520000
+         DC    AL1(&TTDUPA)                  LITERAL LENGTH             05540000
+         AGO   .L18                                                     05560000
+.L17     DC    AL1(&TTLN)                    LITERAL LENGTH             05580000
+.L18     AIF   ('&TTDAL' NE '').L12          LENGTH IS IN DECIMAL       05600000
+&R       SETB  1                             FLAG - TYPE IN HEX FORMAT  05620000
+&TTDAL   SETC  '&TTLN'                       SET TWO LENGTHS EQUAL      05640000
+.L12     ANOP                                                           05660000
+         AIF   (&TTCNT+7 GE &TTK).L13        LT 8 CHARS. REMAIN         05680000
+&K(&KCT) SETC  '&D'(&TTCNT,8)                GET 8 CHARACTERS           05700000
+&KCT     SETA  &KCT+1                        POINT TO NEXT K SYMBOL     05720000
+&TTCNT   SETA  &TTCNT+8                      CHAR. COUNT + 8            05740000
+         AGO   .L12                          LOOP                       05760000
+.L13     ANOP                                                           05780000
+&K(&KCT) SETC  '&D'(&TTCNT,&TTK-&TTCNT+1)    GET LAST CHARACTERS        05800000
+         DC    &TTDUPC&TTT.L&TTLN&K(1)&K(2)&K(3)&K(4)&K(5)&K(6)&K(7)&K(-05820000
+               8)&K(9)&K(10)&K(11)&K(12)&K(13)&K(14)&K(15)&K(16)&K(17)&-05840000
+               K(18)&K(19)&K(20)&K(21)                                  05860000
+         AIF   ('&C' EQ 'COUNTER').Z                                    05880000
+         AGO   .Y99                                                     05900000
+.Y1      ANOP                                                           05920000
+&X(1)    SETC  ''                                                       05940000
+&X(2)    SETC  ''                                                       05960000
+&X(3)    SETC  ''                                                       05980000
+&X(4)    SETC  ''                                                       06000000
+&X(5)    SETC  ''                                                       06020000
+&X(6)    SETC  ''                                                       06040000
+&X(7)    SETC  ''                                                       06060000
+&X(8)    SETC  ''                                                       06080000
+&X(9)    SETC  ''                                                       06100000
+&X(10)   SETC  ''                                                       06120000
+&X(11)   SETC  ''                                                       06140000
+&X(12)   SETC  ''                                                       06160000
+&X(13)   SETC  ''                                                       06180000
+&X(14)   SETC  ''                                                       06200000
+&X(15)   SETC  ''                                                       06220000
+&TTCNT   SETA  0                             SET UP                     06240000
+&TTCT    SETA  0                               ADDRESS                  06260000
+&Z       SETA  1                                 CONTROLS               06280000
+.Y2      ANOP                                                           06300000
+&TTCNT   SETA  &TTCNT+1                      POINT TO NEXT CHARACTER    06320000
+         AIF   (&TTCNT GT &TTK).Y10          GO IF END OF ADDRESS       06340000
+         AIF   (&T NE 2).Y3                  NOT 1ST ADDRESS            06360000
+         AIF   (&TTCNT EQ 1).YX              GO IF 1ST CHARACTER        06380000
+         AIF   ('&C'(&TTCNT,1) NE '(').YX    TEST                       06400000
+         AIF   ('&C'(&TTCNT-1,1) EQ '*').YX    FOR                      06420000
+         AIF   ('&C'(&TTCNT-1,1) EQ '+').YX      END                    06440000
+         AIF   ('&C'(&TTCNT-1,1) EQ '-').YX        OF                   06460000
+         AIF   ('&C'(&TTCNT-1,1) EQ '/').YX          DISPLACEMENT       06480000
+         AGO   .YA                           IT IS THE END              06500000
+.YX      ANOP                                                           06520000
+&X(&Z)   SETC  '&X(&Z)'.'&C'(&TTCNT,1)       GET NEXT CHARACTER         06540000
+         AGO   .Y4                                                      06560000
+.Y3      AIF   (&TTCNT EQ 1).YW              GO IF 1ST CHARACTER        06580000
+         AIF   ('&D'(&TTCNT,1) NE '(').YW    TEST                       06600000
+         AIF   ('&D'(&TTCNT-1,1) EQ '*').YW    FOR                      06620000
+         AIF   ('&D'(&TTCNT-1,1) EQ '+').YW      END                    06640000
+         AIF   ('&D'(&TTCNT-1,1) EQ '-').YW      END                    06660000
+         AIF   ('&D'(&TTCNT-1,1) EQ '/').YW      END                    06680000
+         AGO   .YA                           IT IS THE END              06700000
+.YW      ANOP                                                           06720000
+&X(&Z)   SETC  '&X(&Z)'.'&D'(&TTCNT,1)       GET NEXT CHARACTER         06740000
+.Y4      ANOP                                                           06760000
+&TTCT    SETA  &TTCT+1                       POINT TO NEXT CHARACTER    06780000
+         AIF   (&TTCT LT 8).Y2               NOT INCREMENT OF 8         06800000
+&TTCT    SETA  0                             RE-INITIALIZE FOR NEXT 8   06820000
+&Z       SETA  &Z+1                          POINT TO NEXT X SYMBOL     06840000
+         AGO   .Y2                                                      06860000
+.YA      ANOP                                SET UP CONTROLS            06880000
+&Z       SETA  6                               FOR INDEX PORTION        06900000
+&TTCT    SETA  0                                 OF ADDRESSES           06920000
+.Y5      ANOP                                                           06940000
+&TTCNT   SETA  &TTCNT+1                      POINT TO NEXT CHARACTER    06960000
+         AIF   (&TTCNT GT &TTK).Y9           GO IF END OF ADDRESS       06980000
+         AIF   (&T NE 2).Y6                  NOT 1ST ADDRESS            07000000
+         AIF   ('&C'(&TTCNT,1) EQ ',').YB    GO IF END OF INDEX         07020000
+         AIF   ('&C'(&TTCNT,1) EQ ')').Y10   GO IF END OF ADDRESS       07040000
+&X(&Z)   SETC  '&X(&Z)'.'&C'(&TTCNT,1)       GET NEXT CHARACTER         07060000
+.YC      ANOP                                                           07080000
+&TTCT    SETA  &TTCT+1                       POINT TO NEXT CHARACTER    07100000
+         AIF   (&TTCT LT 8).Y5               NOT INCREMENT OF 8         07120000
+&TTCT    SETA  0                             RE-INITIALIZE FOR NEXT 8   07140000
+&Z       SETA  &Z+1                          POINT TO NEXT X SYMBOL     07160000
+         AGO   .Y5                           LOOP                       07180000
+.Y6      AIF   ('&D'(&TTCNT,1) EQ ',').YB    GO IF END OF INDEX         07200000
+         AIF   ('&D'(&TTCNT,1) EQ ')').Y10   GO IF END OF ADDRESS       07220000
+&X(&Z)   SETC  '&X(&Z)'.'&D'(&TTCNT,1)       GET NEXT CHARACTER         07240000
+         AGO   .YC                           LOOP                       07260000
+.YB      ANOP                                SET UP CONTROLS            07280000
+&Z       SETA  11                              FOR BASE PORTION         07300000
+&TTCT    SETA  0                                 OF ADDRESSES           07320000
+.Y7      ANOP                                                           07340000
+&TTCNT   SETA  &TTCNT+1                      POINT TO NEXT CHARACTER    07360000
+         AIF   (&TTCNT GT &TTK).Y9           GO IF END OF ADDRESS       07380000
+         AIF   (&T NE 2).Y8                  NOT 1ST ADDRESS            07400000
+         AIF   ('&C'(&TTCNT,1) EQ ')').Y10   GO IF END DELIMITER        07420000
+&X(&Z)   SETC  '&X(&Z)'.'&C'(&TTCNT,1)       GET NEXT CHARACTER         07440000
+.YE      ANOP                                                           07460000
+&TTCT    SETA  &TTCT+1                       POINT TO NEXT CHARACTER    07480000
+         AIF   (&TTCT LT 8).Y7               NOT INCREMENT OF 8         07500000
+&TTCT    SETA  0                             RE-INITIALIZE FOR NEXT 8   07520000
+&Z       SETA  &Z+1                          POINT TO NEXT X SYMBOL     07540000
+         AGO   .Y7                                                      07560000
+.Y8      AIF   ('&D'(&TTCNT,1) EQ ')').Y10   GO IF END OF ADDRESS       07580000
+&X(&Z)   SETC  '&X(&Z)'.'&D'(&TTCNT,1)       GET NEXT CHARACTER         07600000
+         AGO   .YE                           LOOP                       07620000
+.Y9      MNOTE 4,'***  IEGM20 - NO RIGHT PAREN IN OPERAND &T.'          07640000
+.Y10     AIF   ('&X(11)' NE '').Y15          GO IF BASE SPECIFIED       07660000
+         AIF   ('&X(6)' EQ '').Y14           GO IF NO INDEX             07680000
+         DC    AL1(16+&X(6).&X(7).&X(8).&X(9).&X(10))  A FIELD OR BYTE  07700000
+         AGO   .Y18                                                     07720000
+.Y14     DC    X'10'                         A FIELD OR BYTE            07740000
+.Y18     DC    AL3(&X(1).&X(2).&X(3).&X(4).&X(5)) A FIELD AL BYTES      07760000
+         AGO   .Y17                                                     07780000
+.Y15     ANOP                                                           07800000
+         AIF   ('&X(6)' EQ '').Y16           GO IF NO INDEX             07820000
+         DC    AL1(32+&X(6).&X(7).&X(8).&X(9).&X(10))  A FIELD OR BYTE  07840000
+         AGO   .Y19                                                     07860000
+.Y16     DC    X'20'                         A FIELD OR BYTE            07880000
+.Y19     DC    AL2(&X(1).&X(2).&X(3).&X(4).&X(5)+4096*(&X(11).&X(12).&X-07900000
+               (13).&X(14).&X(15)))                                     07920000
+.Y17     AIF   (&T EQ 2).D9                  EXIT FOR 1ST ADDRESS       07940000
+.Y99     AIF   ('&B' NE 'VARIABLE').Z        RETURN TO SET COUNTER      07960000
+         AIF   (NOT &R).Y98                  GO IF LENGTH IS NOT IN HEX 07980000
+         DC    AL1(&TTDAL)                   LENGTH BYTE                08000000
+         AGO   .Z                                                       08020000
+.Y98     ANOP                                                           08040000
+         DC    AL1(&TTDAL)                   LENGTH BYTE                08060000
+.Z       ANOP                                                           08080000
+IHBS&S   DC    X'62'                         ENTRY END CODE             08100000
+&SYSECT  CSECT                                , PROBLEM PROGRAM CSECT   08120000
+         MEND                                                           08140000

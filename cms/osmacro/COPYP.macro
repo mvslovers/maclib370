@@ -1,0 +1,44 @@
+         MACRO                                                          02000013
+&NAME    COPYP   &DCB,&RLN,&PAR3                                        04000013
+         GBLB  &IEDQE7                                                  05000020
+         LCLA  &IX                                                      06000013
+.* 070000-075000,184000-196000                                    20002 06500020
+&NAME    DS    0H                                                       07000020
+         AIF   (&IEDQE7 EQ 1).TCAM                                20002 07500020
+         AIF   ('&DCB' NE '' AND '&RLN' NE '' AND '&PAR3' NE '').OK     08000013
+         MNOTE 12,'***  IHB004  REQUIRED OPERAND(S) NOT SPECIFIED'      10000013
+         MEXIT                                                          12000013
+.OK      AIF   ('&DCB'(1,1) EQ '(' OR K'&DCB LT 9).OK2                  14000013
+         MNOTE 12,'***  IHB002  INVALID TERMNAME OPERAND SPECIFIED'     16000013
+         MEXIT                                                          18000013
+.TCAM    ANOP                                                           18400020
+         MNOTE 0,'*** IHB301 QSTART SPECIFIED - NO EXPANSION'           18800020
+         CNOP  2,4 .                                              20002 19200020
+         MEXIT                                                          19600020
+.OK2     ANOP                                                           20000013
+         AIF   ('&RLN' EQ '(0)').SHIFT                                  24000013
+         AIF   ('&RLN'(1,1) NE '(').LA                                  26000013
+         LR    0,&RLN(1)               REL. LINE NUMBER TO REGISTER 0   28000013
+         AGO   .SHIFT                                                   30000013
+.LA      LA    0,&RLN                  REL. LINE NUMBER TO REGISTER 0   32000013
+.SHIFT   SLL   0,24                    POSITION RELATIVE LINE NUMBER    34000013
+         AIF   ('&DCB'(1,1) EQ '(').NOLOC                               36000013
+&IX      SETA  12                                                       38000013
+         AIF   ('&PAR3'(1,1) EQ '(').X                                  40000013
+&IX      SETA  &IX+2                                                    42000013
+.X       BAL   1,*+12                  SET TERMNAME ADDRESS             44000013
+         DC    CL8'&DCB'               TERMINAL NAME                    46000013
+         L     15,=V(IECKDCBL)         ADDRESS OF DCB LOCATE ROUTINE    48000013
+         BALR  14,15                   LINK TO DCB LOCATE ROUTINE       50000013
+         LTR   15,15                   TEST THE RETURN CODE             52000013
+         BC    7,*+&IX                 BRANCH ON ERROR-INVALID TERMNAME 54000013
+         AGO   .AFT                                                     56000013
+.NOLOC   LA    1,0(&DCB(1))            DCB ADDRESS TO REGISTER ONE      58000013
+         ALR   0,1                     COMBINE DCB ADDRESS AND REL LINE 60000013
+.AFT     AIF   ('&PAR3'(1,1) EQ '(').LR                                 62000013
+         LA    1,&PAR3                 WORKAREA ADDRESS TO REGISTER 1   64000013
+         AGO   .LOAD                                                    66000013
+.LR      LR    1,&PAR3(1)              WORKAREA ADDRESS TO REGISTER 1   68000013
+.LOAD    L     15,=V(IECKCPPL)         ADDRESS OF COPY POLL LIST RT.    70000013
+         BALR  14,15                   LINK TO COPY POLL LIST ROUTINE   72000013
+         MEND                                                           74000013

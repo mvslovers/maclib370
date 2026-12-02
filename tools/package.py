@@ -19,6 +19,13 @@ and one directory per library of .macro files.  Each system lands in its own
 <system>/macros, its libraries flattened into one directory, which is how
 as370 finds them; the systems never share a directory.
 
+A system whose libraries share member names (CMS: CMSLIB and DMSGPI) has a
+SEARCH file, the libraries in the order of a GLOBAL MACLIB: the first library
+with a member of that name supplies it, the others' members of that name stay
+in their library directory and are not installed.  Every library directory
+must be in SEARCH and every name in SEARCH must be a library.  A system
+without SEARCH (MVS) must have no shared names at all.
+
 2.0.0 also carries macros/, a transition copy of the MVS set only, made here
 from the staged mvs/macros (the repository holds no second copy): the cc370 1.x
 installers and mbt workflows look for <sysroot>/maclib370/macros in the latest
@@ -82,32 +89,53 @@ def version_of(sysname):
         return f.read().strip()
 
 
+def search_order(sysname):
+    """The libraries of a system in search order from its SEARCH file, or
+    None when it has none."""
+    path = os.path.join(ROOT, sysname, "SEARCH")
+    if not os.path.exists(path):
+        return None
+    with open(path) as f:
+        return [l.strip() for l in f if l.strip() and not l.lstrip().startswith("#")]
+
+
 def stage_system(dst, sysname):
     """Copy one system's members into dst/<sysname>/macros and its VERSION,
-    MANIFEST.tsv and README.md beside them.  Returns the member count per
-    library, or None on a collision."""
-    seen, count = {}, {}
+    MANIFEST.tsv, SEARCH and README.md beside them.  Returns
+    ({library: installed members}, {library: shadowed members}), or None on
+    a collision (no SEARCH file) or a SEARCH file that does not match the
+    library directories."""
+    seen, count, shadowed = {}, {}, {}
     src = os.path.join(ROOT, sysname)
     mac = os.path.join(dst, sysname, "macros")
     os.makedirs(mac)
-    for lib in libs(sysname):
+    order = search_order(sysname)
+    present = libs(sysname)
+    if order is not None and sorted(order) != present:
+        print(f"[package] {sysname}/SEARCH lists {sorted(order)}, the libraries are {present}")
+        return None
+    for lib in order if order is not None else present:
         names = sorted(f for f in os.listdir(os.path.join(src, lib))
                        if f.endswith(".macro"))
+        count[lib], shadowed[lib] = 0, 0
         for f in names:
             key = f.lower()
             if key in seen:
-                print(f"[package] {sysname}/{lib}/{f} collides with {seen[key]}")
-                return None
+                if order is None:
+                    print(f"[package] {sysname}/{lib}/{f} collides with {seen[key]}")
+                    return None
+                shadowed[lib] += 1
+                continue
             seen[key] = f"{sysname}/{lib}/{f}"
             shutil.copy(os.path.join(src, lib, f), os.path.join(mac, f))
-        count[lib] = len(names)
-    for f in ("VERSION", "MANIFEST.tsv", "README.md"):
+            count[lib] += 1
+    for f in ("VERSION", "MANIFEST.tsv", "SEARCH", "README.md"):
         if os.path.exists(os.path.join(src, f)):
             shutil.copy(os.path.join(src, f), os.path.join(dst, sysname, f))
-        elif f != "README.md":
+        elif f not in ("README.md", "SEARCH"):
             print(f"[package] {sysname}/{f} is missing")
             return None
-    return count
+    return count, shadowed
 
 
 def transition(names):
@@ -118,20 +146,20 @@ def transition(names):
 
 def stage(dst, names):
     """Stage every system, the transition copy and the top-level files.
-    Returns {system: {library: count}}, or None when a system does not
-    stage."""
-    counts = {}
+    Returns ({system: {library: installed}}, {system: {library: shadowed}}),
+    or None when a system does not stage."""
+    counts, shadowed = {}, {}
     for sysname in names:
-        count = stage_system(dst, sysname)
-        if count is None:
+        got = stage_system(dst, sysname)
+        if got is None:
             return None
-        counts[sysname] = count
+        counts[sysname], shadowed[sysname] = got
     if transition(names):
         shutil.copytree(os.path.join(dst, TRANSITION_FROM, "macros"),
                         os.path.join(dst, TRANSITION))
     for f in FILES:
         shutil.copy(os.path.join(ROOT, f), os.path.join(dst, f))
-    return counts
+    return counts, shadowed
 
 
 def entries(stage_dir, names):
@@ -204,16 +232,20 @@ def cmd_build(a):
     if not names:
         print("[package] no system with a library under " + ROOT)
         return 1
-    counts = stage(st, names)
-    if counts is None:
+    staged = stage(st, names)
+    if staged is None:
         return 1
+    counts, shadowed = staged
     total = 0
     for sysname, count in counts.items():
         n = sum(count.values())
         total += n
         print(f"[package] {sysname} {version_of(sysname)}: {n} members "
               + ", ".join(f"{k} {v}" for k, v in count.items())
-              + f" -> {sysname}/macros/")
+              + f" -> {sysname}/macros/"
+              + (f" (shadowed, not installed: "
+                 + ", ".join(f"{k} {v}" for k, v in shadowed[sysname].items() if v) + ")"
+                 if any(shadowed[sysname].values()) else ""))
 
     v = a.version
     tgz = os.path.join(out, f"maclib370-{v}.tar.gz")
@@ -233,6 +265,8 @@ def cmd_build(a):
             sysname: {
                 "version": version_of(sysname),
                 "members": dict(count, total=sum(count.values())),
+                **({"search": search_order(sysname),
+                    "shadowed": shadowed[sysname]} if search_order(sysname) else {}),
                 "manifest_sha256": sha256(os.path.join(ROOT, sysname, "MANIFEST.tsv")),
             } for sysname, count in counts.items()
         },

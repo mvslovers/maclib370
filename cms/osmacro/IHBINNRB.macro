@@ -1,0 +1,146 @@
+         MACRO                                                          00020000
+&NAME    IHBINNRB &EP,&EPLOC,&DE,&DCB,&HIARCHY,&SF=I               LC0A 00040017
+         GBLC  &IHBNO                                                   00060000
+         LCLB  &B(3)                                                    00080000
+         LCLA  &CTR,&A                                                  00100000
+         LCLC  &CHARS                                                   00120000
+&B(1)    SETB  ('&EP' NE '')                                            00140000
+&B(2)    SETB  ('&EPLOC' NE '')                                         00160000
+&B(3)    SETB  ('&DE' NE '')                                            00180000
+.*0000000400,003600,008800,009600,010000,012800,013200,016600,     LC0A 00186017
+.*    016800,017200                                                LC0A 00192017
+         AIF   (&B(1)+&B(2)+&B(3) GT 1).E1                              00200000
+         AIF   ('&EP' EQ '').AGONE                                 LCOA 00205017
+         AIF   ('&EP'(1,1) EQ '(').E1A                             LC0A 00210017
+.AGONE   ANOP                                                      LCOA 00215017
+         AIF   ('&SF' EQ 'I').IROUT                                     00220000
+         AIF   ('&SF' EQ 'L').LROUT                                     00240000
+         AIF   (N'&SF NE 2).E2                                          00260000
+         AIF   ('&SF(1)' NE 'E').E2                                     00280000
+         AIF   ('&SF'(4,1) EQ '(').ISAREG                               00300000
+         LA    15,&SF(2)                         LOAD SUP.PARAMLIST ADR 00320000
+         AGO   .CONTA                                                   00340000
+.E1      IHBERMAC 88,&IHBNO            TOO MANY OPERANDS PRESENT   LC0A 00360017
+         MEXIT                                                          00380000
+.E1A     IHBERMAC 42,&EP               R-FORM INVALID FOR EP NAME  LC0A 00386017
+         MEXIT                                                     LC0A 00392017
+.E2      IHBERMAC 41,&IHBNO,&SF             SF PARAMETER BAD            00400000
+         MEXIT                                                          00420000
+.E3      IHBERMAC 72,&IHBNO                 REG. NOT. W/SF=L            00440000
+         MEXIT                                                          00460000
+.E4      IHBERMAC 31,&IHBNO                 EP,EPLOC,DE ALL MISSING     00480000
+         MEXIT                                                          00500000
+.ISAREG  AIF   ('&SF(2)' EQ '(15)').CONTA                               00520000
+&A       SETA  K'&SF-6                                                  00540000
+&CHARS   SETC  '&SF'(5,&A)                                              00560000
+         LR    15,&CHARS                         LOAD SUP.PARAMLIST ADR 00580000
+.CONTA   AIF   (NOT &B(1)).CONTB                                        00600000
+         LA    0,*+8                             LOAD EP ADDR IN REG 0  00620000
+         B     *+12                              BRANCH AROUND EP       00640000
+         DC    CL8'&EP'                          EP SYMPOL              00660000
+         ST    0,0(0,15)                         STORE IN SUP.PARAMLIST 00680000
+         AGO   .DCBCHK                                                  00700000
+.CONTB   AIF   (&B(2)+&B(3) EQ 0).DCBCHK                                00720000
+         AIF   ('&EPLOC&DE'(1,1) EQ '(').ISAREGA                        00740000
+         LA    0,&EPLOC&DE                       PICK UP SUP.PARAMETER  00760000
+         ST    0,0(0,15)                         STORE IN SUP.PARAMLIST 00780000
+         AGO   .DECHK                                                   00800000
+.ISAREGA ST    &EPLOC(1)&DE(1),0(0,15)           STORE IN SUP.PARAMLIST 00820000
+.DECHK   AIF   (NOT &B(3)).DCBCHK                                       00840000
+         MVI   0(15),X'80'                       SET DE SWITCH BIT ON   00860000
+.DCBCHK   AIF   ('&DCB' EQ '').HCHK                                     00870017
+         AIF   ('&DCB'(1,1) EQ '(').ISAREGB                             00880017
+         LA    0,&DCB                            PICK UP DCB PARM  LC0A 00890017
+         AGO   .STORDCB                                                 00900017
+.ISAREGB LR    0,&DCB(1)                         PICK UP DCB PARM  LC0A 00910017
+.STORDCB STH   0,6(15)                           STORE THREE-BYTE  LC0A 00920017
+         SRL   0,16                              DCB PARAMETER IN  LC0A 00930017
+         STC   0,5(15)                           SUPV PARM LIST    LC0A 00940017
+.HCHK    AIF   ('&HIARCHY' EQ '').END                              LC0A 00950017
+         AGO   .HCHKB                                                   00960017
+.LROUT   DS    0F                                                       01020000
+         AIF   (NOT &B(1)).CKEPLOC                                      01040000
+&NAME    DC    A(*+8)                            ADDR OF EP PARAM       01060000
+         AGO .CHKDCB                                                    01080000
+.CKEPLOC AIF   (&B(2)+&B(3) EQ 0).PUTZERO                               01100000
+         AIF   ('&EPLOC&DE'(1,1) EQ '(').E3                             01120000
+&NAME    DC    B'&B(3).0000000'                  SET DE-EPLOC SW BIT    01140000
+         DC    AL3(&EPLOC&DE)                    EPLOC OR DE PARAMETER  01160000
+         AGO   .CHKDCB                                                  01180000
+.PUTZERO ANOP                                                           01200000
+&NAME    DC    A(0)                              SUPERVISOR PARAMETER   01220000
+.CHKDCB  AIF   ('&DCB' EQ '').ZERODCB                                   01240000
+         AIF   ('&DCB'(1,1) EQ '(').E3                                  01260000
+         AIF   ('&HIARCHY' EQ '').DCNOHI                           LC0A 01262017
+         AIF   ('&HIARCHY' EQ '1').H0                              LC0A 01264017
+         DC    B'00000001'             HIERARCHY 0 REQUESTED       LC0A 01266017
+         DC    AL3(&DCB)               DCB ADDRESS PARAMETER       LC0A 01268017
+         AGO   .CHKEP                                              LC0A 01270017
+.H0      DC    B'00000010'             HIERARCHY 1 REQUESTED       LC0A 01272017
+         DC    AL3(&DCB)               DCB ADDRESS PARAMETER       LC0A 01274017
+         AGO   .CHKEP                                              LC0A 01276017
+.DCNOHI  DC    A(&DCB)                 DCB ADDRESS PARAMETER       LC0A 01286017
+         AGO   .CHKEP                                                   01300000
+.ZERODCB AIF   ('&HIARCHY' EQ '').NODCHI                           LC0A 01304017
+         AIF   ('&HIARCHY' EQ '1').H1                              LC0A 01308017
+         DC    B'00000001'             HIERARCHY 0 REQUESTED       LC0A 01312017
+         DC    AL3(0)                  DCB ADDRESS PARAMETER       LC0A 01316017
+         AGO   .CHKEP                                              LC0A 01320017
+.H1      DC    B'00000010'             HIERARCHY 1 REQUESTED       LC0A 01324017
+         DC    AL3(0)                  DCB ADDRESS PARAMETER       LC0A 01328017
+         AGO   .CHKEP                                              LC0A 01332017
+.NODCHI  DC    A(0)                    DCB ADDRESS PARAMETER       LC0A 01336017
+.CHKEP   AIF   (NOT &B(1)).END                                          01340000
+         DC    CL8'&EP'                          EP PARAMETER           01360000
+         AGO   .END                                                     01380000
+.IROUT   AIF   (&B(1)+&B(2)+&B(3) NE 1).E4                              01400000
+&CTR     SETA  12+8*&B(1)                                               01420000
+         CNOP  0,4                                                      01440000
+         BAL   15,*+&CTR                         LOAD SUP.PARAMLIST ADR 01460000
+         AIF   (NOT &B(1)).NOEP                                         01480000
+         DC    A(*+8)                            ADDR OF EP PARAMETER   01500000
+         AGO   .DCB                                                     01520000
+.NOEP    AIF   ('&EPLOC&DE'(1,1)  EQ '(').ZERODE                        01540000
+         DC    B'&B(3).0000000'                  SET DE-EPLOC SW BIT    01560000
+         DC    AL3(&EPLOC&DE)                    EPLOC OR DE PARAMETER  01580000
+         AGO   .DCB                                                     01600000
+.ZERODE  DC    A(0)                              EPLOC OR DE PARAMETER  01620000
+.DCB     AIF   ('&DCB' EQ '').ZDCB                                      01640000
+         AIF   ('&DCB'(1,1) EQ '(').NODCH0                         LC0A 01644017
+         AIF   ('&HIARCHY' EQ '').DCNOHJ                         A29383 01646019
+         AIF   ('&HIARCHY' EQ '1').H3                              LC0A 01648017
+         DC    B'00000001'             HIERARCHY 0 REQUESTED       LC0A 01652017
+         DC    AL3(&DCB)               DCB ADDRESS PARAMETER       LC0A 01656017
+         AGO   .EPCHECK                                            LC0A 01660017
+.H3      DC    B'00000010'             HIERARCHY 1 REQUESTED       LC0A 01664017
+         DC    AL3(&DCB)               DCB ADDRESS PARAMETER       LC0A 01668017
+         AGO   .EPCHECK                                            LC0A 01672017
+.DCNOHJ  DC    A(&DCB)                 DCB ADDRESS PARAMETER       LC0A 01682017
+         AGO   .EPCHECK                                                 01700000
+.ZDCB    AIF   ('&HIARCHY' EQ '').NODCH0                           LC0A 01704017
+         AIF   ('&HIARCHY' EQ '1').H2                              LC0A 01708017
+         DC    B'00000001'             HIERARCHY 0 REQUESTED       LC0A 01712017
+         DC    AL3(0)                  DCB ADDRESS PARAMETER       LC0A 01716017
+         AGO   .EPCHECK                                            LC0A 01720017
+.H2      DC    B'00000010'             HIERARCHY 1 REQUESTED       LC0A 01724017
+         DC    AL3(0)                  DCB ADDRESS PARAMETER       LC0A 01728017
+         AGO   .EPCHECK                                            LC0A 01732017
+.NODCH0  DC    A(0)                    DCB ADDRESS PARAMETER       LC0A 01736017
+.EPCHECK AIF   (NOT &B(1)).ACTION                                       01740000
+         DC    CL8'&EP'                          EP PARAMETER           01760000
+.ACTION  AIF   (&B(1)).TESTDCB                                          01780000
+         AIF   ('&EPLOC&DE'(1,1) NE '(').TESTDCB                        01800000
+         ST    &EPLOC(1)&DE(1),0(0,15)           STORE IN SUP.PARAMLIST 01820000
+         AIF   (NOT &B(3)).TESTDCB                                      01840000
+         MVI   0(15),X'80'                       SET DE SWITCH BIT ON   01860000
+.TESTDCB AIF   ('&DCB' EQ '').END                                       01880000
+         AIF   ('&DCB'(1,1) NE '(').END                                 01900000
+         ST    &DCB(1),4(0,15)                   STORE IN SUP.PARAMLIST 01920000
+.HICHK   AIF   ('&HIARCHY' EQ '').PREND                            LC0A 01922017
+.HCHKB   AIF   ('&HIARCHY' EQ '0').HI0                             LC0A 01924017
+         MVI   4(15),X'02'             HIERARCHY 1 REQUESTED       LC0A 01926017
+         AGO   .END                                                LC0A 01928017
+.HI0     MVI   4(15),X'01'             HIERARCHY 0 REQUESTED       LC0A 01930017
+         AGO   .END                                                LC0A 01932017
+.PREND   MVI   4(15),X'00'             CLEAR HIGH-ORDER BYTE       LC0A 01934017
+.END     MEND                                                           01940000

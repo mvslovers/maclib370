@@ -1,0 +1,6 @@
+         MACRO                                                          00001000
+&LABEL   WAITT                                                          00002000
+&LABEL   LA    1,=CL8'CONWAIT'                                          00003000
+         SVC   202                                                      00004000
+         DC    AL4(*+4)                                                 00005000
+         MEND                                                           00006000

@@ -1,0 +1,34 @@
+         MACRO                                                          02000013
+&NAME    DLIST &ENTRY                                                   04000013
+         GBLA  &TSIZE                                                   06000013
+         GBLC  &SECT                                                    08000013
+         LCLA  &CNT                                                     10000013
+         LCLB  &NOGO                                                    12000013
+         LCLC  &TERM                                                    14000013
+         AIF   ('&NAME' NE '').OK                                       16000013
+         MNOTE 12,'***  IHB001  LISTNAME OPERAND REQ''D-NOT SPECIFIED'  18000013
+&NOGO    SETB  1                                                        20000013
+.OK      AIF   ('&ENTRY' NE '').OK1                                     22000013
+         MNOTE 12,'***  IHB001  ENTRY OPERAND REQ''D-NOT SPECIFIED'     24000013
+&NOGO    SETB  1                                                        26000013
+.OK1     AIF   (&NOGO).END                                              28000013
+         AIF   (K'&NAME LE &TSIZE).OK2                                  30000013
+         MNOTE 12,'***  IHB002  INVALID LISTNAME OPERAND SPECIFIED'     32000013
+&NOGO    SETB  1                                                        34000013
+.OK2     AIF   (&NOGO).END                                              36000013
+&SECT    CSECT                                                          38000013
+&NAME    DC    AL1(IHB&SYSNDX.-&NAME)  LENGTH OF ENTRY                  40000013
+         DC    VL3(IECKDLQT)                                            42000013
+         DC    XL5'0'                                                   44000013
+         DC    CL9'&NAME'                                               46000013
+.LOOP    ANOP                                                           48000013
+&CNT     SETA  &CNT+1                                                   50000013
+&TERM    SETC  '&ENTRY(&CNT)'                                           52000013
+         AIF   (K'&ENTRY(&CNT) LE &TSIZE).OK3                           54000013
+         MNOTE 12,'***  IHB002  INVALID ENTRY OPERAND SPECIFIED &TERM'  56000013
+         AGO   .CK                                                      58000013
+.OK3     DC    AL2(&TERM-TERMTBL)                                       60000013
+.CK      AIF   (&CNT LT N'&ENTRY).LOOP                                  62000013
+         DC    H'0'                    LAST ENTRY                       64000013
+IHB&SYSNDX DS 0F                                                        66000013
+.END     MEND                                                           68000013

@@ -1,0 +1,19 @@
+         MACRO                                                          00001000
+&NM    LINEDIT &MF=I,                  I|L|(E,ADDR)|(E,(REG))          *00002000
+               &TEXT=,                 'MESSAGE-TEXT'                  *00003000
+               &TEXTA=*-*,             ADDR | (REG)                    *00004000
+               &COMP=YES,              YES | NO                        *00005000
+               &DOT=YES,               YES | NO                        *00006000
+               &SUB=,                  (TYPE,VALUE,...)                *00007000
+               &MAXSUBS=0,             NUMBER                          *00008000
+               &DISP=TYPE,             TYPE|SIO|NONE|PRINT|CPCOMM      *00009000
+               &BUFFA=*-*,             ADDR | (REG)                    *00010000
+               &DIE=NO,                YES | NO                        *00011000
+               &HALT=NO,               YES | NO (SAME AS 'DIE')        *00012000
+               &RENT=YES,              YES | NO                        *00013000
+               &TYPCALL=SVC            SVC | BALR | SVC202 | NONE       00014000
+&NM      DMSLN MF=&MF,TEXT=&TEXT,TEXTA=&TEXTA,COMP=&COMP,DOT=&DOT,     *00015000
+               SUB=&SUB,MAXSUBS=&MAXSUBS,DISP=&DISP,BUFFA=&BUFFA,      *00016000
+               DIE=&DIE,HALT=&HALT,RENT=&RENT,TYPCALL=&TYPCALL,        *00017000
+               DMSHDR=NO                                                00018000
+         MEND                                                           00019000

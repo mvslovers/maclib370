@@ -1,0 +1,5 @@
+         MACRO                                                          00001000
+         DMSLNY &VAL,&NAME                                              00002000
+         AIF   (('&VAL' EQ 'YES') OR ('&VAL' EQ 'NO')).MEND             00003000
+         MNOTE 8,'DMSLNY003E ''&NAME'' NOT ''YES'' OR ''NO'''           00004000
+.MEND    MEND                                                           00005000

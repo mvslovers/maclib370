@@ -1,0 +1,106 @@
+         MACRO                                                          00020000
+&NAME    WTOR  &MESG,&RYAD,&LENGTH,&ECB,&MF=I,&MSGTYP=,&ROUTCDE=,      X00030018
+               &DESC=,&MCSFLAG=                                         00040018
+         GBLB  &IHBWTOR                                                 00050018
+         LCLC  &GNAME                                                   00060000
+&GNAME   SETC  'IHB'.'&SYSNDX'                                          00080000
+         AIF   ('&MF' EQ 'I').IROUT                                     00100000
+         AIF   ('&MF' EQ 'L').LROUT                                     00120000
+         AIF   (N'&MF LE 1).ERROR1                                      00140000
+         AIF   ('&MF(1)' NE 'E').ERROR1                                 00160000
+&NAME    IHBINNRA &MF(2)                                                00180000
+.CHKRYAD AIF   ('&RYAD' EQ '').NORYAD                                   00200000
+         AIF   ('&LENGTH' NE '').SKIP                                   00220000
+         IC    14,0(1,0)                         SAVE REPLY LENGTH      00240000
+.SKIP    AIF   ('&RYAD'(1,1) EQ '(').REGNOT                             00260000
+         LA    15,&RYAD           LOAD REPLY ADDR                 M4520 00280020
+         ST    15,0(1,0)          STORE RPLY ADDR                 M4520 00300020
+         AGO   .CONT                                                    00320000
+.ERROR1  IHBERMAC 35,,&MF                                               00340000
+         MEXIT                                                          00360000
+.ERROR2  IHBERMAC 19                                                    00380000
+         MEXIT                                                          00400000
+.ERROR3  IHBERMAC 69                                                    00420000
+         MEXIT                                                          00440000
+.ERROR4  IHBERMAC 14                                                    00460000
+         MEXIT                                                          00480000
+.ERROR5  IHBERMAC 03                                                    00500000
+         MEXIT                                                          00520000
+.ERROR6  IHBERMAC 11                                                    00540000
+         MEXIT                                                          00560000
+.REGNOT  ST    &RYAD(1),0(1,0)                   STORE REPLY ADDR       00580000
+.CONT    AIF   ('&LENGTH' NE '').SKIPA                                  00600000
+         STC   14,0(1,0)                         RESTORE REPLY LENGTH   00620000
+         AGO   .CHKECB                                                  00640000
+.SKIPA   AIF   ('&LENGTH'(1,1) EQ '(').REGPRES                          00660000
+         MVI   0(1),&LENGTH                      MOVE IN REPLY LENGTH   00680000
+         AGO   .CHKECB                                                  00700000
+.REGPRES STC   &LENGTH(1),0(1,0)                 STORE REPLY LENGTH     00720000
+         AGO   .CHKECB                                                  00740000
+.NORYAD  AIF   ('&LENGTH' NE '').SKIPA                                  00760000
+.CHKECB  AIF   ('&ECB' EQ '').SVC                                       00780000
+         AIF   ('&ECB'(1,1) EQ '(').ISREG                               00800000
+         LA    14,&ECB                           LOAD ADDRESS OF ECB    00820000
+         ST    14,4(1,0)                         STORE ECB ADDRESS      00840000
+         AGO   .SVC                                                     00860000
+.ISREG   ST    &ECB(1),4(1,0)                    STORE ECB ADDRESS      00880000
+.SVC     SVC   35                                ISSUE WTOR SVC         00900000
+          AGO  .END                                                     00920000
+.LROUT   ANOP                                                           00940000
+&NAME    DS    0F                                                       00960000
+         AIF   ('&LENGTH' EQ '').PUTZERO                                00980000
+         AIF   ('&LENGTH'(1,1) EQ '(').ERROR3                           01000000
+         DC    AL1(&LENGTH)                      REPLY LENGTH           01020000
+         AGO   .CHKRY                                                   01040000
+.PUTZERO DC    AL1(0)                            REPLY LENGTH           01060000
+.CHKRY   AIF   ('&RYAD' EQ '').PUTZER                                   01080000
+         AIF   ('&RYAD'(1,1) EQ '(').ERROR3                             01100000
+         DC    AL3(&RYAD)                        REPLY ADDRESS          01120000
+         AGO   .CHKECBL                                                 01140000
+.PUTZER  DC    AL3(0)                            REPLY ADDRESS          01160000
+.CHKECBL AIF   ('&ECB' EQ '').ZEROS                                     01180000
+         AIF   ('&ECB'(1,1) EQ '(').ERROR3                              01200000
+         DC    A(&ECB)                           ECB ADDRESS            01220000
+         AGO   .MESGCK                                                  01240000
+.ZEROS   DC    A(0)                              ECB ADDRESS            01260000
+.MESGCK  AIF   ('&MESG' EQ '').ERROR2                                   01280000
+&IHBWTOR SETB  1                                                        01300018
+         WTO   &MESG,MF=&MF,MSGTYP=&MSGTYP,ROUTCDE=&ROUTCDE,DESC=&DESC,X01320018
+               MCSFLAG=&MCSFLAG                                         01340018
+&IHBWTOR SETB  0                                                        01360018
+         AIF   ('&MF' EQ 'I').IRETURN                                   01380000
+         AGO   .END                                                     01400000
+.IROUT   CNOP  0,4                                                      01420000
+&NAME    BAL   1,&GNAME.A                        BRANCH AROUND LIST     01440000
+         AIF   ('&LENGTH' EQ '').ERROR4                                 01460000
+         AIF   ('&LENGTH'(1,1) EQ '(').ZEROA                            01480000
+         DC    AL1(&LENGTH)                      REPLY LENGTH           01500000
+         AGO   .CHKNEXT                                                 01520000
+.ZEROA   DC    AL1(0)                            REPLY LENGTH           01540000
+.CHKNEXT AIF   ('&RYAD' EQ '').ERROR5                                   01560000
+         AIF   ('&RYAD'(1,1) EQ '(').ZEROB                              01580000
+         DC    AL3(&RYAD)                        REPLY ADDRESS          01600000
+         AGO   .CHKECBI                                                 01620000
+.ZEROB   DC    AL3(0)                            REPLY ADDRESS          01640000
+.CHKECBI AIF   ('&ECB' EQ '').ERROR6                                    01660000
+         AIF   ('&ECB'(1,1) EQ '(').ZEROC                               01680000
+         DC    A(&ECB)                           ECB ADDRESS            01700000
+         AGO   .MESGCK                                                  01720000
+.ZEROC   DC    A(0)                              ECB ADDRESS            01740000
+         AGO   .MESGCK                                                  01760000
+.IRETURN ANOP                                                           01780000
+&GNAME.A DS    0H                                                       01800000
+         AIF   ('&RYAD'(1,1) NE '(').NOTRYAD                            01820000
+         AIF   ('&LENGTH'(1,1) EQ '(').EASY                             01840000
+         IC    14,0(1,0)                         SAVE REPLY LENGTH      01860000
+         ST    &RYAD(1),0(1,0)                   STORE REPLY ADDRESS    01880000
+         STC   14,0(1,0)                         RESTORE REPLY LENGTH   01900000
+         AGO   .CHKECBQ                                                 01920000
+.EASY    ST    &RYAD(1),0(1,0)                   STORE REPLY ADDRESS    01940000
+.PUTLTH  STC   &LENGTH(1),0(1,0)                 STORE REPLY LENGTH     01960000
+         AGO   .CHKECBQ                                                 01980000
+.NOTRYAD AIF   ('&LENGTH'(1,1) EQ '(').PUTLTH                           02000000
+.CHKECBQ AIF   ('&ECB'(1,1) NE '(').SVC                                 02020000
+         ST    &ECB(1),4(1,0)                    STORE ECB ADDRESS      02040000
+         AGO   .SVC                                                     02060000
+.END     MEND                                                           02080000

@@ -1,0 +1,435 @@
+         MACRO                                                          00020000
+         IHBERMAC &A,&B,&D,&E,&F                                        00040000
+         LCLC  &G(14)                                                   00060000
+         LCLC  &C                                                       00080000
+&C       SETC  '***  IHB'                                               00100000
+         AIF   (&A GT 232).NEXT3                                  20202 00101020
+         AIF   (&A GE 202).OCR                                    20202 00102020
+         AIF   (&A GT 197).NEXT2                                  19033 00105019
+.*0824                                                             LC0A 00110017
+         AIF   (&A GT 179).GRAP                                         00120000
+         AIF   (&A GT 99).NEXT                                          00140000
+         AIF   (&A EQ 1).E24                                            00160000
+         AIF   (&A LE 13).E13                                           00180000
+         AIF   (&A EQ 24).E24                                           00200000
+         AIF   (&A LE 25).E25                                           00220000
+         AIF   (&A EQ 26).E26                                           00240000
+         AIF   (&A EQ 27).E27                                           00260000
+         AIF   (&A EQ 31).E31                                           00280000
+         AIF   (&A LE 34).E34                                           00300000
+         AIF   (&A EQ 42).E42                                           00320000
+         AIF   (&A LE 46).E46                                           00340000
+         AIF   (&A EQ 47).E47                                           00360000
+         AIF   (&A EQ 52).E52                                           00380000
+         AIF   (&A LE 57).E57                                           00400000
+         AIF   (&A EQ 60).E60                                           00420000
+         AIF   (&A EQ 61).E61                                           00440000
+         AIF   (&A LE 67).E67                                           00460000
+         AIF   (&A EQ 69).E69                                           00480000
+         AIF   (&A EQ 71).E71                                           00500000
+         AIF   (&A EQ 72).E72                                           00520000
+         AIF   (&A EQ 73).E73                                           00540000
+         AIF   (&A EQ 74).E74                                           00560018
+         AIF   (&A EQ 75).E75                                           00580000
+         AIF   (&A EQ 78).E78                                           00600000
+         AIF   (&A EQ 84).E84                                           00620000
+         AIF   (&A EQ 87).E87                                           00640000
+         AIF   (&A EQ 88).E88                                           00660000
+         AIF   (&A EQ 89).E89                                           00680000
+         AIF   (&A EQ 90).E90                                           00700000
+         AIF   (&A EQ 91).E91                                           00720000
+         AIF   (&A EQ 92).E92                                           00740000
+         AIF   (&A EQ 93).E93                                           00760000
+         AIF   (&A EQ 94).E94                                           00780000
+         AIF   (&A EQ 95).E95                                           00800000
+.NEXT    AIF   (&A LE 147).DCBA                                         00820000
+         AIF   (&A LE 157).DCBB                                         00840000
+         AIF   (&A EQ 158).DCBC                                         00860000
+         AIF   (&A EQ 159).DCBD                                         00880000
+         AIF   (&A EQ 160).DCBE                                         00900000
+         AIF   (&A EQ 161).DCBF                                         00920000
+         AIF   (&A EQ 162).DCBG                                         00940000
+         AIF   (&A EQ 163).DCBH                                         00960000
+         AIF   (&A EQ 164).DCBI                                         00980000
+         AIF   (&A EQ 165).DCBJ                                         01000000
+         AIF   (&A EQ 166).DCBK                                         01020000
+         AIF   (&A EQ 167).DCBQ                                         01040000
+         AIF   (&A EQ 168).DCBR                                         01060000
+         AIF   (&A EQ 169).DCBS                                         01080000
+         AIF   (&A EQ 170).DCBL                                         01100000
+         AIF   (&A EQ 171).DCBM                                         01120000
+         AIF   (&A EQ 172).DCBN                                         01140000
+         AIF   (&A EQ 173).DCBO                                         01160000
+         AIF   (&A EQ 174).DCBP                                         01180000
+         AIF   (&A EQ 175).DCBAE                                        01200000
+         AIF   (&A EQ 176).DCBAA                                        01220000
+         AIF   (&A EQ 177).DCBAB                                        01240000
+         AIF   (&A EQ 178).DCBAC                                        01260000
+         AIF   (&A EQ 179).DCBAD                                        01280000
+.GRAP    AIF   (&A EQ 180).E180                                         01300000
+         AIF   (&A EQ 181).E181                                         01320000
+         AIF   (&A EQ 182).E182                                         01340000
+         AIF   (&A EQ 183).E183                                         01360000
+         AIF   (&A EQ 184).E184                                         01380000
+         AIF   (&A EQ 185).E185                                         01400000
+         AIF   (&A EQ 186).E186                                         01420000
+         AIF   (&A EQ 187).E187                                         01440000
+         AIF   (&A EQ 188).E188                                         01460000
+         AIF   (&A EQ 189).E189                                         01480000
+         AIF   (&A EQ 190).SETPRA                                  UCSA 01482016
+         AIF   (&A EQ 191).SETPRB                                  UCSA 01484016
+         AIF   (&A EQ 192).SETPRC                                  UCSA 01486016
+         AIF   (&A EQ 193).SETPRD                                  UCSA 01488016
+         AIF   (&A EQ 194).SETPRE                                  UCSA 01490016
+         AIF   (&A EQ 195).LCSERR                                  LC0A 01491017
+         AIF   (&A EQ 196).E196                                    SD0A 01492016
+         AIF   (&A EQ 197).E197                                         01496018
+.NEXT2   ANOP                                                     19033 01496619
+         AIF   (&A EQ 198).E198                                   19033 01497219
+         AIF   (&A EQ 199).E199                                   19033 01497819
+         AIF   (&A EQ 200).E200                                   19033 01498419
+         AIF   (&A EQ 201).E201                                   19033 01499019
+.OCR     AIF   (&A EQ 202).OCR120                                 19017 01500019
+         AIF   (&A EQ 203).OCR121                                 19017 01501019
+         AIF   (&A EQ 204).OCR122                                 19017 01502019
+         AIF   (&A EQ 205).OCR123                                 19017 01503019
+         AIF   (&A EQ 206).OCR124                                 19017 01504019
+         AIF   (&A EQ 207).OCR125                                 19017 01505019
+         AIF   (&A EQ 208).OCR126                                 19017 01506019
+         AIF   (&A EQ 209).OCR127                                 19017 01507019
+         AIF   (&A EQ 210).OCR128                                 19017 01508019
+         AIF   (&A EQ 211).OCR129                                 19017 01509019
+         AIF   (&A EQ 212).OCR130                                 19017 01510019
+         AIF   (&A EQ 213).OCR131                                 19017 01511019
+         AIF   (&A EQ 214).OCR132                                 19017 01512019
+         AIF   (&A EQ 215).OCR133                                 19017 01513019
+         AIF   (&A EQ 216).OCR134                                 19017 01514019
+         AIF   (&A EQ 217).OCR135                                 19017 01515019
+         AIF   (&A EQ 218).OCR136                                 19017 01516019
+         AIF   (&A EQ 219).OCR137                                 19017 01517019
+         AIF   (&A EQ 220).OCR138                                 19017 01518019
+         AIF   (&A EQ 221).OCR139                                 19017 01519019
+         AIF   (&A EQ 222).OCR140                                 19017 01520019
+         AIF   (&A EQ 223).OCR141                                 19017 01521019
+         AIF   (&A EQ 224).OCR142                                 19017 01522019
+         AIF   (&A EQ 225).OCR143                                 19017 01523019
+         AIF   (&A EQ 226).OCR144                                 19017 01524019
+         AIF   (&A EQ 227).OCR145                                 19017 01525019
+         AIF   (&A EQ 228).OCR146                                 19017 01526019
+.NEXT3   ANOP                                                     20202 01526120
+         AIF   (&A EQ 236).TOD236                                 20071 01526220
+         AIF   (&A EQ 237).SETPRF                                 20202 01526420
+         AIF   (&A EQ 238).A027                                  A28592 01526620
+         AIF   (&A EQ 240).POST240                                M4264 01526720
+.DCBAE   MNOTE 8,'&C.064  UMSK OPERAND REQUIRES AERR OPERAND'     19017 01527019
+         MEXIT                                                    19017 01528019
+.DCBA    MNOTE 4,'&C.050  &B OPERAND INCONSISTENT-IGNORED'              01540000
+         MEXIT                                                          01560000
+.DCBB    MNOTE 8,'&C.051  &D INVALID CODE FOR &B-IGNORED'               01580000
+         MEXIT                                                          01600000
+.DCBC    MNOTE 12,'&C.052  DSORG OMITTED'                               01620000
+         MEXIT                                                          01640000
+.DCBD    MNOTE 12,'&C.053  &D INVALID CODE FOR DSORG'                   01660000
+         MEXIT                                                          01680000
+.DCBE    MNOTE 8,'&C.054  &D INVALID DSORG QUALIFIER-IGNORED'           01700000
+         MEXIT                                                          01720000
+.DCBF    MNOTE 8,'&C.055  MACRF NOT SPECIFIED-EXCP ASSUMED'             01740000
+         MEXIT                                                          01760000
+.DCBG    MNOTE 8,'&C.056  &D OF MACRF INVALID WITH DSORG=&E-IGNORED'    01780000
+         MEXIT                                                          01800000
+.DCBH    MNOTE 8,'&C.057  &D INVALID QUALIFIER FOR &E OF MACRF IF DSORGX01820000
+               =&F-IGNORED'                                             01840000
+         MEXIT                                                          01860000
+.DCBI    MNOTE 8,'&C.058  &D OF RECFM INVALID WITH DSORG=&E-IGNORED'    01880000
+         MEXIT                                                          01900000
+.DCBJ    MNOTE 8,'&C.059  &D OF OPTCD INVALID WITH DSORG=&E-IGNORED'    01920000
+         MEXIT                                                          01940000
+.DCBK    MNOTE 8,'&C.060  &D INVALID CODE FOR DEVD WITH DSORG=&E-IGNOREX01960000
+               D'                                                       01980000
+         MEXIT                                                          02000000
+.DCBL    MNOTE 8,'&C.065  MACRF=&D INVALID-EXCP ASSUMED'                02020000
+         MEXIT                                                          02040000
+.DCBM    MNOTE 12,'&C.066  INCONSISTENT OPERAND'                        02060000
+         MEXIT                                                          02080000
+.DCBN    MNOTE 4,'&C.067  DCBD MACRO PREVIOUSLY USED'                   02100000
+         MEXIT                                                          02120000
+.DCBO    MNOTE *,'&C.068  NO VALID DSORG SPECIFIED-EXCP ASSUMED'        02140000
+         MEXIT                                                          02160000
+.DCBP    MNOTE *,'&C.069  DEVD NOT SPECIFIED-ALL ASSUMED'               02180000
+         MEXIT                                                          02200000
+.DCBQ    MNOTE *,'&C.061  DDNAME NOT SPECIFIED'                         02220000
+         MEXIT                                                          02240000
+.DCBR    MNOTE 4,'&C.062  DDNAME LONG-TRUNCATED TO 8 CHAR'              02260000
+         MEXIT                                                          02280000
+.DCBS    MNOTE *,'&C.063  DDNAME SHORT-PADDED TO 8 CHAR'                02300000
+         MEXIT                                                          02320000
+.DCBAA   MNOTE *,'&C.070  &D TOO LONG FOR &B-TRUNCATED TO 2 CHAR'       02340000
+         MEXIT                                                          02360000
+.DCBAB   MNOTE *,'&C.071  &D TOO SHORT FOR &B-PADDED TO 2 CHAR'         02380000
+         MEXIT                                                          02400000
+.DCBAC   MNOTE *,'&C.072  &B NOT SPECIFIED-PRESET TO &D'                02420000
+         MEXIT                                                          02440000
+.DCBAD   MNOTE 4,'&C.073  AERR OPERAND REQUIRES UMSK OPERAND'           02460000
+         MEXIT                                                          02480000
+.E13     ANOP                                                           02500000
+&G(1)    SETC 'FIRST'                                                   02520000
+&G(2)    SETC 'SECOND'                                                  02540000
+&G(3)    SETC 'THIRD'                                                   02560000
+&G(4)    SETC 'FOURTH'                                                  02580000
+&G(5)    SETC 'DCB'                                                     02600000
+&G(6)    SETC 'DECB'                                                    02620000
+&G(7)    SETC 'KEY'                                                     02640000
+&G(8)    SETC 'SEEKADDR'                                                02660000
+&G(9)    SETC  'LOW.LIM.'                                               02680000
+&G(10)   SETC  'ECB'                                                    02700000
+&G(11)   SETC  'BLKREF'                                                 02720000
+&G(12)   SETC  'AREA'                                                   02740000
+         MNOTE 12,'&C.001  &G(&A-1) OPERAND REQ''D-NOT SPECIFIED'       02760000
+         MEXIT                                                          02780000
+.E25     ANOP                                                           02800000
+&G(1)    SETC  'LENGTH'                                                 02820000
+&G(2)    SETC  'VALUE'                                                  02840000
+&G(3)    SETC  'QCB'                                                    02860000
+&G(4)    SETC  'MODE'                                                   02880000
+&G(5)    SETC  'REGISTER'                                               02900000
+&G(6)    SETC  'MESSAGE'                                                02920000
+&G(7)    SETC  'ABEXR'                                                  02940000
+&G(8)    SETC  'LABEL'                                                  02960000
+&G(9)    SETC  'TBLOC'                                                  02980000
+&G(10)   SETC  'FIELDS'                                                 03000000
+&G(12)   SETC  'TYPE'                                                   03020000
+         MNOTE 12,'&C.001  &G(&A-13) OPERAND REQ''D-NOT SPECIFIED'      03040000
+         MEXIT                                                          03060000
+.E24     MNOTE 12,'&C.004  REQUIRED OPERAND(S) NOT SPECIFIED'           03080000
+         MEXIT                                                          03100000
+.E26     MNOTE 12,'&C.001  ENTRY SYMBOL REQ''D-NOT SPECIFIED'           03120000
+         MEXIT                                                          03140000
+.E27     MNOTE 12,'&C.001  ENTRY PT. ADR. OPERAND REQ''D-NOT SPECIFIED' 03160000
+         MEXIT                                                          03180000
+.E31     MNOTE 12,'&C.001  EP,EPLOC,OR DE OPERAND REQ''D-NOT SPECIFIED' 03200000
+         MEXIT                                                          03220000
+.E34     ANOP                                                           03240000
+&G(1)    SETC  'CODE'                                                   03260000
+&G(2)    SETC  'COUNT'                                                  03280000
+&G(3)    SETC  'QEL'                                                    03300000
+&G(5)    SETC  'TERMINAL'                                               03320000
+&G(6)    SETC  'LINE'                                                   03340000
+&G(7)    SETC  'LIST'                                                   03360000
+&G(12)   SETC  'LIST'                                                   03380000
+&G(13)   SETC  'NUMBER'                                                 03400000
+         MNOTE 12,'&C.001  &G(&A-27) &G(&A-20) OPERAND REQ''D-NOT SPECIX03420000
+               FIED'                                                    03440000
+         MEXIT                                                          03460000
+.E42     MNOTE 12,'&C.002  INVALID EP OR EPLOC OPERAND SPECIFIED-&D'    03480000
+         MEXIT                                                          03500000
+.E46     ANOP                                                           03520000
+&G(1)    SETC  'MF'                                                     03540000
+&G(2)    SETC  'FIRST'                                                  03560000
+&G(3)    SETC  'SECOND'                                                 03580000
+&G(4)    SETC  'THIRD'                                                  03600000
+&G(5)    SETC  'FOURTH'                                                 03620000
+&G(6)    SETC  'IOB'                                                    03640000
+&G(7)    SETC  'SF'                                                     03660000
+&G(9)    SETC  'FUNCTION'                                               03680000
+&G(10)   SETC  'LENGTH'                                                 03700000
+&G(11)   SETC  'MODE'                                                   03720000
+&G(12)   SETC  'TYPE'                                             19015 03730019
+         MNOTE 12,'&C.002  INVALID &G(&A-34) OPERAND SPECIFIED-&D'      03740000
+         MEXIT                                                          03760000
+.E47     MNOTE 12,'&C.002  INVALID AREA OR LENGTH OPERAND SPECIFIED-&D' 03780000
+         MEXIT                                                          03800000
+.E52     MNOTE 12,'&C.001  OPTION THREE OPERAND REQ''D-NOT SPECIFIED'   03820000
+         MEXIT                                                          03840000
+.E57     ANOP                                                           03860000
+&G(1)    SETC  'TYPE'                                                   03880000
+&G(2)    SETC  'OPTION'                                                 03900000
+&G(3)    SETC  'OPTION 1'                                               03920000
+&G(4)    SETC  'OPTION 2'                                               03940000
+&G(6)    SETC  'OPTION 3'                                               03960000
+&G(7)    SETC  'KEYWORD'                                                03980000
+         MNOTE 12,'&C.002  INVALID &G(&A-47) OPERAND SPECIFIED-&D'      04000000
+         MEXIT                                                          04020000
+.E60     MNOTE 12,'&C.023  INVALID OPERAND THREE W/SCRATCH SPEC.-&D'    04040000
+         MEXIT                                                          04060000
+.E61     MNOTE 12,'&C.005  INVALID REGISTER NOTATION IN RC OPERAND-&D'  04080000
+         MEXIT                                                          04100000
+.E67     ANOP                                                           04120000
+&G(1)    SETC  'OP CODE'                                                04140000
+&G(2)    SETC  'TYPE'                                                   04160000
+&G(3)    SETC  'TYPE'                                                   04180000
+&G(4)    SETC  'TYPE'                                                   04200000
+&G(5)    SETC  'TYPE'                                                   04220000
+&G(6)    SETC  'FIELDS'                                                 04240000
+         MNOTE 12,'&C.002  INVALID &G(&A-61) OPERAND SPECIFIED-&D'      04260000
+         MEXIT                                                          04280000
+.E69     MNOTE 12,'&C.006  INVALID REGISTER NOTATION W/MF=L'            04300000
+         MEXIT                                                          04320000
+.E71     MNOTE 12,'&C.007  PARAM= OPERAND INVALID W/SF=L'               04340000
+         MEXIT                                                          04360000
+.E72     MNOTE 12,'&C.008  INVALID REGISTER NOTATION W/SF=L'            04380000
+         MEXIT                                                          04400000
+.E73     MNOTE 12,'&C.009  ENTRY SYMBOL NOT ALLOWED W/MF=L'             04420000
+         MEXIT                                                          04440000
+.E74     MNOTE 12,'&C.010  ID= OPERAND INVALID W/MF=L'                  04460000
+         MEXIT                                                          04480000
+.E75     MNOTE 12,'&C.011  INVALID OPERAND SPECIFIED W/SF=L'            04500000
+         MEXIT                                                          04520000
+.E78     MNOTE 4,'&C.024  CSECT NAME OMITTED. MACRO NAME FIELD BLANK'   04540000
+         MEXIT                                                          04560000
+.E84     MNOTE 12,'&C.013  MF=L NOT ALLOWED'                            04580000
+         MEXIT                                                          04600000
+.E87     MNOTE 12,'&C.014  DECB NOT SPECIFIED AS SYMBOL'                04620000
+         MEXIT                                                          04640000
+.E88     MNOTE 12,'&C.015  MORE THAN ONE OF EP,EPLOC OR DE PRESENT'     04660000
+         MEXIT                                                          04680000
+.E89     MNOTE 12,'&C.016  LV OPERAND NOT ALLOWED W/SPECIFIED MODE'     04700000
+         MEXIT                                                          04720000
+.E90     MNOTE 12,'&C.017  LA OPERAND NOT ALLOWED W/SPECIFIED MODE'     04740000
+         MEXIT                                                          04760000
+.E91     MNOTE 12,'&C.018  BOTH LV AND LA OPERANDS SPECIFIED'           04780000
+         MEXIT                                                          04800000
+.E92     MNOTE 12,'&C.019  SP NOT ALLOWED W/LV SPECIAL REG. NOTATION'   04820000
+         MEXIT                                                          04840000
+.E93     MNOTE 12,'&C.020  A= OPERAND NOT ALLOWED IN R-TYPE MACRO'      04860000
+         MEXIT                                                          04880000
+.E94     MNOTE 12,'&C.021  MORE THAN MAXIMUM VALUE IN FIELDS OPERAND'   04890020
+.*                                                                M2177 04910020
+         MEXIT                                                          04920000
+.E95     MNOTE 12,'&C.012  PARAM OR VL ALLOWED ONLY WITH MF=(E,ADDR)'   04940000
+         MEXIT                                                          04960000
+.E180    MNOTE 4,'&C.074  &B OPERAND INVALID OR NOT SPECIFIED-SET TO &D'04980000
+               '                                                        05000000
+         MEXIT                                                          05020000
+.E181    MNOTE 4,'&C.075  BPX COUNTER INDICATES WRAP AROUND TO TOP OF CR05040000
+               RT'                                                      05060000
+         MEXIT                                                          05080000
+.E182    MNOTE 4,'&C.076  BLC GREATER THAN OR EQUAL TO BLIM'            05100000
+         MEXIT                                                          05120000
+.E183    MNOTE 4,'&C.077  &B INVALID-SET TO &D'                         05140000
+         MEXIT                                                          05160000
+.E184    MNOTE *,'&C.078  CURRENT BUFFER &B = &D'                       05180000
+         MEXIT                                                          05200000
+.E185    MNOTE *,'&C.079  CURRENT BEAM POSITION COUNTER IS X=&B, Y=&D'  05220000
+         MEXIT                                                          05240000
+.E186    MNOTE 4,'&C.080  &B COUNTER EXCEEDS CRT LIMITS'                05260000
+         MEXIT                                                          05280000
+.E187    MNOTE 4,'&C.081  LOAD VARIABLE SPACE ORDER MAY HAVE NOT BEEN SP05300000
+               PECIFIED PRIOR TO ENTERING STROKE MODE'                  05320000
+         MEXIT                                                          05340000
+.E188    MNOTE 8,'&C.082  INVALID &B ADDRX-&D'                          05360000
+         MEXIT                                                          05380000
+.E189    MNOTE 7,'&C.083  STORAGE/LIST FORMAT INCORRECT'                05400000
+         MEXIT                                                     UCSA 11400016
+.SETPRA MNOTE 12,'&C.092 DCB IS MISSING OR INVALID'                UCSA 17400016
+         MEXIT                                                     UCSA 23400016
+.SETPRB MNOTE 12,'&C.093  UCS SUBLIST IS INVALID'                  UCSA 29400016
+         MEXIT                                                     UCSA 35400016
+.SETPRC MNOTE 12,'&C.094  MACRO-FORM IS INVALID'                   UCSA 41400016
+         MEXIT                                                     UCSA 47400016
+.SETPRD MNOTE 12,'&C.095  OPTCD IS INVALID'                        UCSA 53400016
+         MEXIT                                                     UCSA 59400016
+.SETPRE MNOTE 12,'&C.096 UCS, FCB AND OPTCD SUBLISTS MISSING'     20202 65400020
+         MEXIT                                                    20202 65410020
+.SETPRF MNOTE 12,'&C.026  FCB SUBLIST IS INVALID'                 20202 65420020
+         MEXIT                                                     LC0A 67400017
+.LCSERR  MNOTE 12,'&C.025  INVALID HIARCHY OPERAND SPECIFIED'      LC0A 69400017
+         MEXIT                                                     SD0A 71400016
+.E196    MNOTE 12,'&C.084  MORE THAN 5 POSITIONAL OPERANDS'        SD0A 77400016
+         MEXIT                                                          79400018
+.E197    MNOTE 12,'&C.097  TCB OPERAND INVALID W/MF=L'                  81400018
+         MEXIT                                                    19033 82400019
+.E198    MNOTE *,'&C.098  BUFNO LESS THAN 12--12 ASSUMED'         19033 83400019
+         MEXIT                                                    19033 85400019
+.E199    MNOTE *,'&C.099  BUFL AND BLKSIZE UNEQUAL-BUFL ASSUMED'  19033 87400019
+         MEXIT                                                    19033 89400019
+.E200    MNOTE *,'&C.102 LREC PLUS 6 GT BUFL-BUFL ASSUMED'        19033 91400019
+         MEXIT                                                    19033 93400019
+.E201    MNOTE 4,'&C.101  SSRTN TOO LONG--TRUNCATED TO 8 CHAR'    19033 95400019
+         MEXIT                                                    19017 95420019
+.OCR120  MNOTE 16,'&C.120  DCB ADDRESS MISSING OR INVALID. GENERATION TC95440019
+               ERMINATED'                                         19017 95460019
+         MEXIT                                                    19017 95480019
+.OCR121  MNOTE 16,'&C.121  REGISTER SPECIFICATION INVALID. GENERATION TC95500019
+               ERMINATED.'                                        19017 95520019
+         MEXIT                                                    19017 95540019
+.OCR122  MNOTE 16,'&C.122  REGISTER SPECIFICATIONS NOT PAIRED. GENERATIC95560019
+               ON TERMINATED'                                     19017 95580019
+         MEXIT                                                    19017 95600019
+.OCR123  MNOTE 4,'&C.123  NUMBER OF RETRIES EXCEEDS 9, 9 ASSUMED.'     C95620019
+                                                                  19017 95640019
+         MEXIT                                                    19017 95660019
+.OCR124  MNOTE 4,'&C.124  NUMBER OF RETRIES INVALID, 1 ASSUMED.'  19017 95680019
+         MEXIT                                                    19017 95700019
+.OCR125  MNOTE 8,'&C.125  UNRECOGNIZABLE PARAMETER. PARAMETER IGNORED.' 95720019
+         MEXIT                                                    19017 95740019
+.OCR126  MNOTE 4,'&C.126  PARAMETER PREVIOUSLY DEFINED. FIRST DEFINITIOC95760019
+               N ASSUMED.'                                        19017 95780019
+         MEXIT                                                    19017 95800019
+.OCR127  MNOTE 16,'&C.127  LABEL PREFIX MISSING OR INVALID. GENERATION C95820019
+               TERMINATED.'                                       19017 95840019
+         MEXIT                                                    19017 95860019
+.OCR128  MNOTE 16,'&C.128  UNRECOGNIZABLE PARAMETER SPECIFIED. GENERATIC95880019
+               ON TERMINATED.'                                    19017 95900019
+         MEXIT                                                    19017 95920019
+.OCR129  MNOTE 16,'&C.129  TIMES NOT PRECEDED BY FIELD LENGTH. GENERATIC95940019
+               ON TERMINATED.'                                    19017 95960019
+         MEXIT                                                    19017 95980019
+.OCR130  MNOTE 16,'&C.130  TIMES NOT FOLLOWED BY NUMBER. GENERATION TERC96000019
+               MINATED.'                                          19017 96020019
+         MEXIT                                                    19017 96040019
+.OCR131  MNOTE 4,'&C.131  OPTIONAL PARAMETER SPECIFIED AFTER FIELD DEFIC96060019
+               NITION. PARAMETER IGNORED.'                        19017 96080019
+         MEXIT                                                    19017 96100019
+.OCR132  MNOTE 16,'&C.132  LABEL FOR LOAD FORMAT DATA MISSING OR INVALIC96120019
+               D. GENERATION TERMINATED.'                         19017 96140019
+         MEXIT                                                    19017 96160019
+.OCR133  MNOTE 16,'&C.133  LABEL PREFIX FOR DEFAREA MISSING OR INVALID.C96180019
+                GENERATION TERMINATED.'                           19017 96200019
+         MEXIT                                                    19017 96220019
+.OCR134  MNOTE 4,'&C.134  REFMARK OR UNFORMAT NOT SPECIFIED PRIOR TO DEC96240019
+               FINITION OF FIRST FIELD. FORMATTED MODE ASSUMED.'  19017 96260019
+         MEXIT                                                    19017 96280019
+.OCR135  MNOTE 16,'&C.135  REFMARK SPECIFIED WHEN PROCESSING IN UNFORMAC96300019
+               TTED MODE. GENERATION TERMINATED.'                 19017 96320019
+         MEXIT                                                    19017 96340019
+.OCR136  MNOTE 16,'&C.136  THRU NOT PRECEDED BY FIELD NUMBER. GENERATIOC96360019
+               N TERMINATED.'                                     19017 96380019
+         MEXIT                                                    19017 96400019
+.OCR137  MNOTE 16,'&C.137  THRU NOT FOLLOWED BY FIELD NUMBER. GENERATIOC96420019
+               N TERMINATED.'                                     19017 96440019
+         MEXIT                                                    19017 96460019
+.OCR138  MNOTE 16,'&C.138  ENDING VALUE IN THRU LESS THAN STARTING VALUC96480019
+               E. GENERATION TERMINATED.'                         19017 96500019
+         MEXIT                                                    19017 96520019
+.OCR139  MNOTE 8,'&C.139  LAST CCW GENERATED USES COMMAND CHAINING. POSC96540019
+               SIBLE ERROR.'                                            96560019
+         MEXIT                                                    19017 96580019
+.OCR140  MNOTE 16,'&C.140  SYMBOL WITH LABEL PARAMETER MISSING OR INVALC96600019
+               ID. GENERATION TERMINATED.'                        19017 96620019
+         MEXIT                                                    19017 96640019
+.OCR141  MNOTE 16,'&C.141  FIELD NUMBER FOR RBT/RFT MISSING OR INVALID.C96660019
+                GENERATION TERMINATED.'                           19017 96680019
+         MEXIT                                                    19017 96700019
+.OCR142  MNOTE 16,'&C.142  SYMBOL FOR RBT/RFT MISSING OR INVALID. GENERC96720019
+               ATION TERMINATED.'                                 19017 96740019
+         MEXIT                                                    19017 96760019
+.OCR143  MNOTE 16,'&C.143  SYMBOL(S) FOR COMPARE MISSING OR INVALID. GEC96780019
+               NERATION TERMINATED.'                              19017 96800019
+         MEXIT                                                    19017 96820019
+.OCR144  MNOTE 16,'&C.144  SYMBOL FOR BRANCH MISSING OR INVALID. GENERAC96840019
+               TION TERMINATED.'                                  19017 96860019
+         MEXIT                                                    19017 96880019
+.OCR145  MNOTE 16,'&C.145  STACKER NUMBER FOR ESD MISSING OR INVALID. GC96900019
+               ENERATION TERMINATED.'                             19017 96920019
+         MEXIT                                                    19017 96940019
+.OCR146  MNOTE 16,'&C.146  SYMBOL FOLLOWING REFMARK MISSING OR INVALID.C96960019
+                GENERATION TERMINATED.'                           19017 96980019
+         MEXIT                                                   A28592 96990020
+.A027    MNOTE 12,'&C.027 EXCESSIVE POSITIONAL PARAMETERS SPECIFIED'    97000020
+.*                                                               A28592 97010020
+         MEXIT                                                    20071 97110020
+.TOD236  MNOTE 4,'&C.236 SECOND OPERAND NOT ALLOWED -- IGNORED'   20071 97210020
+         MEXIT                                                    M4264 97260020
+.POST240 MNOTE 12,'&C.240  MORE THAN ONE TJID SPECIFIED.          M4264X97310020
+                GENERATION HALTED.'                               M4264 97360020
+         MEND                                                     19033 97400019

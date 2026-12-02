@@ -9,7 +9,8 @@
 #            as370: no -I through the maclib370 slot (while that
 #            as370 only knows the 1.x layout, through the transition copy
 #            macros/ instead, #9), a control without it, and
-#            -I (#6)
+#            -I (#6); the CMS sample (test/cms/) through -I
+#            against cms/macros, with a control against mvs/macros
 
 name: Build
 
@@ -89,7 +90,7 @@ jobs:
         run: |
           mkdir -p unpacked
           tar xzf "dist/maclib370-${{ steps.pkg.outputs.version }}.tar.gz" -C unpacked
-          sh tools/smoke.sh "$AS370" unpacked/mvs/macros unpacked/macros
+          sh tools/smoke.sh "$AS370" unpacked/mvs/macros unpacked/macros unpacked/cms/macros
 
       - name: Keep the packages
         uses: actions/upload-artifact@v4

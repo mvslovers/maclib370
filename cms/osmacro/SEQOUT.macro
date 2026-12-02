@@ -1,0 +1,19 @@
+         MACRO                                                          04000013
+&NAME    SEQOUT &PAR1                                                   08000013
+         GBLB  &SHDR,&RHDR                                              12000013
+         LCLB  &NOGO                                                    16000013
+         AIF   (&SHDR OR &RHDR).VAL                                     20000013
+         MNOTE 12,'***  IHB070  SEQUENCE ERROR-MUST FOLLOW RCVHDR OR SEX24000013
+               NDHDR MACRO'                                             28000013
+&NOGO    SETB  1                                                        32000013
+.VAL     AIF   ('&PAR1' NE '').THERE                                    36000013
+         MNOTE 12,'***  IHB001  VALUE OPERAND REQ''D-NOT SPECIFIED'     40000013
+         MEXIT                                                          44000013
+.THERE   AIF   ('&PAR1' GT '0' AND '&PAR1' LT '6').GD                   48000013
+         MNOTE 12,'***  IHB002  INVALID VALUE OPERAND SPECIFIED'        52000013
+         MEXIT                                                          56000013
+.GD      AIF   (&NOGO).END                                              60000013
+&NAME    L     15,=V(IECKSEQT)         ADDRESS OF SEQUENCE OUT ROUTINE  64000013
+         BALR  14,15                   LINK TO SEQUENCE OUT ROUTINE     68000013
+         DC    XL2'&PAR1'          HEADER FIELD SIZE                    72000013
+.END     MEND                                                           76000013

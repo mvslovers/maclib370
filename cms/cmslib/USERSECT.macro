@@ -1,0 +1,16 @@
+         MACRO                                                          00001000
+         USERSECT &SECT                                                 00002000
+         AIF   ('&SECT' EQ 'CSECT').CSECT                               00003000
+USERSECT DSECT                                                          00004000
+         AGO   .CONT                                                    00005000
+.CSECT   ANOP                                                           00006000
+USERSECT DS    0D                                                       00007000
+         ENTRY USERSECT                                                 00008000
+.CONT    ANOP                                                           00009000
+*                                                                       00010000
+* GENERAL SCRATCH-STORAGE AREA PROVIDED FOR USER DEFINED PURPOSES       00011000
+*    NOTE -- MAY BE REDEFINED FOR INSTALLATION REQUIREMENTS             00012000
+*                                                                       00013000
+USCRTCH   DC   18F'0'                                                   00014000
+     EJECT                                                              00015000
+     MEND                                                               00016000

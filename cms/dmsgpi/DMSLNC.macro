@@ -1,0 +1,9 @@
+         MACRO                                                          00001000
+         DMSLNC &MIN,&NAME,&SUM                                         00002000
+         AIF   (&SUM LE 1).NOCON                                        00003000
+         MNOTE 8,'DMSLNC001E CONFLICTING ''&NAME'' VALUES'              00004000
+.NOCON   ANOP                                                           00005000
+         AIF   (&SUM GE &MIN).NOMISS                                    00006000
+         MNOTE 8,'DMSLNC002E MISSING OR ILLEGAL ''&NAME'' VALUE'        00007000
+.NOMISS  ANOP                                                           00008000
+         MEND                                                           00009000

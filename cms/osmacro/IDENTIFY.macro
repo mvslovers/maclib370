@@ -1,0 +1,22 @@
+         MACRO                                                          00020000
+&NAME    IDENTIFY &EP=,&EPLOC=,&ENTRY=,&MF=I                      20008 00030020
+         AIF   ('&MF(1)' EQ 'E').MAJOR                            20008 00040020
+         AIF   ('&ENTRY' EQ '').E2                                      00060000
+         AIF   ('&EP' NE '').PROCEP                                     00080000
+         AIF   ('&EPLOC' EQ '').E1                                      00100000
+&NAME    IHBINNRA &ENTRY,&EPLOC             LOAD REG1 AND REG0          00120000
+         AGO   .SVC                                                     00140000
+.PROCEP  ANOP                                                           00160000
+&NAME    BAL   0,*+12                            LOAD EP SYMBOL ADDR    00180000
+         DC    CL8'&EP'                          EP SYMBOL              00200000
+         IHBINNRA &ENTRY                    LOAD REG 0                  00220000
+         AGO   .SVC                                               20008 00224020
+.MAJOR   ANOP                                                     20008 00228020
+&NAME    IHBINNRA &MF(2)     LOAD REG 1                           20008 00232020
+         SR    0,0           ZERO REG 0                           20008 00236020
+.SVC     SVC   41                                ISSUE IDENTIFY SVC     00240000
+         MEXIT                                                          00260000
+.E1      IHBERMAC 01,339                    EP AND EPLOC MISSING        00280000
+         MEXIT                                                          00300000
+.E2      IHBERMAC 27,339                    ENTRY PT. ADDR MISSING      00320000
+.END     MEND                                                           00340000

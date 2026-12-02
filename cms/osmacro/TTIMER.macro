@@ -1,0 +1,14 @@
+         MACRO                                                          00020000
+&LABEL   TTIMER &CANCEL                                           20272 04020020
+         AIF   ('&CANCEL' EQ '').SET                              20272 08020020
+         AIF   ('&CANCEL' NE 'CANCEL').ERRCAN                     20272 12020020
+&LABEL   LA    1,1       CANCEL THIS TASK                         20272 36020020
+         AGO   .ISVC                                              20272 40020020
+.SET     ANOP                                                     20272 44020020
+&LABEL   SR    1,1       INDICATE TIME REMAINING - NO CANCEL      20272 52020020
+.ISVC    ANOP                                                     20272 56020020
+         SVC   46        ISSUE TTIMER                             20272 60020020
+         MEXIT                                                    20272 64020020
+.ERRCAN  ANOP                                                     20272 68020020
+         IHBERMAC 36,,&CANCEL                                     20272 72020020
+         MEND                                                     20272 88020020

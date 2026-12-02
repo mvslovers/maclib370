@@ -1,0 +1,125 @@
+         MACRO                                                          00020000
+&NAME    CNTRL &DCB,&CODE,&NO                                           00040000
+         LCLB  &B(11)                                                   00060019
+         LCLA  &CTR                                                     00080000
+         LCLB  &D2,&D3                                                  00090019
+         AIF   ('&DCB' EQ '').E1                                        00100000
+         AIF   ('&CODE' EQ 'LT').CMR1A                                  00110019
+&NAME    IHBINNRA &DCB                      LOAD DCB ADDR IN REG 1      00120000
+         AIF   ('&CODE' EQ 'DIS').AROUND                                00130019
+.CHKNO   AIF   ('&CODE' EQ '').E2                                       00140000
+         AIF   (K'&CODE EQ 3).CONTON                                    00150019
+         AIF   (K'&CODE LT 2).E4                                        00155020
+         AIF   ('&CODE'(1,1) NE 'S').CONTON                             00160000
+         AIF   ('&NO' EQ '').E3                                         00180000
+         AIF   (T'&NO NE 'N').E5                                        00183017
+&CTR     SETA  &NO                                                      00186017
+         AIF   ('&CODE'(2,1) EQ 'S' AND &CTR GT 2 OR '&CODE'(2,1) EQ 'P'00189017
+               '  AND &CTR GT 3 OR '&CODE'(2,1) EQ 'K' AND &CTR GT 12 OR00192017
+               R &CTR LT 1).E5                                          00195017
+         AIF   ('&NO' EQ '&NO(1)').CONTA                                00200000
+         IHBINNRA ,&NO                      LOAD  NO IN REG 0           00220000
+         AGO   .CHKCODE                                                 00240000
+.CONTA   IHBINNRA ,&NO.(0,0)                                            00260000
+.CHKCODE AIF   ('&CODE' EQ 'SP' OR '&CODE' EQ 'SS').OUT                 00280000
+         AIF   ('&CODE' NE 'SK').E4                                     00300000
+         LCR   0,0                               INDICATE SK ACTION     00320000
+         AGO   .OUT                                                     00340000
+.CONTON  AIF   ('&CODE' EQ 'BSR' OR '&CODE' EQ 'FSR').CONTX             00350019
+         AIF   ('&CODE' NE 'BSM' AND '&CODE' NE 'FSM').CZCODE           00360019
+         AIF   ('&NO' NE '').E5                                         00380000
+         AGO   .AROUND                                                  00400000
+.CONTX   AIF   ('&NO' EQ '').USEONE                                     00420000
+         AIF   ('&NO'(1,1) EQ '(').REG                                  00440000
+         AIF   (T'&NO NE 'N').NOREG                                     00460000
+         AIF   (&NO GT 4095).NOREG                                      00480000
+         LA    0,&NO.(0,0)                       LOAD REG 0 WITH NO.    00500000
+         AGO   .AROUND                                                  00520000
+.USEONE  LA    0,1(0,0)                          ONE ASSUMED FOR NO.    00540000
+         AGO   .AROUND                                                  00560000
+.REG     LR    0,&NO(1)                          LOAD REG 0 WITH NO.    00580000
+         AGO   .AROUND                                                  00600000
+.NOREG   B     *+6                               BRANCH AROUND NUMBER   00620000
+         DC    AL2(&NO)                          NUMBER OF BLOCKS       00640000
+         LH    0,*-2                             LOAD REG 0 WITH NO.    00660000
+.AROUND  L     15,84(1,0)                        LOAD CONTROL ROUT.ADDR 00680000
+         AIF   ('&CODE' NE 'DIS').AROUND1                               00685019
+         BAL   14,4(15)                 LINK TO CONTROL RTN             00690019
+         AGO   .END                                                     00695019
+.AROUND1  BALR  14,15                                                   00700020
+.CZCODE  ANOP                                                           00710019
+&B(1)    SETB  ('&CODE' EQ 'BSR')                                       00720000
+&B(2)    SETB  ('&CODE' EQ 'BSM')                                       00740000
+&B(3)    SETB  ('&CODE' EQ 'FSR')                                       00760000
+&B(4)    SETB  ('&CODE' EQ 'FSM')                                       00780000
+&B(5)    SETB  ('&CODE' EQ 'ESD')                                       00782019
+&B(6)    SETB  ('&CODE' EQ 'RKB')                                       00784019
+&B(7)    SETB  ('&CODE' EQ 'HDR')                                       00786019
+&B(8)    SETB  ('&CODE' EQ 'MKL')                                       00788019
+&B(9)    SETB  ('&CODE' EQ 'INC')                                       00790019
+&B(10)   SETB  ('&CODE' EQ 'EJD')                                       00792019
+&B(11)   SETB  ('&CODE' EQ 'SSD')                                       00794019
+         AIF   (&B(1)+&B(2)+&B(3)+&B(4)+&B(5)+&B(6)+&B(7)+&B(8)+&B(9)+&X00797019
+               B(10)+&B(11) NE 1).E4                                    00800019
+&CTR     SETA  39*&B(1)+47*&B(2)+55*&B(3)+63*&B(4)+4*&B(5)+8*&B(6)+12*&X00803019
+               B(7)+16*&B(8)+20*&B(9)+24*&B(10)+28*&B(11)               00806019
+         AIF   (&B(1) OR &B(2) OR &B(3) OR &B(4)).CONTB                 00809019
+         CNOP  0,4                                                      00812019
+         BAL   0,*+8                    BR AROUND LIST                  00815019
+         DC    AL1(&CTR)                                                00818019
+         AIF   (&B(6) OR &B(8) OR &B(9) OR &B(10)).CONTC                00821019
+         AIF   ('&NO' EQ '').E3                                         00824019
+         AIF   (NOT &B(7) AND (T'&NO NE 'N' OR '&NO' LT '1' OR '&NO' GTX00827019
+                '4')).E5                                                00830019
+         DC    AL3(&NO)                                                 00833019
+         AGO   .OUT                                                     00836019
+.CONTC   DC    AL3(0)                                                   00839019
+         AGO   .OUT                                                     00842019
+.CONTB   DC    AL2(&CTR)                ACTION QUALIFIER                00845019
+         AGO   .END                                                     00860000
+.CMR1A   ANOP                                                           00860619
+         CNOP  0,4                                                      00861219
+&NAME    BAL   1,*+12                   BRANCH AROUND LIST              00861819
+         AIF   ('&DCB'(1,1) EQ '(').MREGD                               00862419
+         DC    A(&DCB)                  DCB ADDRESS                     00863019
+.CMR1B   AIF   ('&NO' EQ '').E3                                         00863619
+         AIF   ('&NO'(1,1) EQ '(').MREGL                                00864219
+         DC    A(&NO)                   LIGHT BUCKET ADDRESS            00864819
+         AIF   (&D2).CMR2A                                              00865419
+.CMR1F   L     14,0(1,0)                LOAD DCB ADDRESS                00866019
+         L     15,84(14,0)              LOAD CNTRL RTN ADDRESS          00866619
+.CMR1D   BALR  14,15                    BRANCH TO CNTRL RTN             00867219
+         MEXIT                                                          00867819
+.MREGD   ANOP                                                           00868419
+         AIF   ('&DCB' EQ '(1)').E6     REG 1 CANNOT BE USED FOR DCB    00869019
+         DC    A(0)                     DCB ADDRESS                     00869619
+&D2      SETB  1                                                        00870219
+         AGO   .CMR1B                                                   00870819
+.MREGL   ANOP                                                           00871419
+         AIF   ('&NO' EQ '(1)').E7      REG 1 CANNOT BE USED FOR LT     00872019
+         DC    A(0)                     LIGHT BUCKET ADDRESS            00872619
+&D3      SETB  1                                                        00873219
+         AIF   (NOT &D2).CMR1C                                          00873819
+.CMR2A   ST    &DCB(1),0(1)             STORE DCB ADDRESS IN LIST       00874419
+.CMR1C   AIF   (NOT &D3).CMR1E                                          00875019
+         ST    &NO(1),4(1)              STORE LIGHT BUCKET ADDR IN LIST 00875619
+.CMR1E   AIF   (NOT &D2).CMR1F                                          00876219
+         L     15,84(&DCB(1))           LOAD CNTRL RTN ADDRESS          00876819
+         AGO   .CMR1D                                                   00877419
+.OUT     L     15,84(1,0)                        LOAD CONTROL ROUT.ADDR 00880000
+         BALR  14,15                             LINK TO CONTROL ROUT.  00900000
+         MEXIT                                                          00920000
+.E1      IHBERMAC 6,024                     DCB MISSING                 00940000
+         AGO   .CHKNO                                                   00960020
+.E2      IHBERMAC 3,024                     PARAM TWO MISSING           00980000
+         MEXIT                                                          01000000
+.E3      IHBERMAC 4,024                     PARAM THREE MISSING         01020000
+         MEXIT                                                          01040000
+.E4      IHBERMAC 37,024,&CODE                                          01060000
+         MEXIT                                                          01080000
+.E5      IHBERMAC 38,,&NO                                               01100000
+         MEXIT                                                          01104019
+.E6      IHBERMAC  36,,&DCB             REG 1 INVALID FOR DCB           01108019
+         MEXIT                                                          01112019
+.E7      IHBERMAC  38,,&NO              REG 1 INVALID FOR LT            01116019
+.END     MEND                                                           01120000
