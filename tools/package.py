@@ -5,7 +5,8 @@ The macros are the same whatever the host, so there is one artifact per
 channel, not one per host:
 
     maclib370-<v>.tar.gz             <system>/ README.md LICENSE for every
-                                     system, no top directory: unpack it INTO
+                                     system, and macros/ (see below), no top
+                                     directory: unpack it INTO
                                      <sysroot>/maclib370
     maclib370_<v>_all.deb            /usr/lib/cc370/cc370/maclib370/...
     maclib370-<v>.noarch.rpm         the same tree
@@ -16,7 +17,12 @@ channel, not one per host:
 A system is a top-level directory (mvs/, cms/) with a VERSION, a MANIFEST.tsv
 and one directory per library of .macro files.  Each system lands in its own
 <system>/macros, its libraries flattened into one directory, which is how
-as370 finds them; the systems never share a directory.  Flattening stops on a
+as370 finds them; the systems never share a directory.
+
+2.0.0 also carries macros/, a transition copy of the MVS set only, made here
+from the staged mvs/macros (the repository holds no second copy): the cc370 1.x
+installers and mbt workflows look for <sysroot>/maclib370/macros in the latest
+release.  It never takes anything from cms/, and it goes in 3.0.0.  Flattening stops on a
 name two libraries of one system share, compared without case: a Homebrew
 install lands on a case-insensitive file system.
 
@@ -30,6 +36,8 @@ import argparse, gzip, hashlib, json, os, shutil, subprocess, sys, tarfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SYSTEMS = ("mvs", "cms")
 FILES = ("README.md", "LICENSE")
+TRANSITION = "macros"
+TRANSITION_FROM = "mvs"
 SYSROOT = "/usr/lib/cc370/cc370/maclib370"
 LICENSE = "MIT (tooling); IBM material, see README"
 
@@ -102,15 +110,25 @@ def stage_system(dst, sysname):
     return count
 
 
+def transition(names):
+    """The top-level directories of the stage that are no system: the
+    transition copy of the MVS set, when there is an MVS set."""
+    return [TRANSITION] if TRANSITION_FROM in names else []
+
+
 def stage(dst, names):
-    """Stage every system and the top-level files.  Returns {system: {library:
-    count}}, or None when a system does not stage."""
+    """Stage every system, the transition copy and the top-level files.
+    Returns {system: {library: count}}, or None when a system does not
+    stage."""
     counts = {}
     for sysname in names:
         count = stage_system(dst, sysname)
         if count is None:
             return None
         counts[sysname] = count
+    if transition(names):
+        shutil.copytree(os.path.join(dst, TRANSITION_FROM, "macros"),
+                        os.path.join(dst, TRANSITION))
     for f in FILES:
         shutil.copy(os.path.join(ROOT, f), os.path.join(dst, f))
     return counts
@@ -119,7 +137,7 @@ def stage(dst, names):
 def entries(stage_dir, names):
     """Every path under the stage, sorted, directories before their files."""
     out = []
-    for top in list(names) + list(FILES):
+    for top in list(names) + transition(names) + list(FILES):
         base = os.path.join(stage_dir, top)
         out.append(base)
         for d, dirs, files in os.walk(base):
@@ -158,15 +176,16 @@ def nfpm_yaml(stage_dir, version, names):
         "description: |",
         "  The system macro libraries of the systems cc370 targets (MVS 3.8j,",
         "  VM/370 CMS) as files for the cc370 toolchain, each system in a",
-        "  directory of its own: as370 finds them with no -I.",
+        "  directory of its own: as370 finds them with no -I.  A copy of the",
+        "  MVS set stays at maclib370/macros for one release.",
         "homepage: https://github.com/mvslovers/maclib370",
         f"license: {LICENSE}",
         "section: devel",
         "contents:",
     ]
-    for sysname in names:
-        lines += [f"  - src: {stage_dir}/{sysname}/",
-                  f"    dst: {SYSROOT}/{sysname}",
+    for top in list(names) + transition(names):
+        lines += [f"  - src: {stage_dir}/{top}/",
+                  f"    dst: {SYSROOT}/{top}",
                   "    type: tree"]
     for f in FILES:
         lines += [f"  - src: {stage_dir}/{f}",
@@ -199,6 +218,9 @@ def cmd_build(a):
     v = a.version
     tgz = os.path.join(out, f"maclib370-{v}.tar.gz")
     tarball(st, tgz, names)
+    if transition(names):
+        print(f"[package] {TRANSITION}/: transition copy of {TRANSITION_FROM}/macros "
+              f"({sum(counts[TRANSITION_FROM].values())} members)")
 
     meta = {
         "schema": 2,
@@ -206,6 +228,7 @@ def cmd_build(a):
         "version": v,
         "commit": gitrev(),
         "members": total,
+        "transition": {TRANSITION: TRANSITION_FROM} if transition(names) else {},
         "systems": {
             sysname: {
                 "version": version_of(sysname),

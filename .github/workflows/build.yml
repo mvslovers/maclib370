@@ -6,8 +6,9 @@
 #   package  tools/package.py (fails on a name two libraries of one system
 #            carry, compared without case), tools/checkpkg.sh, the Homebrew
 #            formula renders, and tools/smoke.sh with the latest released
-#            as370: no -I through the maclib370 slot (skipped while that
-#            as370 only knows the 1.x layout, #9), a control without it, and
+#            as370: no -I through the maclib370 slot (while that
+#            as370 only knows the 1.x layout, through the transition copy
+#            macros/ instead, #9), a control without it, and
 #            -I (#6)
 
 name: Build
@@ -88,7 +89,7 @@ jobs:
         run: |
           mkdir -p unpacked
           tar xzf "dist/maclib370-${{ steps.pkg.outputs.version }}.tar.gz" -C unpacked
-          sh tools/smoke.sh "$AS370" unpacked/mvs/macros
+          sh tools/smoke.sh "$AS370" unpacked/mvs/macros unpacked/macros
 
       - name: Keep the packages
         uses: actions/upload-artifact@v4

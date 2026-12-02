@@ -4,7 +4,9 @@
 # Needs dpkg-deb and rpm (CI: Ubuntu).  The systems and their member counts are
 # taken from the repository, not written down here: every system directory
 # (mvs/, cms/) that has a library must be in the packages, in a directory of
-# its own, and no file may sit where two systems would share it.
+# its own, and no file may sit where two systems would share it.  The one
+# exception is macros/, the transition copy of the MVS set (removed in 3.0.0):
+# it holds exactly mvs/macros' members, byte for byte.
 #
 # RC: 0 when every check passed, 1 otherwise; each check prints one line.
 
@@ -76,8 +78,9 @@ check "files outside the sysroot (rpm)" \
     "$(rpm -qp --qf '[%{FILEMODES:perms} %{FILENAMES}\n]' "$RPM" 2>/dev/null \
        | awk '/^-/ {print $2}' | grep -vc "^/$SYS/")" "0"
 
-for sys in mvs cms; do
-    [ -d "$ROOT/$sys" ] || continue
+for mf in "$ROOT"/*/MANIFEST.tsv; do
+    [ -f "$mf" ] || continue
+    sys=$(basename "$(dirname "$mf")")
     members=$(find "$ROOT/$sys" -name '*.macro' | wc -l | tr -d ' ')
     [ "$members" -gt 0 ] || continue
     check "tarball $sys members = repository members" \
@@ -91,13 +94,31 @@ for sys in mvs cms; do
     got_sys=$((got_sys + 1))
 done
 check "at least one system packaged" "$([ "${got_sys:-0}" -gt 0 ] && echo yes)" "yes"
-# the systems never share a directory: no member outside <system>/macros/
-check "no macros/ at the top (old layout)" \
-    "$(echo "$t" | grep -c '^macros\(/\|$\)')" "0"
-check "no member outside <system>/macros/" \
-    "$(echo "$t" | grep '\.macro$' | grep -vc '^[a-z]*/macros/[^/]*\.macro$')" "0"
+# the systems never share a directory: no member outside <system>/macros/,
+# except the transition copy macros/ (MVS only)
+check "no member outside <system>/macros/ and the transition copy" \
+    "$(echo "$t" | grep '\.macro$' | grep -vc '^[a-z]*/macros/[^/]*\.macro$\|^macros/[^/]*\.macro$')" "0"
+check "no file in macros/ but members" \
+    "$(echo "$t" | grep '^macros/' | grep -vc '^macros/[^/]*\.macro$')" "0"
+check "transition copy macros/ = mvs member count" \
+    "$(echo "$t" | grep -c '^macros/[^/]*\.macro$')" \
+    "$(echo "$t" | grep -c '^mvs/macros/[^/]*\.macro$')"
+U=$(mktemp -d)
+tar xzf "$TGZ" -C "$U"
+if diff -r "$U/mvs/macros" "$U/macros" > "$U/diff" 2>&1; then
+    echo "ok    macros/ is member for member identical to mvs/macros/"
+else
+    echo "FAIL  macros/ differs from mvs/macros/"; head -20 "$U/diff" | sed 's/^/      /'
+    fail=1
+fi
+rm -rf "$U"
+check "metadata transition" \
+    "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["transition"])' "$META")" \
+    "{'macros': 'mvs'}"
 check "tarball has mvs/macros/GETMAIN.macro" \
     "$(echo "$t" | grep -cx 'mvs/macros/GETMAIN.macro')" "1"
+check "tarball has macros/GETMAIN.macro (transition copy)" \
+    "$(echo "$t" | grep -cx 'macros/GETMAIN.macro')" "1"
 check "tarball has mvs/macros/CVT.macro" \
     "$(echo "$t" | grep -cx 'mvs/macros/CVT.macro')" "1"
 for f in README.md LICENSE; do

@@ -23,6 +23,7 @@ Each system installs into a directory of its own, `<sysroot>/maclib370/<system>/
 <sysroot>/maclib370/
     mvs/macros/        SYS1.MACLIB + SYS1.AMODGEN members, flat
     mvs/MANIFEST.tsv   mvs/VERSION   mvs/README.md
+    macros/            transition copy of mvs/macros/ (2.x only, see below)
     cms/macros/        every CMS MACLIB's members, flat
     cms/MANIFEST.tsv   cms/VERSION   cms/README.md
     README.md   LICENSE
@@ -40,12 +41,18 @@ the mbt workflows -- move to `maclib370/mvs/macros` in the same release train.
 
 ### Compatibility
 
-**Open decision, for the maintainer.** As written, maclib370 2.0.0 installs
-**no** compatibility copy at the old `maclib370/macros` path: the path
-changes, which is why this is a major version, and a second copy of the MVS
-macros would be a directory CMS work could find by accident. A transition
-copy for MVS only (one release, removed in the next) is a small addition to
-`tools/package.py` if it is wanted; this section records whichever way it goes.
+2.0.0 installs the MVS set twice: `mvs/macros/` is the canonical location and
+`macros/` is a transition copy of it, member for member identical. The copy is
+MVS only and never takes anything from `cms/`; it is removed in 3.0.0.
+
+The reason is the consumers that resolve maclib370's *latest* release and
+expect `macros/` in it: the installer and the `.deb`/`.rpm` of cc370 1.x
+(whose dependency on maclib370 has no upper bound) and the mbt workflows. Without
+the copy they would all stop working the day 2.0.0 is released. The copy is made by
+`tools/package.py` when it stages the package, so the repository holds one set,
+not two; `tools/checkpkg.sh` compares the two directories member for member and
+`tools/smoke.sh` assembles through the copy with an `as370` that only knows the
+1.x layout. The metadata file lists it as `"transition": {"macros": "mvs"}`.
 
 ## Packages
 

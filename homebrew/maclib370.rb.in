@@ -16,5 +16,7 @@ class Maclib370 < Formula
   test do
     assert_predicate libexec/"mvs/macros/GETMAIN.macro", :exist?
     assert_predicate libexec/"mvs/macros/CVT.macro", :exist?
+    # the transition copy of the MVS set, gone in 3.0.0
+    assert_predicate libexec/"macros/GETMAIN.macro", :exist?
   end
 end
