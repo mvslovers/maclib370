@@ -1,0 +1,60 @@
+         MACRO                                                          02000013
+&NAME    ERRMSG &PAR1,&PAR2,&PAR3                                       04000013
+         LCLA  &K                                                       06000013
+         LCLB  &NOGO                                                    08000013
+         LCLA  &Q                                                       08500019
+         LCLC  &R                                                       09000019
+.* 086000-092000,490000,520000,623000-650000                     A29185 09500019
+         AIF   ('&PAR1' NE '' AND '&PAR2' NE '' AND '&PAR3' NE '').OK   10000013
+         MNOTE 12,'***  IHB004  REQUIRED OPERAND(S) NOT SPECIFIED'      12000013
+         MEXIT                                                          14000013
+.OK      AIF   (K'&PAR1 LT 6 OR K'&PAR1 GT 9 OR '&PAR1'(K'&PAR1,1) NE 'X16000013
+               ''').ER                                                  18000013
+         AIF   (K'&PAR1 EQ 7 AND '&PAR1'(1,2) EQ 'X''').OK2             20000013
+         AIF   ('&PAR1'(1,4) EQ 'XL2''').OK2                            22000013
+.ER      MNOTE 12,'***  IHB002  INVALID ERR. HALF WORD OPERAND SPECIFIEX24000013
+               D'                                                       26000013
+&NOGO    SETB  1                                                        28000013
+.OK2     AIF   ('&PAR2'(1,1) NE '=').OK3                                30000013
+         AIF   (K'&PAR2 LT 5).ER2                                       32000013
+         AIF   ('&PAR2'(1,3) EQ '=CL' AND K'&PAR2 LT 15 AND '&PAR2'(K'&X34000013
+               PAR2,1) EQ '''').OK3                                     36000013
+         AIF   ('&PAR2'(1,3) EQ '=C''' AND K'&PAR2 LT 13 AND '&PAR2'(K'X38000013
+               &PAR2,1) EQ '''').OK3                                    40000013
+.ER2     MNOTE 12,'***  IHB002  INVALID DESTINATION OPERAND SPECIFIED'  42000013
+&NOGO    SETB  1                                                        44000013
+.OK3     AIF   ('&PAR3'(1,1) NE '=').OK5                                46000019
+         AIF   (K'&PAR3 LT 4).ER3                                       48000013
+&K       SETA  K'&PAR3-4                                                49000019
+         AIF   ('&PAR3'(1,3) EQ '=C''' AND '&PAR3'(K'&PAR3,1) EQ '''').X50000013
+               OK5                                                      52000019
+         AIF   ('&PAR3'(1,3) EQ '=CL' AND '&PAR3'(K'&PAR3,1) EQ '''').OX54000013
+               K4                                                       56000013
+.ER3     MNOTE 12,'***  IHB002  INVALID ERROR MESSAGE OPERAND SPECIFIEDX58000013
+               '                                                        60000013
+         AGO   .END                                                     62000019
+.OK4     ANOP                                                           62300019
+&Q       SETA  0                                                        62600019
+.CT      AIF   ('&PAR3'(&Q+4,1) EQ '''').ENDCT                          62900019
+         AIF   ('&PAR3'(&Q+4,1) LT '1' OR '&PAR3'(&Q+4,1) GT '9').ER3   63200019
+&Q       SETA  &Q+1                                                     63500019
+         AGO   .CT                                                      63800019
+.ENDCT   AIF   (&Q EQ 0 OR &Q GT 3).ER3                                 64100019
+&R       SETC  '&PAR3'(4,&Q)                                            64400019
+&K       SETA  &R                                                       64700019
+.OK5     AIF   (&NOGO).END                                              65000019
+         AIF   ('&PAR3'(1,1) EQ '=').SETREG                             68000013
+&K       SETA  L'&PAR3                                                  70000013
+.SETREG  ANOP                                                           72000013
+&NAME    LA    0,&K                    LOAD SIZE OF ERROR MESSAGE       74000013
+         LA    1,&PAR3                 ADDRESS OF ERROR MESSAGE         76000013
+         AIF   ('&PAR2' NE 'SOURCE').NOTSRCE                            78000013
+         L     2,=A(TERMTBL)           TERM TABLE ADDRESS               80000013
+         LH    9,10(6)                 OFFSET INTO TERM TABLE           82000013
+         LA    2,9(9,2)                ADDRESS OF DESTINATION NAME      84000013
+         AGO   .GETPAR1                                                 86000013
+.NOTSRCE LA    2,&PAR2                 ADDRESS OF DESTINATION NAME      88000013
+.GETPAR1 L     15,=V(IECKERMG)         ERROR MESSAGE ROUTINE ADDRESS    90000013
+         BALR  14,15                   TO THE ERROR MESSAGE ROUTINE     92000013
+         DC    &PAR1                                                    94000013
+.END     MEND                                                           96000013

@@ -1,0 +1,122 @@
+         MACRO                                                          00020000
+&NAME    EXTRACT &LIST,&TBLOC,&FIELDS=O,&MF=I                           00040000
+         LCLA  &I1,&I2,&NOFLDS,&LGTH,&SUM,&SUM2                   20021 00060020
+         LCLB  &ISW,&LSW,&B(11),&BSET                             20021 00080020
+         LCLC  &T(11),&PARA                                       20021 00100020
+&NOFLDS  SETA  N'&FIELDS                                                00120000
+         AIF   (&NOFLDS GT 11).E1                                 20021 00150020
+&T(1)    SETC  'GRS'                                                    00180000
+&T(2)    SETC  'FRS'                                                    00200000
+&T(3)    SETC  'TAX'                                                    00220000
+&T(4)    SETC  'AETX'                                                   00240000
+&T(5)    SETC  'PRI'                                                    00260000
+&T(6)    SETC  'CMC'                                                    00280000
+&T(7)    SETC  'TIOT'                                                   00300000
+&T(8)    SETC  'COMM'                                              I272 00310019
+&T(9)    SETC  'TSO'                                              20021 00312020
+&T(10)   SETC  'PSB'                                              20021 00314020
+&T(11)   SETC  'TJID'                                             20021 00316020
+&I1      SETA  1                                                        00320000
+         AIF   ('&MF' EQ 'L').LROUT                                     00340000
+         AIF   ('&MF' EQ 'I').IROUT                                     00360000
+         AIF   (N'&MF NE 2).E2                                          00380000
+         AIF   ('&MF(1)' NE 'E').E2                                     00400000
+&NAME    IHBINNRA &MF(2)                                                00420000
+.CONTA   AIF   ('&LIST' EQ '').CHKTBK                                   00440000
+         AIF   ('&LIST'(1,1) EQ '(').REGLIST                            00460000
+         LA    14,&LIST                          PICK UP LIST ADDRESS   00480000
+         ST    14,0(1,0)                         STORE INTO PARAM. LIST 00500000
+         AGO   .CHKTBK                                                  00520000
+.REGLIST ST    &LIST(1),0(1,0)                   STORE LIST ADDRESS     00540000
+.CHKTBK  AIF   ('&TBLOC' EQ '').CHKFLD                                  00560000
+         AIF   ('&TBLOC' EQ '''S''').STBLOC                             00580000
+         AIF   ('&TBLOC'(1,1) EQ '(').REGTBK                            00600000
+         LA    14,&TBLOC                         PICK UP TCB ADDRESS    00620000
+         ST    14,4(1,0)                         STORE INTO PARAM. LIST 00640000
+         AGO   .CHKFLD                                                  00660000
+.REGTBK  ST    &TBLOC(1),4(1,0)                  STORE TCB ADDRESS      00680000
+         AGO   .CHKFLD                                                  00700000
+.STBLOC  SR    14,14                             INDICATE ISSUING TASK  00720000
+         ST    14,4(1,0)                         TCB TO BE USED         00740000
+.CHKFLD  AIF   ('&FIELDS' EQ 'O').ISVC                                  00760000
+.LOOP    ANOP                                                           00780019
+&I2      SETA  1                                                        00800000
+&BSET    SETB  0                                                   I272 00810019
+.TEST    AIF   (('&FIELDS(&I1)' NE '&T(&I2)') AND                      *00820019
+               ('&FIELDS(&I1)' NE 'ALL' OR &I2 GT 7)).INCR         I272 00830019
+&B(&I2)  SETB  1                                                   I272 00840019
+&BSET    SETB  1                                                   I272 00850019
+.INCR    AIF   (&I2 GT 7 AND &BSET).INCR2                         20021 00860020
+         AIF   (&I2 GT 11).E3                                     20021 00880020
+&I2      SETA  &I2+1                                                    00900000
+         AGO   .TEST                                                    00920000
+.INCR2   AIF   (&I1 EQ &NOFLDS).SUMUP                                   00940000
+&I1      SETA  &I1+1                                                    00960000
+         AGO   .LOOP                                                    00980000
+.SUMUP   ANOP                                                           01000000
+&SUM     SETA  &B(7)*2+&B(6)*4+&B(5)*8+&B(4)*16+&B(3)*32+&B(2)*64+&B(1)X01020000
+               *128+&B(8)*1                                        I272 01040019
+&SUM2    SETA  &B(9)*128+&B(10)*64+&B(11)*32                      20021 01050020
+.GOOUT   AIF   (&ISW).IRETURN                                           01060000
+         AIF   (&LSW).LRETURN                                           01080000
+         MVI   8(1),&SUM                         MOVE IN FIELDS BYTE    01100000
+         MVI   9(1),&SUM2    .         MOVE IN FIELD BYTE 2       20021 01110020
+.ISVC    SVC   40                                ISSUE EXTRACT SVC      01120000
+         AGO   .END                                                     01140000
+.IROUT   CNOP  0,4                                                      01160000
+&NAME    BAL   1,*+16                            BRANCH AROUND LIST     01180000
+         AIF   ('&LIST' EQ '').E4                                       01200000
+         AIF   ('&LIST'(1,1) EQ '(').ZLIST                              01220000
+         DC    A(&LIST)                          LIST ADDRESS           01240000
+         AGO   .CKTBK                                                   01260000
+.ZLIST   DC    A(0)                              LIST ADDRESS           01280000
+.CKTBK   AIF   ('&TBLOC' EQ '' OR '&TBLOC' EQ '''S''').ZTBL             01300000
+         AIF   ('&TBLOC'(1,1) EQ '(').ZTBL                              01320000
+         DC    A(&TBLOC)                         TCB ADDRESS            01340000
+         AGO   .CKFLD                                                   01360000
+.ZTBL    DC    A(0)                              TCB ADDRESS            01380000
+.CKFLD   AIF   ('&FIELDS' EQ 'O').E5                                    01400000
+&ISW     SETB  1                                                        01420000
+         AGO   .LOOP                                                    01440000
+.IRETURN DC    AL1(&SUM)                         FIELD BYTE             01460000
+         DC    AL1(&SUM2)    .         FIELD BYTE 2               20021 01470020
+         DC    AL2(0) .                                           20021 01480020
+         AIF   ('&LIST'(1,1) NE '(').TSTTBLK                            01500000
+         ST    &LIST(1),0(1,0)                   STORE LIST ADDRESS     01520000
+.TSTTBLK AIF   ('&TBLOC' EQ '').ISVC                                    01540000
+         AIF   ('&TBLOC'(1,1) NE '(').ISVC                              01560000
+         ST    &TBLOC(1),4(1,0)                  STORE TCB ADDRESS      01580000
+         AGO   .ISVC                                                    01600000
+.LROUT   DS    0F                                                       01620000
+         AIF   ('&LIST' EQ '').NOLIST                                   01640000
+         AIF   ('&LIST'(1,1) EQ '(').E6                                 01660000
+&NAME    DC    A(&LIST)                          LIST ADDRESS           01680000
+         AGO   .TESTTBK                                                 01700000
+.NOLIST  ANOP                                                           01720000
+&NAME    DC    A(0)                              LIST ADDRESS           01740000
+.TESTTBK AIF   ('&TBLOC' EQ '' OR '&TBLOC' EQ '''S''').NOTBLK           01760000
+         AIF   ('&TBLOC'(1,1) EQ '(').E6                                01780000
+         DC    A(&TBLOC)                         TCB ADDRESS            01800000
+         AGO   .TESTFLD                                                 01820000
+.NOTBLK  DC    A(0)                              TCB ADDRESS            01840000
+.TESTFLD AIF   ('&FIELDS' EQ 'O').NOFIELD                               01860000
+&LSW     SETB  1                                                        01880000
+         AGO   .LOOP                                                    01900000
+.NOFIELD DC A(0)                                                        01920000
+         AGO   .END                                                     01940000
+.LRETURN DC    AL1(&SUM)                         FIELD BYTE             01960000
+         DC    AL1(&SUM2)    .         FIELD BYTE 2               20021 01970020
+         DC    AL2(0) .                                           20021 01980020
+         AGO   .END                                                     02000000
+.E1      IHBERMAC 94                                                    02020000
+         MEXIT                                                          02040000
+.E2      IHBERMAC 35,,&MF                                               02060000
+         MEXIT                                                          02080000
+.E3      IHBERMAC 67,,&FIELDS(&I1)                                      02100000
+         MEXIT                                                          02120000
+.E4      IHBERMAC 34                                                    02140000
+         MEXIT                                                          02160000
+.E5      IHBERMAC 23                                                    02180000
+         MEXIT                                                          02200000
+.E6      IHBERMAC 69                                                    02220000
+.END     MEND                                                           02240000

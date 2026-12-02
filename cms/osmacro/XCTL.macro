@@ -1,0 +1,47 @@
+         MACRO                                                          00020000
+&NAME    XCTL  &REG,&EP=,&EPLOC=,&DE=,&DCB=,&PARAM=,&VL=,&HIARCHY=,    X00030017
+               &SF=I,&MF=I                                              00040017
+         GBLB  &IHBSWA,&IHBSWB                                          00060000
+         LCLA  &CTR                                                     00080000
+.*4048000400,002000,003000                                              00090017
+.*003220,003360                                                  A31501 00095020
+&IHBSWA  SETB  ('&VL' EQ '1')                                           00100000
+&IHBSWB  SETB  1                                                        00120000
+         AIF   ('&PARAM&VL' NE '' AND '&MF(1)' NE 'E').E1               00140000
+         AIF   ('&MF' EQ 'L').E2                                        00160000
+         AIF   ('&SF' EQ 'L' AND '&MF&PARAM&VL&REG' NE 'I').E3          00180000
+         AIF   ('&HIARCHY' NE '').E0                                    00190017
+.CONT    AIF   ('&NAME' EQ '' OR '&SF' EQ 'L').CONTA                    00200017
+&NAME    DS    0H                                                       00220000
+.CONTA   AIF   ('&MF(1)' NE 'E').CONTB                                  00240000
+         IHBOPLST ,&PARAM,MF=&MF                                        00260000
+.CONTB   ANOP                                                           00280000
+&NAME    IHBINNRB  &EP,&EPLOC,&DE,&DCB,&HIARCHY,SF=&SF                  00300017
+         AIF   ('&SF' EQ 'L').END                                       00320000
+         AIF   ('&REG' EQ '').SVC                                       00340000
+         AIF   (T'&REG(1) NE 'N').E4                                    00360000
+         AIF   (&REG(1) LT 2 OR &REG(1) GT 12).E4                       00380000
+         AIF   (N'&REG EQ 1).CONTC                                      00400000
+         AIF   (N'&REG NE 2).E4                                         00420000
+         AIF   (T'&REG(2) NE 'N').E4                                    00440000
+         AIF   (&REG(2) LE &REG(1) OR &REG(2) GT 12).E4                 00460000
+&CTR     SETA  &REG(1)*4+20                                             00480000
+         LM    &REG(1),&REG(2),&CTR.(13)         RESTORE REGISTERS      00500000
+         AGO   .SVC                                                     00520000
+.CONTC   ANOP                                                           00540000
+&CTR     SETA  &REG(1)*4+20                                             00560000
+         L     &REG(1),&CTR.(13,0)               RESTORE REGISTER       00580000
+.SVC     SVC   7                                 ISSUE XCTL SVC         00600000
+         MEXIT                                                          00620000
+.E0      AIF   ('&HIARCHY' LT '0' OR '&HIARCHY' GT '1').E5              00626017
+         AGO   .CONT                                                    00632017
+.E4      IHBERMAC 36,,&REG                                              00640000
+         MEXIT                                                          00660000
+.E1      IHBERMAC 95                                                    00680000
+         MEXIT                                                          00700000
+.E2      IHBERMAC 84                                                    00720000
+         MEXIT                                                          00740000
+.E3      IHBERMAC 75                                                    00760000
+         MEXIT                                                          00766017
+.E5      IHBERMAC 195                                                   00773017
+.END     MEND                                                           00780000

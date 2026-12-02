@@ -1,0 +1,73 @@
+         MACRO                                                          01000013
+&NAME    MODE  &PAR1,&PAR2,&WRT60=                                      02000013
+         GBLB  &SHDR,&RHDR                                              03000013
+         LCLA  &K                                                       04000013
+         LCLB  &NOGO                                                    05000013
+         LCLC  &TEMP                                                    05300019
+.* 055000,431000-442000                                          A29188 05600019
+         AIF   (&SHDR OR &RHDR).SEQ                                     06000013
+         MNOTE 12,'***  IHB070  SEQUENCE ERROR-MUST FOLLOW SENDHDR OR RX07000013
+               CVHDR MACRO'                                             08000013
+&NOGO    SETB  1                                                        09000013
+.SEQ     AIF   ('&PAR1' NE '').OK                                       10000013
+         MNOTE 12,'***  IHB001  TYPE OPERAND REQ''D-NOT SPECIFIED'      11000013
+&NOGO    SETB  1                                                        12000013
+.OK      AIF   ('&PAR2' EQ '').NB                                       13000013
+         AIF   (K'&PAR2 LT 4 OR K'&PAR2 GT 7 OR '&PAR2'(K'&PAR2,1) NE 'X14000013
+               ''').ER                                                  15000013
+         AIF   (K'&PAR2 EQ 4 AND '&PAR2'(1,2) EQ 'C''').NB              16000013
+         AIF   (K'&PAR2 LT 6 AND '&PAR2'(1,2) EQ 'X''').NB              17000013
+         AIF   (K'&PAR2 GT 5 AND '&PAR2'(1,4) EQ 'XL1''').NB            18000013
+         AIF   (K'&PAR2 EQ 6 AND '&PAR2'(1,4) EQ 'CL1''').NB            19000013
+.ER      MNOTE 12,'***  IHB002  INVALID CHARACTER OPERAND SPECIFIED'    20000013
+         MEXIT                                                          21000013
+.NB      AIF   (&NOGO).END                                              22000013
+         AIF   ('&PAR1' NE 'PRIORITY').INIT                             23000013
+&NAME    L     1,=V(IECKPRTY)          ADDRESS OF PRIORITY ROUTINE      24000013
+         AGO   .GO                                                      25000013
+.INIT    AIF   ('&PAR1' NE 'INITIATE').CONV                             26000013
+&NAME    L     1,=V(IECKNATE)          ADDRESS OF INITIATE ROUTINE      27000013
+         AGO   .GO                                                      28000013
+.CONV    AIF   ('&PAR1' NE 'CONVERSE').MOD                              29000013
+&NAME    L     1,=V(IECKCVRS)          ADDRESS OF CONVERSE ROUTINE      30000013
+         AGO   .GO                                                      31000013
+.MOD     AIF   ('&PAR1' NE 'MOD2260').USER                              32000013
+         AIF   ('&WRT60' NE '').IS                                      33000013
+         MNOTE 12,'***  IHB001  WRT60 OPERAND REQ''D-NOT SPECIFIED'     34000013
+         MEXIT                                                          35000013
+.IS      AIF   ('&WRT60' EQ '1' OR '&WRT60' EQ '2').OK1                 36000013
+         MNOTE 12,'***  IHB002  INVALID WRT60 OPERAND SPECIFIED &WRT60' 37000013
+         MEXIT                                                          38000013
+.OK1     ANOP                                                           39000013
+&K       SETA  12                                                       40000013
+         AIF   ('&WRT60' EQ '2').MOVE                                   41000013
+&K       SETA  14                                                       42000013
+.MOVE    ANOP                                                           43000013
+&TEMP    SETC  '&NAME'                                                  43100019
+         AIF   ('&PAR2' EQ '').MUVIT                                    43200019
+&TEMP    SETC  'IHB'.'&SYSNDX'                                          43300019
+&NAME    LA    1,&TEMP    RETURN ADDRESS IF CONDITION MET               43400019
+         L     15,=V(IECKMODE)   ADDRESS OF MODE ROUTINE                43500019
+         BALR  14,15   RETURN ON REGISTER 14 IF CONDITIONS NOT MET      43600019
+         DC    XL2'1'                                                   43700019
+         DC    &PAR2                                                    43800019
+         DC    C' '                                                     43900019
+         B     *+8                                                      44000019
+.MUVIT   ANOP                                                           44100019
+&TEMP    MVI   4(4),&K                                                  44200019
+         MEXIT                                                          45000013
+.USER    ANOP                                                           46000013
+&NAME    L     1,=A(&PAR1)             ADDRESS OF USER SUPPLIED RT.     47000013
+.GO      AIF   ('&PAR2' NE '').COND                                     48000013
+         BALR  14,1                    LINK                             49000013
+         AIF   ('&PAR1' NE 'PRIORITY').DUM                              50000013
+         DC    X'00010000'             FIELD LENGTH AND SPACER          51000013
+         AGO   .END                                                     52000013
+.DUM     DC    X'00000000'         DUMMY                                53000013
+         AGO   .END                                                     54000013
+.COND    L     15,=V(IECKMODE)         ADDRESS OF THE MODE ROUTINE      55000013
+         BALR  14,15                   LINK                             56000013
+         DC    XL2'1'              FIELD SIZE                           57000013
+         DC    &PAR2               SC HEADER CHAR                       58000013
+         DC    C' '                                                     59000013
+.END     MEND                                                           60000013

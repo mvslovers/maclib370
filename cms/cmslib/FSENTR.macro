@@ -1,0 +1,12 @@
+         MACRO                                                          00001000
+&LABEL   FSENTR &RGSV                                                   00002000
+         USING *,R15                                                    00003000
+&LABEL   L     R15,AFVS -- A(FVS) INTO R15                              00004000
+         USING FVSECT,R15                                               00005000
+         STM   R0,R14,&RGSV -- SAVE R0 THRU 14                          00006000
+         DROP  R15                                                      00007000
+         LR    R13,R15 -- REFERENCE 'FVS' INFO                          00008000
+         USING FVSECT,R13                                               00009000
+         BALR  R12,0 -- OUR OWN ADDRESSABILITY                          00010000
+         USING *,R12                                                    00011000
+         MEND                                                           00012000

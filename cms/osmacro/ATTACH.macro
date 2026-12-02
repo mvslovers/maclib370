@@ -1,0 +1,619 @@
+         MACRO                                                          00020000
+&NAME    ATTACH &EP=,&EPLOC=,&DE=,&DCB=,&PARAM=,&VL=,&ECB=,        I270X00030019
+               &GSPV=,&KEY=PROP,&GSPL=,&SHSPL=,&ETXR=,&LPMOD=,     I270X00040019
+               &DPMOD=,&MF=I,&SF=I,&SHSPV=,&SM=PROB,&SZERO=YES,    I270X00050019
+               &JSTCB=NO,&SVAREA=YES,&ROLL=(YES,NO),&HIARCHY=,     I270X00060019
+               &JSCB=,&GIVEJPQ=NO,&TASKLIB=,&TSLOGON=NO,          20021X00070020
+               &STAI=,&PURGE=QUIESCE,&ASYNCH=NO                   20021 00080020
+         GBLB  &IHBSWA,&IHBSWB                                          00100000
+         GBLC  &IHBNO                                                   00120000
+         LCLA  &A,&E,&F,&G,&L,&K,&X,&NUMB                               00140000
+         LCLC  &H,&CHAR,&PARA,&FUDGE,&GNAME                             00160000
+.*0013000800,023200,026400-027000,036600,037000,037400             RORI 00166015
+.*0013040200-040800,042000,059400,059800,060200,063000-063600      RORI 00172015
+.*3130000800,013600,014200,014400,014600,028400,029200,030200      LCS1 00174017
+.*3130031000,031400,044200-044400,044600,051200,052000,053000      LCS1 00176017
+.*3130053800,054200                                                LCS1 00178017
+.*000400-000800,026300-027200,040100-040800,041600-041800,050400,  I270 00178619
+.*062900-063600,064400-064600                                      I270 00179219
+&IHBNO   SETC  '306'                                                    00180000
+ AIF ('&HIARCHY' NE '' AND '&HIARCHY' NE '0'                           *00186017
+               AND '&HIARCHY' NE '1').ERRHID                       LCS1 00192017
+         AIF   ('&MF' EQ 'L' OR('&SF' EQ 'L' AND '&MF(1)' EQ 'E')).E1   00200000
+         AIF   ('&SF' EQ 'L' AND '&PARAM' NE '').ERROR2                 00220000
+         AIF   ( '&EP' NE '' AND '&EPLOC' NE '').ERROR4                 00240000
+         AIF   ('&EP' NE '' AND '&DE' NE '').ERROR4                     00260000
+         AIF   ('&DE' NE '' AND '&EPLOC' NE '').ERROR4                  00280000
+&GNAME   SETC  'IHB'.'&SYSNDX'                                          00300000
+&IHBSWA  SETB  ('&VL' EQ '1')                                           00320000
+&IHBSWB  SETB  ('&SF' EQ '(E,(15))')                                    00340000
+         AIF   ('&NAME' EQ '' OR '&SF' EQ 'L').CONTAA                   00360000
+&NAME    DS    0H                                                       00380000
+.CONTAA  AIF   ('&PARAM' EQ '' AND '&MF(1)' NE 'E').CONTA               00400000
+         IHBOPLST ,&PARAM,MF=&MF                                        00420000
+.CONTA   AIF   ('&SF' EQ 'I').IROUT                                     00440000
+         AIF   ('&SF' EQ 'L').LROUT                                     00460000
+         AIF   (N'&SF NE 2).ERROR3                                      00480000
+         AIF   ('&SF(1)' NE 'E').ERROR3                                 00500000
+         AIF   ('&SF'(4,1) EQ '(').ISAREG                               00520000
+         LA    15,&SF(2)                         LOAD LIST ADDR INTO 15 00540000
+         AGO   .CONTB                                                   00560000
+.E1      IHBERMAC 35,&IHBNO,&MF                                         00580000
+         MEXIT                                                          00600000
+.ERROR2  IHBERMAC 71,&IHBNO,&PARAM                                      00620000
+         MEXIT                                                          00640000
+.ERROR3  IHBERMAC 41,&IHBNO,&SF                                         00660000
+         MEXIT                                                          00680000
+.ERROR4  IHBERMAC 88,&IHBNO                                             00700000
+         MEXIT                                                          00720000
+.ERROR5  IHBERMAC 72,&IHBNO                                             00740000
+         MEXIT                                                          00760000
+.ERROR6  IHBERMAC 31,&IHBNO                                             00780000
+         MEXIT                                                          00800000
+.ERRHID IHBERMAC 195                                                    00806017
+         MEXIT                                                          00812017
+.ISAREG  AIF   ('&SF(2)' EQ '(15)').CONTB                               00820000
+&A       SETA  K'&SF-6                                                  00840000
+&H       SETC  '&SF'(5,&A)                                              00860000
+         LR    15,&H                             LOAD LIST ADDR INTO 15 00880000
+.CONTB   ANOP                                                           00900000
+         AIF   ('&EP' EQ '').CONTC                                      00920000
+         LA    14,28(15,0)                       PICK UP EP ADDRESS     00940000
+         ST    14,0(15,0)                        INSERT EP ADDR IN LIST 00960000
+         MVC   28(8,15),*+10                     MOVE EP SYMB INTO LIST 00980000
+         B     *+12                              BRANCH AROUND EP SYMB. 01000000
+         DC    CL8'&EP'                          EP SYMBOL              01020000
+         AGO   .CONTE                                                   01040000
+.CONTC   AIF   ('&EPLOC' EQ '').CONTD                                   01060000
+         AIF   ('&EPLOC'(1,1) EQ '(').ISAREGA                           01080000
+         LA    14,&EPLOC                         PICK UP EPLOC ADDRESS  01100000
+         ST    14,0(15,0)                        INSERT EPLOC INTO LIST 01120000
+         AGO   .CONTE                                                   01140000
+.ISAREGA ST    &EPLOC(1),0(15,0)                 INSERT EPLOC INTO LIST 01160000
+         AGO   .CONTE                                                   01180000
+.CONTD   AIF   ('&DE' EQ '').CONTE                                      01200000
+         AIF   ('&DE'(1,1) EQ '(').ISAREGB                              01220000
+         LA    14,&DE                            PICK UP DE ADDRESS     01240000
+         ST    14,0(15,0)                        INSERT DE INTO LIST    01260000
+         MVI   0(15),X'80'                       SET BIT INDICATING DE  01280000
+         AGO   .CONTE                                                   01300000
+.ISAREGB ST    &DE(1),0(15,0)                    INSERT DE INTO LIST    01320000
+         MVI   0(15),X'80'                       SET BIT INDICATING DE  01340000
+.CONTE   AIF   ('&DCB' EQ '').CONHID                               LCS1 01360017
+         AIF   ('&DCB'(1,1) EQ '(').ISAREGC                             01380000
+         LA    14,&DCB                           PICK UP DCB ADDRESS    01400000
+         STH   14,6(15)           STORE                            LCS1 01410017
+         SRL   14,16               DCB                             LCS1 01420017
+         STC   14,5(15)             INTO LIST                      LCS1 01430017
+         AGO   .CONHID                                             LCS1 01440017
+.ISAREGC LR    14,&DCB(1)                        PICK UP DCB ADDR  LCS1 01444017
+         STH   14,6(15)           STORE                            LCS1 01448017
+         SRL   14,16                                                    01450017
+         STC   14,5(15)             INTO LIST                      LCS1 01452017
+.CONHID AIF ('&HIARCHY' EQ '').CONTF                               LCS1 01456017
+         AIF   ('&HIARCHY' EQ '0').HID0                            LCS1 01460017
+         AIF   ('&HIARCHY' EQ '1').HID1                            LCS1 01464017
+.HID0    MVI   4(15),X'01'        HIARCHY=0                        LCS1 01468017
+         AGO   .CONTF                                              LCS1 01472017
+.HID1    MVI   4(15),X'02'        HIARCHY=1                        LCS1 01476017
+.CONTF   AIF   ('&ECB' EQ '').CONTG                                     01480000
+         AIF   ('&ECB'(1,1) EQ '(').ISAREGD                             01500000
+         LA    14,&ECB                           PICK UP ECB ADDRESS    01520000
+         XC    9(3,15),9(15)           ZERO OUT LAST 3 BYTES      M5380 01526020
+         O     14,8(15)                TURN ON HIGH ORD. BYTE     M5380 01532020
+         ST    14,8(15,0)                        INSERT ECB INTO LIST   01540000
+         AGO   .CONTG                                                   01560000
+.ISAREGD IC    14,8(15,0)              SAVE POSSIBLE STAI BITS    M5380 01568020
+         SLL   14,24                   POSITION BITS              M5380 01576020
+         OR    &ECB(1),14              PUT BITS IN REG            M5380 01584020
+         ST    &ECB(1),8(15,0)         INSERT ECB INTO LIST       M5380 01592020
+.CONTG   AIF   ('&GSPV' EQ '').CONTH                                    01600000
+         AIF   ('&GSPV'(1,1) EQ '(').ISAREGE                            01620000
+         LA    14,&GSPV.(0,0)                    PICK UP GSPV VALUE     01640000
+         ST    14,12(15,0)                       INSERT GSPV INTO LIST  01660000
+         AGO   .CONTI                                                   01680000
+.ISAREGE ST    &GSPV(1),12(15,0)                 INSERT GSPV INTO LIST  01700000
+         AGO   .CONTI                                                   01720000
+.CONTH   AIF   ('&GSPL' EQ '').CONTI                                    01740000
+         AIF   ('&GSPL'(1,1) EQ '(').ISAREGF                            01760000
+         LA    14,&GSPL                          PICK UP GSPL ADDRESS   01780000
+         ST    14,12(15,0)                       INSERT GSPL INTO LIST  01800000
+         MVI   12(15),X'01'                      SET LIST BIT ON        01820000
+         AGO   .CONTI                                                   01840000
+.ISAREGF ST    &GSPL(1),12(15,0)                 INSERT GSPL INTO LIST  01860000
+         MVI   12(15),X'01'                      SET LIST BIT ON        01880000
+.CONTI   AIF   ('&SHSPV' EQ '').CONTK                                   01900000
+         AIF   ('&SHSPV'(1,1) EQ '(').ISAREGG                           01920000
+         LA    14,&SHSPV.(0,0)                   PICK UP SHSPV VALUE    01940000
+         ST    14,16(15,0)                       INSERT SHSPV INTO LIST 01960000
+         AGO   .CONTL                                                   01980000
+.ISAREGG ST    &SHSPV(1),16(15,0)                INSERT SHSPV INTO LIST 02000000
+         AGO   .CONTL                                                   02020000
+.CONTK   AIF   ('&SHSPL' EQ '').CONTL                                   02040000
+         AIF   ('&SHSPL'(1,1) EQ '(').ISAREGH                           02060000
+         LA    14,&SHSPL                         PICK UP SHSPL ADDRESS  02080000
+         ST    14,16(15,0)                       INSERT SHSPL INTO LIST 02100000
+         MVI   16(15),X'01'                      SET LIST BIT ON        02120000
+         AGO   .CONTL                                                   02140000
+.ISAREGH ST    &SHSPL(1),16(15,0)                INSERT SHSPL INTO LIST 02160000
+         MVI   16(15),X'01'                      SET LIST BIT ON        02180000
+.CONTL   AIF   ('&ETXR' EQ '').CONTN                                    02200000
+         AIF   ('&ETXR'(1,1) EQ '(').ISAREGI                            02220000
+         LA    14,&ETXR                          PICK UP ETXR ADDRESS   02240000
+         XC    21(3,15),21(15)         ZERO OUT LAST 3 BYTES      M5380 02246020
+         O     14,20(15)               INSERT POSSIBLE ROLL BITS  M5380 02252020
+         ST    14,20(0,15)                       INSERT ETXR IN LIST    02260000
+         AGO   .CONTN                                                   02280000
+.ISAREGI IC    14,20(0,15)             SAVE POSSIBLE ROLL BITS    M5380 02286020
+         SLL   14,24                   POSITION BITS              M5380 02292020
+         OR    &ETXR(1),14             PUT BITS IN REG            M5380 02298020
+         ST    &ETXR(1),20(0,15)       INSERT ETXR IN LIST        M5380 02304020
+.CONTN   ANOP                                                           02310015
+.CONTN0  AIF   ('&DPMOD' EQ '').CONTO                              RORI 02330015
+         AIF   ('&DPMOD'(1,1) EQ '(').ISAREGJ                           02340000
+         B     *+6                               BRANCH AROUND DPMOD    02360000
+         AIF   ('&DPMOD'(1,1) EQ '+' OR '&DPMOD'(1,1) EQ '-').SIGNA     02380000
+         DC    AL2(&DPMOD)                       DPMOD VALUE            02400000
+         MVC   24(2,15),*-2                      INSERT DPMOD IN LIST   02420000
+         AGO   .CONTO                                                   02440000
+.SIGNA   DC    AL2(0&DPMOD)                      DPMOD VALUE            02460000
+         MVC   24(2,15),*-2                      INSERT DPMOD IN LIST   02480000
+         AGO   .CONTO                                                   02500000
+.ISAREGJ STH   &DPMOD(1),24(15,0)                INSERT DPMOD IN LIST   02520000
+.CONTO   AIF   ('&LPMOD' EQ '').CONTP                                   02540000
+         AIF   ('&LPMOD'(1,1) EQ '(').ISAREGK                           02560000
+         MVI   26(15),&LPMOD                     INSERT LPMOD IN LIST   02580000
+         AGO   .CONTP                                                   02600000
+.ISAREGK STC   &LPMOD(1),26(15,0)                INSERT LPMOD IN LIST   02620000
+.CONTP   ANOP                                                      I270 02624019
+&NUMB    SETA  0                                                   I270 02626020
+         AIF   ('&JSCB' EQ '').CONTP0                              I270 02632019
+&NUMB    SETA  (&NUMB+64)         SET JSCB KEY ON                  I270 02636019
+.CONTP0  AIF   ('&GIVEJPQ' EQ 'NO').CONTP1                         I270 02640019
+&NUMB    SETA  (&NUMB+32)         SET GIVEJPQ KEY ON               I270 02644019
+.CONTP1  AIF   ('&KEY' EQ 'PROP').CONTP2                           I270 02648019
+&NUMB    SETA  (&NUMB+16)         SET KEYZERO KEY ON               I270 02652019
+.CONTP2 AIF    ('&SZERO' EQ 'YES').CONTQ                           I270 02656019
+&NUMB    SETA  (&NUMB+8)          SET SZERO KEY ON                 I270 02660019
+.CONTQ   AIF   ('&SVAREA' EQ 'YES').CONTQ1                         I270 02664019
+&NUMB    SETA  (&NUMB+4)          SET SVAREA KEY ON                I270 02668019
+.CONTQ1  AIF   ('&JSTCB' NE 'YES').CONTQ2                          I270 02672019
+&NUMB    SETA  (&NUMB+2)          SET JSTCB KEY ON                 I270 02676019
+.CONTQ2  AIF   ('&SM' NE 'SUPV').CONTQ3                            I270 02680019
+&NUMB    SETA  (&NUMB+1)          SET SM KEY ON                    I270 02684019
+.CONTQ3  ANOP                                                      I270 02688019
+         AIF   (&NUMB EQ 0).JSCB1                                  I270 02690019
+         OI    27(15),&NUMB                                        I270 02692019
+.JSCB1   AIF   ('&JSCB' EQ '').CONTQ4                              I270 02696019
+         AIF   ('&JSCB'(1,1) EQ '(').ISAREG1                       I270 02700019
+         LA    14,&JSCB           PICK UP JSCB ADDRESS             I270 02704019
+         ST    14,36(15)          INSERT JSCB INTO LIST            I270 02708019
+.CONTQ4  ANOP                                                      I270 02712019
+         AGO   .CONTQ5                                            20028 02716020
+.ISAREG1 ST    &JSCB(1),36(15)    INSERT JSCB INTO LIST            I270 02720019
+.CONTQ5  ANOP                                                     20028 02720420
+         AIF   ('&TSLOGON' NE 'YES').NOTSOLN                      20021 02720820
+         OI    8(15),X'04'              .SET TSOLOGON FLAF BIT.   20021 02721220
+.NOTSOLN ANOP                                                     20021 02721620
+         AIF   ('&STAI(1)' NE '').STAIR                           20028 02722020
+         AGO   .TLIBE                                             20021 02722420
+.STAIR   AIF   ('&TASKLIB' EQ '').STAIRA                          20021 02722820
+         OI    8(15),X'03'   .SET STAI AND TASKLIB FLAG BITS.     20021 02723220
+         AGO   .STAIRB                                            20021 02723620
+.STAIRA  OI    8(15),X'01'   .FLAG TO INDICATE STAI WORDS.        20021 02724020
+.STAIRB  AIF   ('&STAI'(2,1) EQ '(').REG1                         20021 02724420
+         LA    14,&STAI(1)    GET STAI EXIT ADDR                  20028 02724820
+         ST    14,44(15)      PUT STAI EXIT ADDR IN LIST          20028 02725220
+         AGO   .STAI2                                             20028 02725620
+.REG1    ST    &STAI(1),44(15)  PUT STAI EXIT ADDR IN LIST        20028 02726020
+.STAI2   AIF   ('&PURGE' EQ 'QUIESCE' AND '&ASYNCH' EQ 'NO').STAZ 20021 02726420
+         AIF   ('&PURGE' EQ 'QUIESCE' AND '&ASYNCH' EQ 'YES').STY 20021 02726820
+         AIF   ('&PURGE' EQ 'HALT' AND '&ASYNCH' EQ 'NO').STX     20021 02727220
+         AIF   ('&PURGE' EQ 'NONE' AND '&ASYNCH' EQ 'NO').STW     20021 02727620
+         AIF   ('&PURGE' EQ 'HALT' AND '&ASYNCH' EQ 'YES').STV    20021 02728020
+         AIF   ('&PURGE' EQ 'NONE' AND '&ASYNCH' EQ 'YES').STU    20021 02728420
+         AGO   .ERROZ                                             20021 02728820
+.STY     OI    44(15),X'04'        PURGE EQ QUIESCE,ASYNCH EQ YES 20021 02729220
+         AGO   .STAZ                                              20021 02729620
+.STX     OI    44(15),X'01'        PURGE EQ HALT AND ASYNCH EQ NO 20021 02730020
+         AGO   .STAZ                                              20021 02730420
+.STW     OI     44(15),X'02'       PURGE EQ NONE AND ASYNCH EQ NO 20021 02730820
+         AGO   .STAZ                                              20021 02731220
+.STV     OI    44(15),X'05'        PURGE EQ HALT, ASYNCH EQ YES   20021 02731620
+         AGO   .STAZ                                              20021 02732020
+.STU     OI    44(15),X'06'        PURGE EQ NONE, ASYNCH EQ YES   20021 02732420
+.STAZ    AIF   (N'&STAI GT 2).ERROR                               20021 02732820
+         AIF   ('&STAI(2)' EQ '').TLIBE                           20021 02733220
+         AIF   ('&STAI(2)'(1,1) EQ '(').REG2                      20021 02733620
+         LA    14,&STAI(2)         GET STAI PARMLST ADDR          20021 02734020
+         ST    14,40(15)      PUT STAI LST ADDR IN LIST           20028 02734420
+         AGO   .TLIBE                                             20021 02734820
+.REG2    ST    &STAI(2),40(15)  PUT STAI LIST ADDR IN LIST        20028 02735220
+.TLIBE   AIF   ('&TASKLIB' EQ '').SVC                             20021 02735620
+         AIF   ('&STAI(1)' NE '').TLIBEA                          20021 02736020
+         OI    8(15),X'02'   .FLAG TO INDICATE TASKLIB DCB ADDR.  20021 02736420
+.TLIBEA  AIF   ('&TASKLIB'(1,1) EQ '(').TREGE                     20021 02736820
+         LA    14,&TASKLIB(1) GET TASKLIB DCB ADDR.               20021 02737220
+         ST    14,48(,15)    .PUT TASKLIB DCB ADDR. IN LIST.      20021 02737620
+         AGO   .SVC                                               20021 02738020
+.TREGE   ST    &TASKLIB(1),48(,15) TASKLIB DCB ADDR. IN LIST.     20021 02738420
+         AGO   .SVC                                               20021 02738820
+.LROUT   ANOP                                                           02740000
+&NAME    DS    0F                                                       02760000
+         AIF   ('&EP' EQ '').CONTLA                                     02780000
+         AIF   ('&EP'(1,1) EQ '(').ERROR5                               02800000
+         DC    A(*+28)                           POINTER TO SYMB NAME   02820000
+         AGO   .COHID                                              LCS1 02840017
+.CONTLA  AIF   ('&EPLOC' EQ '').CONTLB                                  02860000
+         AIF   ('&EPLOC'(1,1) EQ '(').ERROR5                            02880000
+         DC    A(&EPLOC)                         POINTER TO SYMB NAME   02900000
+         AGO   .COHID                                              LCS1 02920017
+.CONTLB  AIF   ('&DE' EQ '').CONTLLA                                    02940000
+         AIF   ('&DE'(1,1) EQ '(').ERROR5                               02960000
+         DC    X'80'                             SET BIT TO INDICATE DE 02980000
+         DC    AL3(&DE)                          DIRECTORY ENTRY POINTR 03000000
+         AGO   .COHID                                              LCS1 03020017
+.CONTLLA DC    A(0)                              DE OR EPLOC ADDRESS    03040000
+.COHID   AIF   ('&HIARCHY' EQ '').CHID                             LCS1 03042017
+         AIF   ('&HIARCHY' EQ '0').CHID0                           LCS1 03044017
+         AIF   ('&HIARCHY' EQ '1').CHID1                           LCS1 03046017
+.CHID    DC    AL1(0)             NO HIARCHY                       LCS1 03048017
+         AGO   .CONTLC                                             LCS1 03050017
+.CHID0   DC    AL1(1)             HIARCHY=0                        LCS1 03052017
+         AGO   .CONTLC                                             LCS1 03054017
+.CHID1   DC    AL1(2)             HIARCHY=1                        LCS1 03056017
+.CONTLC  AIF   ('&DCB' EQ '').CONTLD                                    03060000
+         AIF   ('&DCB'(1,1) EQ '(').ERROR5                              03080000
+         DC    AL3(&DCB)                                           LCS1 03100017
+         AGO   .CONTLSE                                           20028 03120020
+.CONTLD  DC    AL3(0)                  DCB ADDRESS                 LCS1 03140017
+.CONTLSE AIF   ('&STAI(1)' EQ '' AND '&TASKLIB' EQ '').CONTLEE    20021 03140620
+         AIF   ('&STAI(1)' NE '' AND '&TASKLIB' NE '').TLBOTHF    20021 03141220
+         AIF   ('&STAI(1)' NE '').TLSTAIF                         20021 03141820
+         AIF   ('&TSLOGON' NE 'YES').NOTSOLP                      20021 03142420
+         DC    AL1(6)                   .TASKLIB+TSOLOGON FLAGS.  20021 03143020
+         AGO   .NOTSOLQ                                           20021 03143620
+.NOTSOLP ANOP                                                     20021 03144220
+         DC    AL1(2)        .TASKLIB FLAG BIT.                   20021 03144820
+.NOTSOLQ ANOP                                                     20021 03145420
+         AGO   .CONTLE                                            20021 03146020
+.TLBOTHF ANOP                                                     20021 03146620
+         AIF   ('&TSLOGON' NE 'YES').NOTSOLR                      20021 03147220
+         DC    AL1(7)                   .STAI,TASKLIB+TSLOGON.    20021 03147820
+         AGO   .NOTSOLS                                           20021 03148420
+.NOTSOLR DC    AL1(3)                   .STAI+TASKLIB FLAGBITS.   20021 03149020
+.NOTSOLS ANOP                                                     20021 03149620
+         AGO   .CONTLE                                            20021 03150220
+.TLSTAIF ANOP                                                     20021 03150820
+         AIF   ('&TSLOGON' NE 'YES').NOTSOLT                      20021 03151420
+         DC    AL1(5)                   .STAI+TSOLOGON FLAGBIT.   20021 03152020
+         AGO   .NOTSOLV                                           20021 03152620
+.NOTSOLT ANOP                                                     20021 03153220
+         DC    AL1(1)                   .STAI FLAG BIT.           20021 03153820
+.NOTSOLV ANOP                                                     20021 03154420
+         AGO   .CONTLE                                            20028 03155020
+.CONTLEE ANOP                                                     20021 03155620
+         AIF   ('&TSLOGON' NE 'YES').NOTSOLW                      20021 03156220
+         DC    AL1(4)                   .TSOLOGON BIT.            20021 03156820
+         AGO   .NOTSOLX                                           20021 03157420
+.NOTSOLW ANOP                                                     20021 03158020
+         DC    AL1(0)                                             20021 03158620
+.NOTSOLX ANOP                                                     20021 03159220
+.CONTLE  AIF   ('&ECB' EQ '').CONTLF                                    03160000
+         AIF   ('&ECB'(1,1) EQ '(').ERROR5                              03180000
+         DC    AL3(&ECB)                         ECB ADDRESS      20028 03200020
+         AGO   .CONTLG                                                  03220000
+.CONTLF  DC    AL3(0)                            ECB ADDRESS      20028 03240020
+.CONTLG  AIF   ('&GSPV' EQ '').CONTLH                                   03260000
+         AIF   ('&GSPV'(1,1) EQ '(').ERROR5                             03280000
+         DC    A(&GSPV)                          GSPV VALUE             03300000
+         AGO   .CONTLI                                                  03320000
+.CONTLH  AIF   ('&GSPL' EQ '').CONTLJ                                   03340000
+         AIF   ('&GSPL'(1,1) EQ '(').ERROR5                             03360000
+         DC    AL1(1)                            SET LIST BIT ON        03380000
+         DC    AL3(&GSPL)                        GSPL ADDRESS           03400000
+         AGO   .CONTLI                                                  03420000
+.CONTLJ  DC    A(0)                              GSPL OR GSPV           03440000
+.CONTLI  AIF   ('&SHSPV' EQ '').CONTLK                                  03460000
+         AIF   ('&SHSPV'(1,1) EQ '(').ERROR5                            03480000
+         DC    A(&SHSPV)                         SHSPV VALUE            03500000
+         AGO   .CONTLL                                                  03520000
+.CONTLK  AIF   ('&SHSPL' EQ '').CONTLM                                  03540000
+         AIF   ('&SHSPL'(1,1) EQ '(').ERROR5                            03560000
+         DC    AL1(1)                            SET LIST BIT ON        03580000
+         DC    AL3(&SHSPL)                       SHSPL ADDRESS          03600000
+         AGO   .CONTLL                                                  03620000
+.CONTLM  DC    A(0)                              SHSPV OR SHSPL         03640000
+.CONTLL  AIF   ('&ROLL'(2,1) EQ 'N').ROLL2                         RORI 03645015
+&NUMB    SETA  2                             SET R.O. ABILITY BIT  RORI 03650015
+.ROLL2   AIF   ('&ROLL'(6,1) EQ 'N' OR '&ROLL'(5,1) EQ 'N').DEFLT2 RORI 03655015
+&NUMB    SETA  &NUMB+1                       SET R.O. INVOKE BIT   RORI 03660015
+.DEFLT2  DC    AL1(&NUMB)                        SET ROLLOUT BITS  RORI 03665015
+&NUMB    SETA  0                             REINITIALIZE TO ZERO  RORI 03670015
+         AIF   ('&ETXR' EQ '').CONTLN                              RORI 03675015
+         AIF   ('&ETXR'(1,1) EQ '(').ERROR5                             03680000
+         DC    AL3(&ETXR)                    EXIT ROUT. ADDRESS    RORI 03700015
+         AGO   .CONTLO                                                  03720000
+.CONTLN  DC    AL3(0)                        EXIT ROUT. ADDRESS    RORI 03740015
+.CONTLO  AIF   ('&DPMOD' EQ '').CONTLP                                  03760000
+         AIF   ('&DPMOD'(1,1) EQ '(').ERROR5                            03780000
+         AIF   ('&DPMOD'(1,1) EQ '+' OR '&DPMOD'(1,1) EQ '-').SIGNB     03800000
+         DC    AL2(&DPMOD)                       DPMOD VALUE            03820000
+         AGO   .CONTLQ                                                  03840000
+.SIGNB   DC    AL2(0&DPMOD)                      DPMOD VALUE            03860000
+         AGO   .CONTLQ                                                  03880000
+.CONTLP  DC    AL2(0)                            DPMOD VALUE            03900000
+.CONTLQ  AIF   ('&LPMOD' EQ '').CONTLR                                  03920000
+         AIF   ('&LPMOD'(1,1) EQ '(').ERROR5                            03940000
+         DC    AL1(&LPMOD)                       LPMOD VALUE            03960000
+         AGO   .CONTLS                                                  03980000
+.CONTLR  DC    AL1(0)                            LPMOD VALUE            04000000
+.CONTLS  AIF   ('&JSCB' EQ '').CONTLS0                             I270 04010019
+&NUMB    SETA  (&NUMB+64)                   SET JSCB KEY ON        I270 04020019
+.CONTLS0 AIF   ('&GIVEJPQ' EQ 'NO').CONTLS1                        I270 04030019
+&NUMB    SETA  (&NUMB+32)                   SET GIVEJPQ KEY ON     I270 04040019
+.CONTLS1 AIF   ('&KEY' EQ 'PROP').CONTLS2                          I270 04045019
+&NUMB    SETA  (&NUMB+16)                   SET KEYZERO KEY ON     I270 04050019
+.CONTLS2 AIF   ('&SZERO' EQ 'YES').CONTLS3                         I270 04055019
+&NUMB    SETA  (&NUMB+8)                    SET SZERO KEY ON       I270 04060019
+.CONTLS3 AIF   ('&SVAREA' EQ 'YES').CONTLS4                        I270 04065019
+&NUMB    SETA  (&NUMB+4)                    SET SVAREA KEY ON      I270 04070019
+.CONTLS4 AIF   ('&JSTCB' NE 'YES').CONTLS5                         I270 04075019
+&NUMB    SETA  (&NUMB+2)                    SET JSTCB KEY ON       I270 04080019
+.CONTLS5 AIF   ('&SM' NE 'SUPV').CONTLU                            I270 04085019
+&NUMB    SETA  (&NUMB+1)                    SET SM KEY ON          I270 04090019
+.CONTLU  DC    AL1(&NUMB)                                               04100000
+         AIF   ('&EP' EQ '').CONTLV                                     04120000
+         DC    CL8'&EP'                          EP SYMBOL              04140000
+         AGO   .CONTLV1                                            1270 04148019
+.CONTLV  DC    CL8' '                                              I270 04156019
+.CONTLV1 ANOP                                                      1270 04164019
+         AIF   ('&JSCB' EQ '').NOJSCB                             20021 04172020
+         AIF   ('&JSCB'(1,1) EQ '(').ERROR5                        I270 04180019
+         DC    A(&JSCB)           ADDRESS OF JSCB                  I270 04188019
+         AGO   .STAIL                                             20028 04188820
+.NOJSCB  ANOP                                                     20028 04189620
+         DC    A(0)    .                                          20028 04190420
+.STAIL   ANOP                                                     20028 04191220
+.CONTLW  AIF   ('&STAI(1)' NE '').CONTLX                          20028 04192020
+         DC    A(0,0)                   .STAI PARM LIST+EXIT ADD. 20021 04192820
+         AGO   .TLCONT                                            20021 04193620
+.CONTLX  AIF   (N'&STAI GT 2).ERROR                               20028 04194420
+         AIF   ('&STAI(2)' EQ '').CONTLY                          20028 04195220
+         DC    A(&STAI(2))    STAI PARM LIST ADDRESS              20028 04196020
+         AGO   .TLCX                                              20021 04196820
+.CONTLY  DC    A(0)                     .STAI PARAMETER LIST.     20021 04197620
+.TLCX    AIF   ('&PURGE' EQ 'QUIESCE' AND '&ASYNCH' EQ 'NO').TLCY 20021 04198420
+         AIF   ('&PURGE' EQ 'QUIESCE' AND '&ASYNCH' EQ 'YES').TLX 20021 04199220
+         AIF   ('&PURGE' EQ 'HALT' AND '&ASYNCH' EQ 'NO').TLW     20021 04200020
+         AIF   ('&PURGE' EQ 'NONE' AND '&ASYNCH' EQ 'NO').TLV     20021 04200820
+         AIF   ('&PURGE' EQ 'HALT' AND '&ASYNCH' EQ 'YES').TLU    20021 04201620
+         AIF   ('&PURGE' EQ 'NONE' AND '&ASYNCH' EQ 'YES').TLT    20021 04202420
+         AGO   .ERROZ                                             20021 04203220
+.TLX     DC    AL1(4)              PURGE EQ QUIESCE,ASYNCH EQ YES 20021 04204020
+         AGO   .TLCZ                                              20021 04204820
+.TLW     DC    AL1(1)              PURGE EQ HALT AND ASYNCH EQ NO 20021 04205620
+         AGO   .TLCZ                                              20021 04206420
+.TLV     DC    AL1(2)              PURGE EQ NONE AND ASYNCH EQ NO 20021 04207220
+         AGO   .TLCZ                                              20021 04208020
+.TLU     DC    AL1(5)              PURGE EQ HALT, ASYNCH EQ YES   20021 04208820
+         AGO   .TLCZ                                              20021 04209620
+.TLT     DC    AL1(6)              PURGE EQ MOVE, ASYNCH EQ YES   20021 04210420
+         AGO   .TLCZ                                              20021 04211220
+.TLCY    DC    AL1(0)              PURGE EQ QUIESCE,ASYNCH EQ NO  20021 04212020
+.TLCZ    DC    AL3(&STAI(1))            STAI EXIT ROUTINE ADDRESS 20021 04212820
+.TLCONT  AIF   ('&TASKLIB' NE '').TLCONTA                         20021 04213620
+         DC    A(0)                     .TASKLIB.                 20021 04214420
+         AGO   .END                                               20021 04215220
+.TLCONTA ANOP                                                     20021 04216020
+         DC    A(&TASKLIB)   .TASKLIB DCB ADDRESS.                20021 04216820
+         AGO   .END                                               20021 04217620
+.IROUT   ANOP                                                           04220000
+         LA    15,&GNAME                         LOAD 15 WITH LIST ADDR 04240000
+         AIF   ('&EPLOC' EQ '').ICONTA                                  04260000
+         AIF   ('&EPLOC'(1,1) NE '(').ICONTB                            04280000
+         ST    &EPLOC(1),0(0,15)                 STORE EPLOC INTO LIST  04300000
+         AGO   .ICONTB                                                  04320000
+.ICONTA  AIF   ('&DE' EQ '').ICONTB                                     04340000
+         AIF   ('&DE'(1,1) NE '(').ICONTB                               04360000
+         ST    &DE(1),0(0,15)                    STORE  DE INTO LIST    04380000
+         MVI   0(15),X'80'                       SET DE BIT ON          04400000
+.ICONTB  AIF   ('&DCB' EQ '').ICOHID                               LCS1 04420017
+         AIF   ('&DCB'(1,1) NE '(').ICOHID                         LCS1 04440017
+         LR    14,&DCB(1)         PICK UP DCB ADDRESS              LCS1 04444017
+         STH   14,6(15)           STORE                            LCS1 04448017
+         SRL   14,16               DCB                             LCS1 04456017
+         STC   14,5(15)             INTO LIST                      LCS1 04464017
+.ICOHID  ANOP                                                      LCS1 04472017
+.ICONTC  AIF   ('&ECB' EQ '').ICONTD                                    04480000
+         AIF   ('&ECB'(1,1) NE '(').ICONTD                              04500000
+         ST    &ECB(1),8(0,15)                   STORE ECB INTO LIST    04520000
+.ICONTD  AIF   ('&GSPV' EQ '').ICONTE                                   04540000
+         AIF   ('&GSPV'(1,1) NE '(').ICONTF                             04560000
+         ST    &GSPV(1),12(0,15)                 STORE GSPV INTO LIST   04580000
+         AGO   .ICONTF                                                  04600000
+.ICONTE  AIF   ('&GSPL' EQ '').ICONTF                                   04620000
+         AIF   ('&GSPL'(1,1) NE '(').ICONTF                             04640000
+         ST    &GSPL(1),12(0,15)                 STORE GSPL INTO LIST   04660000
+         MVI   12(15),X'01'                      SET LIST BIT ON        04680000
+.ICONTF  AIF   ('&SHSPV' EQ '').ICONTG                                  04700000
+         AIF   ('&SHSPV'(1,1) NE '(').ICONTH                            04720000
+         ST    &SHSPV(1),16(0,15)                STORE SHSPV INTO LIST  04740000
+         AGO   .ICONTH                                                  04760000
+.ICONTG  AIF   ('&SHSPL' EQ '').ICONTH                                  04780000
+         AIF   ('&SHSPL'(1,1) NE '(').ICONTH                            04800000
+         ST    &SHSPL(1),16(0,15)                STORE SHSPL INTO LIST  04820000
+         MVI   16(15),X'01'                      SET LIST BIT ON        04840000
+.ICONTH  AIF   ('&ETXR' EQ '').ICONTI                                   04860000
+         AIF   ('&ETXR'(1,1) NE '(').ICONTI                             04880000
+         ST    &ETXR(1),20(0,15)                 STORE ETXR INTO LIST   04900000
+.ICONTI  AIF   ('&DPMOD' EQ '').ICONTJ                                  04920000
+         AIF   ('&DPMOD'(1,1) NE '(').ICONTJ                            04940000
+         STH   &DPMOD(1),24(15,0)                STORE DPMOD INTO LIST  04960000
+.ICONTJ  AIF   ('&LPMOD' EQ '').ICONTK                                  04980000
+         AIF   ('&LPMOD'(1,1) NE '(').ICONTK                            05000000
+         STC   &LPMOD(1),26(15,0)                STORE LPMOD INTO LIST  05020000
+.ICONTK  AIF   ('&JSCB' EQ '').ICONTL0                            20028 05022020
+         AIF   ('&JSCB'(1,1) NE '(').ICONTL0                      20028 05026020
+         ST    &JSCB(1),36(15)    INSERT JSCB INTO LIST            I270 05035019
+.ICONTL0 ANOP                                                     20021 05035420
+         AIF   ('&TSLOGON' NE 'YES').NOTSOLY                      20021 05035820
+         OI    8(15),X'04'              .SET TSOLOGON BIT.        20021 05036220
+.NOTSOLY ANOP                                                     20021 05036620
+         AIF   ('&STAI(1)' EQ '').ICONTO                          20021 05037020
+         AIF   (N'&STAI GT 2).ERROR                               20028 05037420
+         AIF   ('&TASKLIB' EQ '').ICONTS                          20021 05037820
+         OI    8(15),X'03'   .SET STAI AND TASKLIB FLAG BITS.     20021 05038220
+         AGO   .ICONTR                                            20021 05038620
+.ICONTS  OI    8(15),X'01'   .SET STAI FLAG BIT.                  20021 05039020
+.ICONTR  AIF   ('&STAI'(2,1) NE '(').ICONTM                       20021 05039420
+         ST    &STAI(1),44(0,15)   PUT STAI EXIT ADDR IN LIST     20028 05041420
+.ICONTM  AIF   ('&PURGE' EQ 'QUIESCE' AND '&ASYNCH' EQ 'NO').ICZ  20021 05041720
+         AIF   ('&PURGE' EQ 'QUIESCE' AND '&ASYNCH' EQ 'YES').ICY 20021 05042020
+         AIF   ('&PURGE' EQ 'HALT' AND '&ASYNCH' EQ 'NO').ICX     20021 05042320
+         AIF   ('&PURGE' EQ 'NONE' AND '&ASYNCH' EQ 'NO').ICW     20021 05042620
+         AIF   ('&PURGE' EQ 'HALT' AND '&ASYNCH' EQ 'YES').ICV    20021 05042920
+         AIF   ('&PURGE' EQ 'NONE' AND '&ASYNCH' EQ 'YES').ICU    20021 05043220
+         AGO   .ERROZ                                             20021 05043520
+.ICY     OI    44(15),X'04'        PURGE EQ QUIESCE,ASYNCH EQ YES 20021 05043820
+         AGO   .ICZ                                               20021 05044120
+.ICX     OI    44(15),X'01'        PURGE EQ HALT AND ASYNCH EQ NO 20021 05044420
+         AGO   .ICZ                                               20021 05044720
+.ICW     OI    44(15),X'02'        PURGE EQ NONE AND ASYNCH EQ NO 20021 05045020
+         AGO   .ICZ                                               20021 05045320
+.ICV     OI    44(15),X'05'        PURGE EQ HALT,ASYNCH EQ YES    20021 05045620
+         AGO   .ICZ                                               20021 05045920
+.ICU     OI    44(15),X'06'        PURGE EQ NONE, ASYNCH EQ YES   20021 05046220
+.ICZ     AIF   ('&STAI(2)' EQ '').ICONTO                          20021 05046520
+         AIF   ('&STAI(2)'(1,1) NE '(').ICONTO                    20021 05046820
+         ST    &STAI(2),40(0,15)   PUT STAI LIST ADDR IN LIST     20021 05047120
+.ICONTO  AIF   ('&TASKLIB' EQ '').ICONTP                          20021 05047420
+         AIF   ('&STAI(1)' NE '').ICONTQ                          20021 05047720
+         OI    8(15),X'02'   .SET TASKLIB FLAG BIT.               20021 05048020
+.ICONTQ  AIF   ('&TASKLIB'(1,1) NE '(').ICONTP                    20021 05050020
+         ST    &TASKLIB,48(,15)  .PUT TASKLIB DCB ADDR. IN LIST.  20021 05052020
+.ICONTP  B     52(0,15)      .AROUND LIST.                        20021 05056020
+&GNAME   DS    0F                                SUP. PARAM. LIST       05060000
+         AIF   ('&EP' EQ '').CNTA                                       05080000
+         DC    A(*+28)                           ADDRESS OF SYMB NAME   05100000
+         AGO   .CCHID                                              LCS1 05120017
+.CNTA    AIF   ('&EPLOC' EQ '').CNTC                                    05140000
+         AIF   ('&EPLOC'(1,1) EQ '(').CNTD                              05160000
+         DC    A(&EPLOC)                         ADDRESS OF SYMB NAME   05180000
+         AGO   .CCHID                                              LCS1 05200017
+.CNTC    AIF   ('&DE' EQ '').ERROR6                                     05220000
+         AIF   ('&DE'(1,1) EQ '(').CNTD                                 05240000
+         DC    X'80'                             SET BIT TO INDICATE DE 05260000
+         DC    AL3(&DE)                          DE ADDRESS             05280000
+         AGO   .CCHID                                              LCS1 05300017
+.CNTD    DC    A(0)                              DE OR EPLOC ADDRESS    05320000
+.CCHID   AIF   ('&HIARCHY' EQ '').CCCHID                           LCS1 05322017
+         AIF   ('&HIARCHY' EQ '0').CCHID0                          LCS1 05324017
+         AIF   ('&HIARCHY' EQ '1').CCHID1                          LCS1 05326017
+.CCCHID  DC    AL1(0)             NO HIARCHY                       LCS1 05328017
+         AGO   .CNTB                                               LCS1 05330017
+.CCHID0  DC    AL1(1)             HIARCHY=0                        LCS1 05332017
+         AGO   .CNTB                                               LCS1 05334017
+.CCHID1  DC    AL1(2)             HIARCHY=1                        LCS1 05336017
+.CNTB    AIF   ('&DCB' EQ '').CNTE                                      05340000
+         AIF   ('&DCB'(1,1) EQ '(').CNTE                                05360000
+         DC    AL3(&DCB)               DCB ADDRESS                 LCS1 05380017
+         AGO   .CNTF                                                    05400000
+.CNTE    DC    AL3(0)                  DCB ADDRESS                 LCS1 05420017
+.CNTF    AIF   ('&ECB' EQ '').CNTG                                      05440000
+         AIF   ('&ECB'(1,1) EQ '(').CNTG                                05460000
+         DC    A(&ECB)                           ECB ADDRESS            05480000
+         AGO   .CNTH                                                    05500000
+.CNTG    DC    A(0)                              ECB ADDRESS            05520000
+.CNTH    AIF   ('&GSPV' EQ '').CNTI                                     05540000
+         AIF   ('&GSPV'(1,1) EQ '(').CNTJ                               05560000
+         DC    A(&GSPV)                          GSPV VALUE             05580000
+         AGO   .CNTK                                                    05600000
+.CNTI    AIF   ('&GSPL' EQ '').CNTJ                                     05620000
+         AIF   ('&GSPL'(1,1) EQ '(').CNTJ                               05640000
+         DC    AL1(1)                            SET LIST BIT ON        05660000
+         DC    AL3(&GSPL)                        GSPL ADDRESS           05680000
+         AGO   .CNTK                                                    05700000
+.CNTJ    DC    A(0)                              GSPV VALUE OR GSPL ADR 05720000
+.CNTK    AIF   ('&SHSPV' EQ '').CNTL                                    05740000
+         AIF   ('&SHSPV'(1,1) EQ '(').CNTM                              05760000
+         DC    A(&SHSPV)                         SHSPV VALUE            05780000
+         AGO   .CNTN                                                    05800000
+.CNTL    AIF   ('&SHSPL' EQ '').CNTM                                    05820000
+         AIF   ('&SHSPL'(1,1) EQ '(').CNTM                              05840000
+         DC    AL1(1)                            SET LIST BIT ON        05860000
+         DC    AL3(&SHSPL)                       SHSPL ADDRESS          05880000
+         AGO   .CNTN                                                    05900000
+.CNTM    DC    A(0)                              SHSPL OR SHSPV         05920000
+.CNTN    AIF   ('&ROLL'(2,1) EQ 'N').ROLL1                         RORI 05925015
+&NUMB    SETA  2                            SET R.O. ABILITY BIT   RORI 05930015
+.ROLL1   AIF   ('&ROLL'(6,1) EQ 'N' OR '&ROLL'(5,1) EQ 'N').DEFLT1 RORI 05935015
+&NUMB    SETA  &NUMB+1                       SET R.O. INVOKE BIT   RORI 05940015
+.DEFLT1  DC    AL1(&NUMB)                        SET ROLLOUT BITS  RORI 05945015
+&NUMB    SETA  0                           REINITIALIZE TO ZERO    RORI 05950015
+         AIF   ('&ETXR' EQ '').CNTO                                RORI 05955015
+         AIF   ('&ETXR'(1,1) EQ '(').CNTO                               05960000
+         DC    AL3(&ETXR)                    EXIT ROUT. ADDRESS    RORI 05980015
+         AGO   .CNTP                                                    06000000
+.CNTO    DC    AL3(0)                        ETXR ROUT. ADDRESS    RORI 06020015
+.CNTP    AIF   ('&DPMOD' EQ '').CNTQ                                    06040000
+         AIF   ('&DPMOD'(1,1) EQ '(').CNTQ                              06060000
+         AIF   ('&DPMOD'(1,1) EQ '+' OR '&DPMOD'(1,1) EQ '-').SIGNC     06080000
+         DC    AL2(&DPMOD)                       DPMOD VALUE            06100000
+         AGO   .CNTR                                                    06120000
+.SIGNC   DC    AL2(0&DPMOD)                      DPMOD VALUE            06140000
+         AGO   .CNTR                                                    06160000
+.CNTQ    DC    AL2(0)                            DPMOD VALUE            06180000
+.CNTR    AIF   ('&LPMOD' EQ '').CNTS                                    06200000
+         AIF   ('&LPMOD'(1,1) EQ '(').CNTS                              06220000
+         DC    AL1(&LPMOD)                       LPMOD VALUE            06240000
+         AGO   .CNTT                                                    06260000
+.CNTS    DC    AL1(0)                            LPMOD VALUE            06280000
+.CNTT    AIF   ('&JSCB' EQ '').CNTT0A                              I270 06282019
+&NUMB    SETA  (&NUMB+64)              SET JSCB KEY ON             I270 06284019
+.CNTT0A  AIF   ('&GIVEJPQ' EQ 'NO').CNTT0B                         I270 06286019
+&NUMB    SETA  (&NUMB+32)              SET GIVEJPQ KEY ON          I270 06288019
+.CNTT0B  AIF   ('&KEY' EQ 'PROP').CNTT0                            I270 06290019
+&NUMB    SETA  (&NUMB+16)         SET KEYZERO KEY ON               I270 06292019
+.CNTT0   AIF   ('&SZERO' EQ 'YES').CNTT1                           I270 06301019
+&NUMB    SETA  (&NUMB+8)               SET SZERO KEY ON            I270 06310019
+.CNTT1   AIF   ('&SVAREA' EQ 'YES').CNTT2                          I270 06319019
+&NUMB    SETA  (&NUMB+4)               SET SVAREA KEY ON           I270 06328019
+.CNTT2   AIF   ('&JSTCB' NE 'YES').CNTT3                           I270 06337019
+&NUMB    SETA  (&NUMB+2)               SET JSTCB KEY ON            I270 06346019
+.CNTT3   AIF   ('&SM' NE 'SUPV').CNTV                              I270 06355019
+&NUMB    SETA  (&NUMB+1)               SET SM KEY ON               I270 06364019
+.CNTV    DC    AL1(&NUMB)                                               06380000
+         AIF   ('&EP' EQ '').CNTW                                       06400000
+         DC    CL8'&EP'                          EP SYMBOL              06420000
+         AGO   .CNTX                                               I270 06427019
+.CNTW    DC    CL8' '                                              I270 06434019
+.CNTX    AIF   ('&JSCB' EQ '').CONTQ6                             20028 06441020
+         AIF   ('&JSCB'(1,1) EQ '(').CONTQ6                        I270 06448019
+         AGO   .CNTY                                              20028 06455020
+.CONTQ6  DC    A(0)               ADDRESS OF JSCB                  I270 06469019
+.CNTY    AIF   ('&STAI' EQ '').TLICN                              20021 06469520
+         AIF   ('&STAI(2)' EQ '').CREG2                           20028 06470020
+         AIF   ('&STAI(2)'(1,1) EQ '(').CREG2                     20028 06470520
+         DC    AL4(&STAI(2))  STAI PARM LIST ADDR                 20028 06471020
+         AGO   .CKREG1                                            20028 06471520
+.CREG2   DC    AL4(0)         STAI PARM LIST ADDR                 20028 06472020
+.CKREG1  AIF   ('&STAI'(2,1) EQ '(').CREG1                        20028 06472520
+         DC    AL4(&STAI(1))  STAI EXIT RTN. ADDRESS              20028 06473020
+         AGO   .TLICNA                                            20021 06473520
+.CREG1   DC    AL4(0)         STAI EXIT ADDR                      20028 06474020
+         AGO   .TLICNA                                                  06474520
+.TLICN   DC    A(0,0)        .NO STAI PARM LIST OR EXIT ADDR.     20021 06475020
+.TLICNA  AIF   ('&TASKLIB' NE '').TLICNB                          20021 06475520
+         DC    A(0)          .NO TASKLIB.                         20021 06476020
+         AGO   .SVC                                               20021 06476520
+.TLICNB  AIF   ('&TASKLIB'(1,1) EQ '(').TLICNC                    20021 06477020
+         DC    A(&TASKLIB)   .TASKLIB DCB ADDRESS.                20021 06477520
+         AGO   .SVC                                               20021 06478020
+.TLICNC  DC    A(0)          .TASKLIB DCB ADDRESS.                20021 06478520
+.SVC     SVC   42                                ISSUE ATTACH SVC       06480000
+         MEXIT                                                    20028 06484020
+.ERROZ   MNOTE 'PURGE AND/OR ASYNCH PARAMETER INCORRECT'          20021 06488020
+         AGO   .END                                               20021 06492020
+.ERROR   MNOTE   'MORE THAN ONE STAI PARM LIST ADDRESS'           20028 06496020
+.END     MEND                                                           06500000

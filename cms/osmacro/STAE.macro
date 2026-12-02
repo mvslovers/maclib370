@@ -1,0 +1,189 @@
+         MACRO                                                          00500020
+&NAME    STAE  &EXIT,&TYPE,&PARAM=I,&XCTL=NO,&MF=I,&PURGE=,&ASYNCH=,   *01000020
+               &TCB=                                                    01500020
+         LCLA  &LENGTH                                                  02000020
+         LCLA  &FLAGS                                             20049 02500020
+         LCLA  &ANDOFF                                            20049 03000020
+         LCLB  &ASY                                               20049 03500020
+         LCLB  &HALT                                              20049 04000020
+         LCLB  &NONE                                              20049 04500020
+         LCLB  &TCBON                                             20028 05000020
+         LCLB  &ASYOFF                                            20049 05500020
+         LCLB  &PRGOFF                                            20049 06000020
+         LCLC  &GNAME                                                   06500020
+         LCLC  &LNAME                                             20049 07000020
+&ASY     SETB  ('&ASYNCH' EQ 'YES')                               20049 07500020
+&HALT    SETB  ('&PURGE' EQ 'HALT')                               20049 08000020
+&NONE    SETB  ('&PURGE' EQ 'NONE')                               20049 08500020
+&TCBON   SETB  ('&TCB' NE '')                                     20028 09000020
+&FLAGS   SETA  128*&TCBON+4*&ASY+2*&NONE+&HALT                    20049 09500020
+         AIF   ('&TCB' EQ '').NOSTAI                              20028 10000020
+&LENGTH  SETA  16                                                 20028 10500020
+         AGO   .STAI                                              20028 11000020
+.NOSTAI  ANOP                                                     20028 11500020
+&LENGTH  SETA  12                                                 20028 12000020
+.STAI    ANOP                                                     20028 12500020
+         AIF   ('&ASYNCH' NE '' AND '&ASYNCH' NE 'NO' AND '&ASYNCH' NE C13000020
+               'YES').ERRASY                                      20049 13500020
+         AIF   ('&PURGE' NE '' AND '&PURGE' NE 'HALT' AND '&PURGE' NE  C14000020
+               'NONE' AND '&PURGE' NE 'QUIESCE').PURERR           20049 14500020
+         AIF   ('&MF(1)' EQ 'I').IROUT                                  15000020
+         AIF   ('&MF(1)' EQ 'L').LROUT                                  15500020
+         AIF   ('&MF(1)' EQ 'E').EROUTA                                 16000020
+         IHBERMAC 35,,&MF(1)            INVALID MF= OPERAND             16500020
+         MEXIT                                                          17000020
+.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*  20049 17500020
+.*                                                                20049 18000020
+.*       EXECUTE ROUTE       MF=E                                 20049 18500020
+.*                                                                20049 19000020
+.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*  20049 19500020
+.EROUTA  AIF   (N'&MF GT 2).EXCESSA                                     20000020
+.EROUT   AIF   ('&MF(2)' NE '').EXEC                                    20500020
+.NOPARM  IHBERMAC 24                    REQ'D. PARMS. MISSING           21000020
+         MEXIT                                                          21500020
+.EXEC    ANOP                                                           22000020
+&ASYOFF  SETB  ('&ASYNCH' EQ 'NO')                                20049 22500020
+&PRGOFF  SETB  ('&PURGE' NE '')                                   20049 23000020
+&ANDOFF  SETA  255-(4*&ASYOFF+3*&PRGOFF)                          20049 23500020
+&NAME    IHBINNRA &MF(2)                LOAD LIST ADDR IN REG 1         24000020
+         AIF   ('&EXIT' EQ '').TSTPX                                    24500020
+         XC    1(3,1),1(1) .            CLEAR EXIT ADDR. IN LIST        25000020
+         AIF   ('&EXIT' EQ '0').TSTPX                             20049 25500020
+         AIF   ('&EXIT'(1,1) EQ '(').ST1                                26000020
+         IHBINNRA ,&EXIT                LOAD NEW EXIT ADDR IN REG 0     26500020
+         O     0,0(1) .                 OR EXIT ADDR. INTO LIST         27000020
+         ST    0,0(1)                                                   27500020
+         AGO   .TSTPX                                                   28000020
+.ST1     ANOP                                                     20049 28500020
+         LA    &EXIT,0&EXIT .           ADDR OF EXIT ROUTINE            29000020
+         O     &EXIT,0(1) .             OR EXIT ADDR. INTO LIST         29500020
+         ST    &EXIT,0(1)                                               30000020
+.TSTPX   ANOP                                                     20049 30500020
+         AIF   (&ANDOFF EQ 255).TESTOR                            20049 31000020
+         NI    0(1),&ANDOFF .           TURN OFF FLAG BITS              31500020
+.TESTOR  ANOP                                                     20049 32000020
+         AIF   (&FLAGS EQ 0).TSTPX1                               20049 32500020
+         OI    0(1),&FLAGS .            FLAGS FOR TCB,                  33000020
+*                                       PURGE AND ASYNCH                33500020
+.TSTPX1  ANOP                                                     20049 34000020
+         AIF   ('&PARAM' EQ 'I').ETSTTCB                          20028 34500020
+         AIF   ('&PARAM'(1,1) EQ '(').ST2                               35000020
+         IHBINNRA ,&PARAM                                               35500020
+         ST    0,4(1) .                 MODIFY REMOTE LIST - PARM ADDR  36000020
+         AGO   .ETSTTCB                                           20028 36500020
+.ST2     ST    &PARAM,4(1) .           MODIFY LIST - PARAM ADDR         37000020
+.ETSTTCB AIF   ('&TCB' EQ '').TSTOPT                              20028 37500020
+         AIF   ('&TCB'(1,1) EQ '(').ST3                           20028 38000020
+         IHBINNRA ,&TCB                                           20028 38500020
+         ST    0,8(1) .                MODIFY LIST - TCB ADDR.          39000020
+         AGO   .TSTOPT                                            20028 39500020
+.ST3     ST    &TCB,8(1)     .         MODIFY LIST - TCB ADDR           40000020
+.TSTOPT  AIF   ('&EXIT' EQ '0').CANCEL                                  40500020
+         AGO   .OPTTST                                                  41000020
+.EXCESSA MNOTE *,'***     EXCESS PARAMETERS W/MF=E IGNORED'             41500020
+         AGO   .EROUT                                                   42000020
+.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*  20049 42500020
+.*                                                                20049 43000020
+.*       LIST ROUTE          MF=L                                 20049 43500020
+.*                                                                20049 44000020
+.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*  20049 44500020
+.LROUT   AIF   (N'&MF GT 1).EXCESS                                20028 45000020
+.LROUT1  ANOP                                                     20049 45500020
+         DS    0F                                                       46000020
+&NAME    DC    AL1(&FLAGS) .        FLAGS FOR TCB,                      46500020
+*                                   PURGE AND ASYNCH                    47000020
+         AIF   ('&EXIT' NE '').LREGA                              20049 47500020
+         DC    AL3(0) .             EXIT ADDR. NOT SPECIFIED            48000020
+         AGO   .LREGB                                                   48500020
+.LREGA   AIF   ('&EXIT'(1,1) EQ '(').LISTERR                            49000020
+         DC    AL3(&EXIT) .         STAE EXIT ROUTINE ADDR.             49500020
+.LREGB   AIF   ('&PARAM' NE 'I').LREGC                                  50000020
+         DC    A(0) .                   PARM. LIST ADDR. NOT SPECIFIED  50500020
+         AGO   .LREGD                                             20028 51000020
+.LREGC   AIF   ('&PARAM'(1,1) EQ '(').LISTERR                           51500020
+         DC    A(&PARAM) .              STAE EXIT PARM. LIST ADDR.      52000020
+.LREGD   AIF   ('&TCB' EQ '').LREGE                               20028 52500020
+         AIF   ('&TCB'(1,1) EQ '(').LISTERR                       20028 53000020
+         DC    A(&TCB)       . TCB ADDRESS                              53500020
+         MEXIT                                                          54000020
+.LREGE   DC    A(0) .                  TCB NOT SPECIFIED                54500020
+         MEXIT                                                          55000020
+.EXCESS  MNOTE *,'***     EXCESS PARAMETERS W/MF=L IGNORED'             55500020
+         AGO   .LROUT1                                                  56000020
+.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*  20049 56500020
+.*                                                                20049 57000020
+.*       REGULAR ROUTE       MF=I                                 20049 57500020
+.*                                                                20049 58000020
+.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*  20049 58500020
+.IROUT   AIF   ('&EXIT' EQ '').NOPARM                                   59000020
+         AIF   ('&EXIT' NE '0').STDA                                    59500020
+&NAME    DS    0H                                                       60000020
+.CANCEL  LA    0,4 .                    INDICATE CANCEL OPTION          60500020
+         AGO   .SVC1                                                    61000020
+.STDA    CNOP  0,4 .                    ESTAB. FULL WD. BOUND. ALIGN.   61500020
+&LNAME   SETC  'IHB'.'&SYSNDX'                                    20049 62000020
+&NAME    BAL   1,*+&LENGTH . PUT LIST ADDR IN REG1 AND BR AROUND        62500020
+&LNAME   EQU   *                                                        63000020
+         AIF   ('&EXIT'(1,1) EQ '(').EREG1                              63500020
+         DC    AL1(&FLAGS) .           FLAGS FOR TCB,                   64000020
+*                                      PURGE AND ASYNCH                 64500020
+         DC    AL3(&EXIT)   .            STAE EXIT ROUTINE ADDR.        65000020
+         AGO   .STDB                                                    65500020
+.EREG1   DC    A(0) .                  SPACE FOR STAE EXIT RTN ADDRESS  66000020
+.STDB    ANOP                                                     20049 66500020
+         AIF   ('&PARAM' EQ 'I' OR '&PARAM'(1,1) EQ '(').STDC1          67000020
+         DC    A(&PARAM) .              STAE EXIT PARM. LIST ADDR.      67500020
+         AGO   .TCBTST                                            20028 68000020
+.STDC1   DC    A(0) .                  SPACE FOR PARM LIST ADDR         68500020
+.TCBTST  AIF   ('&TCB' EQ '').TSTSW                               20028 69000020
+         AIF   ('&TCB'(1,1) EQ '(').TCBREG                        20028 69500020
+         DC    A(&TCB)      .                    TCB ADDR               70000020
+         AGO   .TSTSW                                             20028 70500020
+.TCBREG  DC    A(0) .                  SPACE FOR TCB ADDR               71000020
+         ST    &TCB,&LNAME+8       .  PUT TCB ADDR IN LIST              71500020
+.TSTSW   ANOP                                                     20049 72000020
+         AIF   ('&EXIT'(1,1) NE '(').CHKPARM                      20049 72500020
+         ST    &EXIT,&LNAME .          PUT EXIT ADDR. IN LIST           73000020
+         MVI   &LNAME,&FLAGS .         PUT IN FLAGS FOR TCB,            73500020
+*                                      PURGE AND ASYNCH                 74000020
+.CHKPARM ANOP                                                     20049 74500020
+         AIF   ('&PARAM'(1,1) NE '(').OPTTST                      20028 75000020
+         ST    &PARAM,&LNAME+4 . PUT PARAM ADDR. IN LIST                75500020
+.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*  20049 76000020
+.*                                                                20049 76500020
+.*       COMMON TO E ROUTE AND I ROUTE                            20049 77000020
+.*                                                                20049 77500020
+.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*.*  20049 78000020
+.OPTTST  AIF   (('&TCB' NE '') AND ('&TYPE' EQ 'OV')).BADOPT      20028 78500020
+         AIF   (('&TYPE' EQ '') OR ('&TYPE' EQ 'CT')).CREATE      20028 79000020
+         AIF   ('&TYPE' EQ 'OV').OVRLAY                                 79500020
+.BADOPT  IHBERMAC  49,,&TYPE           INVALID OPTION-STD. FORM   20028 80000020
+         MEXIT                                                          80500020
+.CREATE  ANOP                                                     20049 81000020
+         SR    0,0 .                   INDICATE CREATE OPTION           81500020
+         AGO   .SVC                                                     82000020
+.OVRLAY  LA    0,8 .                   INDICATE OVERLAY OPTION          82500020
+.SVC     AIF   ('&XCTL' EQ 'NO').NOXCTL                                 83000020
+         AIF   ('&XCTL' NE 'YES').BADXCTL                               83500020
+         AIF   ('&MF' EQ 'I').SVC1                                20049 84000020
+&GNAME   SETC  'IHB'.'&SYSNDX'                                    20049 84500020
+         CNOP  0,4 .                   FORCE FULL WORD ALIGNMENT        85000020
+         O     1,&GNAME .              XCTL=YES - MAKE REG 1 NEGATIVE   85500020
+         B     *+8 .                   BRANCH AROUND CONSTANT           86000020
+&GNAME   DC    X'80000000' .           MASK TO SET REG 1 NEGATIVE       86500020
+.SVC1    SVC   60 .                    ISSUE STAE SVC                   87000020
+         MEXIT                                                          87500020
+.NOXCTL  ANOP                                                     20049 88000020
+         AIF   ('&MF(1)' EQ 'E' AND 'MF(2)' NE '1').SVC1          20049 88500020
+         LA    1,0(1) .                 MAKE REG1 POS.  XCTL=NO         89000020
+         AGO   .SVC1                                                    89500020
+.BADXCTL MNOTE 8,'***     XCTL=&XCTL - PARAMETER INVALID'               90000020
+         MEXIT                                                          90500020
+.LISTERR IHBERMAC 69                    REG NOTE W/MF=L - INVALID       91000020
+         MEXIT                                                    20049 91500020
+.ERRASY  ANOP                                                     20049 92000020
+         IHBERMAC  54,,&ASYNCH                                    20049 92500020
+         MEXIT                                                    20049 93000020
+.PURERR  ANOP                                                     20049 93500020
+         IHBERMAC  54,,&PURGE                                     20049 94000020
+         MEND                                                     20049 94500020

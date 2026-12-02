@@ -1,0 +1,16 @@
+         MACRO                                                          00001000
+&N       DMSEXS &O,&A1,&A2,&A3                                          00002000
+         LCLC  &S                                                       00003000
+&S       SETC  '&SYSNDX'                                                00004000
+&N       BAL   1,DMSS&S                LOAD PARAMETER REG 1             00005000
+         AIF   ('&A3' NE '').A3                                         00006000
+         AIF   ('&A2' NE '').A2                                         00007000
+         &O    &A1                     EXECUTE THIS WITH SYSTEM KEY     00008000
+         AGO   .S                                                       00009000
+.A2      &O    &A1,&A2                 EXECUTE THIS WITH SYSTEM KEY     00010000
+         AGO   .S                                                       00011000
+.A3      &O    &A1,&A2,&A3             EXECUTE THIS WITH SYSTEM KEY     00012000
+.S       BR    1                       RETURN TO SVC-HANDLER            00013000
+DMSS&S   SVC   203                                                      00014000
+         DC    H'-9'                   DMSEXS CODE                      00015000
+         MEND                                                           00016000

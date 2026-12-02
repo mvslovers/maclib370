@@ -1,0 +1,157 @@
+         MACRO                                                          00020000
+         IHBOPLST &NULL,&OPRNDS,&NAME,&MF=I                             00040000
+         GBLB  &IHBSWA,&IHBSWB                                          00060000
+         GBLC  &IHBNO                                                   00080000
+         LCLC  &GNAME,&AA,&BB                                           00100000
+         LCLA  &A,&B,&C,&D,&E,&ATTRN                                    00120000
+&ATTRN   SETA  N'&OPRNDS                                                00140000
+&GNAME   SETC  'IHB'.'&SYSNDX'                                          00160000
+         AIF   ('&MF' EQ 'L').CONTA                                     00180000
+         AIF   ('&MF' EQ 'I').IROUT                                     00200000
+         AGO   .EROUT                                                   00220000
+.ERROR1  IHBERMAC 35,&IHBNO,&MF             MF PARAMETER BAD            00240000
+         MEXIT                                                          00260000
+.ERROR2  IHBERMAC 69,&IHBNO                 REG. NOT. W/ MF=L           00280000
+         MEXIT                                                          00300000
+.CONTA   AIF   ('&NAME' EQ '').NONAME                                   00320000
+&NAME    DS    0F                                                       00340000
+.NONAME  ANOP                                                           00360000
+         AIF   ('&OPRNDS'(1,1) NE '(').CONTXY                           00380000
+         AIF   ('&OPRNDS'(2,1) EQ ',').SKIPC                            00400000
+.CONTXY  AIF   (&ATTRN GT 1).LROUT                                      00420000
+&B       SETA  0-1                                                      00440000
+         AGO   .NEAREND                                                 00460000
+.LROUT   AIF   ('&OPRNDS(&B+1)' EQ '').SKIPC                            00480000
+&AA      SETC  '&OPRNDS(&B+1)'                                          00500000
+         AIF   ('&AA'(1,1) EQ '(').ERROR2                               00520000
+         DC    A(&OPRNDS(&B+1))      PROB.PROG.PARAMETER                00540000
+         AGO   .AROUND                                                  00560000
+.SKIPC   DC    A(0)                              PROB. PROG. PARAMETER  00580000
+.AROUND  AIF   (&B+2 EQ &ATTRN).NEAREND                                 00600000
+&B       SETA  &B+1                                                     00620000
+         AGO   .LROUT                                                   00640000
+.NEAREND AIF   ('&OPRNDS(&B+2)' EQ '').SKIPD                            00660000
+&AA      SETC  '&OPRNDS(&B+2)'                                          00680000
+         AIF   ('&AA'(1,1) EQ '(').ERROR2                               00700000
+         DC    B'&IHBSWA.0000000'                SET VL SWITCH BIT      00720000
+         DC    AL3(&OPRNDS(&B+2))   PROB.PROG.PARAMETER                 00740000
+         AGO   .END                                                     00760000
+.SKIPD   DC    B'&IHBSWA.0000000'                SET VL SWITCH BIT      00780000
+         DC    AL3(0)                            PROB. PROG. PARAMETER  00800000
+         AGO   .END                                                     00820000
+.IROUT   AIF   ('&OPRNDS'(1,1) NE '(').LOOPC                            00840000
+         AIF   ('&OPRNDS'(2,1) EQ ',').SKIPA                            00860000
+.LOOPC   AIF   ('&OPRNDS(&B+1)' EQ '').SKIPA                            00880000
+&AA      SETC  '&OPRNDS(&B+1)'                                          00900000
+         AIF   ('&AA'(1,1) NE '(').SKIPA                                00920000
+         ST    &OPRNDS(&B+1),&GNAME+&C           STORE INTO PARAM. LIST 00940000
+.SKIPA   AIF   (&B+1 EQ &ATTRN).THRU                                    00960000
+&B       SETA  &B+1                                                     00980000
+&C       SETA  &C+4                                                     01000000
+         AGO   .LOOPC                                                   01020000
+.THRU    AIF   (NOT &IHBSWA).CONTON                                     01040000
+         AIF   ('&OPRNDS(&B+1)' EQ '').CONTON                           01060000
+         AIF   ('&OPRNDS(&B+1)'(1,1) NE '(').CONTON                     01080000
+         MVI   &GNAME+&C,X'80'                   SET LAST WORD BIT ON   01100000
+.CONTON  CNOP  0,4                                                      01120000
+         BAL   1,&GNAME.A                        LOAD LIST ADDR IN REG1 01140000
+&GNAME   EQU   *                                                        01160000
+         AIF   (&ATTRN GT 1).LOOP2                                      01180000
+&D       SETA  0-1                                                      01200000
+         AGO   .NEARDON                                                 01220000
+.LOOP2   AIF   ('&OPRNDS'(1,2) EQ '(,').SKIPB                           01240000
+.LOOPD   AIF   ('&OPRNDS(&D+1)' EQ '').SKIPB                            01260000
+&AA      SETC  '&OPRNDS(&D+1)'                                          01280000
+         AIF   ('&AA'(1,1) EQ '(').SKIPB                                01300000
+         DC    A(&OPRNDS(&D+1))    PROB.PROG.PARAMETER                  01320000
+         AGO   .NEXTSTP                                                 01340000
+.SKIPB   DC    A(0)                              PROB. PROG. PARAMETER  01360000
+.NEXTSTP AIF   (&D+2 EQ &ATTRN).NEARDON                                 01380000
+&D       SETA  &D+1                                                     01400000
+         AGO   .LOOPD                                                   01420000
+.NEARDON AIF   ('&OPRNDS(&D+2)' EQ '').SKIPE                            01440000
+         AIF   ('&OPRNDS(&D+2)'(1,1) EQ '(').SKIPF                      01460000
+         DC    B'&IHBSWA.0000000'                SET VL SWITCH BIT      01480000
+         DC    AL3(&OPRNDS(&D+2))                PROB. PROG. PARAMETER  01500000
+         AGO   .ENDOF                                                   01520000
+.SKIPE   DC    B'&IHBSWA.0000000'                SET VL SWITCH BIT      01540000
+         DC    AL3(0)                            PROB. PROG. PARAMETER  01560000
+         AGO   .ENDOF                                                   01580000
+.SKIPF   DC    A(0)                              PROB. PROG. PARAMETER  01600000
+.ENDOF   ANOP                                                           01620000
+&GNAME.A EQU   *                                                        01640000
+         AGO   .END                                                     01660000
+.EROUT   AIF   (N'&MF NE 2).ERROR1                                      01680000
+         AIF   ('&MF(1)' NE 'E').ERROR1                                 01700000
+         IHBINNRA &MF(2)                    LOAD REG 1 WITH LIST ADDR   01720000
+.CONTB   AIF   ('&OPRNDS' EQ '').END                                    01740000
+         AIF   (&IHBSWB).CONTC                                          01760000
+         AIF   ('&OPRNDS'(1,1) NE '(').LOOPA                            01780000
+         AIF   ('&OPRNDS'(2,1) EQ ',').CONTD                            01800000
+.LOOPA   AIF   ('&OPRNDS(&B+1)' EQ '').CONTD                            01820000
+&AA      SETC  '&OPRNDS(&B+1)'                                          01840000
+         AIF   ('&AA'(1,1) EQ '(').ISREG                                01860000
+&A       SETA  &C+14                                                    01880000
+         LA    &A,&OPRNDS(&B+1)   PICKUP PARAMETER                      01900000
+         AGO   .CONTE                                                   01920000
+.ISREG   ANOP                                                           01940000
+         AIF   (&C EQ 0).CONTQQ                                         01960000
+.GOBACK  ANOP                                                           01980000
+&A       SETA  &C+14                                                    02000000
+         LR    &A,&OPRNDS(&B+1)                  PICK UP PARAMETER      02020000
+.CONTE   AIF   (&B+1 EQ &ATTRN).ALLDUN                                  02040000
+         AIF   (&C EQ 0-14).CONTF                                       02060000
+         AIF   (&C EQ 1).CONTG                                          02080000
+&C       SETA  &C+1                                                     02100000
+         AGO   .CONTH                                                   02120000
+.CONTQQ  AIF   (&B+1 EQ &ATTRN).CONTXX                                  02140000
+         AIF   ('&OPRNDS(&B+2)' NE '').GOBACK                           02160000
+.CONTXX  ANOP                                                           02180000
+         ST    &OPRNDS(&B+1),&E.(0,1)            STORE INTO PARAM. LIST 02200000
+         AGO   .INCRMT                                                  02220000
+.CONTG   ANOP                                                           02240000
+&C       SETA  0-14                                                     02260000
+.CONTH   ANOP                                                           02280000
+&B       SETA  &B+1                                                     02300000
+&D       SETA  &D+4                                                     02320000
+         AGO   .LOOPA                                                   02340000
+.CONTD   AIF   (&C EQ 0).INCRMT                                         02360000
+         AIF   (&C NE 1).PUTTWO                                         02380000
+         ST    14,&E.(0,1)                       STORE INTO PARAM. LIST 02400000
+         AGO   .INCRMT                                                  02420000
+.PUTTWO  STM   14,15,&E.(1)                      STORE INTO PARAM. LIST 02440000
+         AGO   .INCRMT                                                  02460000
+.CONTF   STM   14,0,&E.(1)                       STORE INTO PARAM. LIST 02480000
+.INCRMT  AIF   (&B+1 EQ &ATTRN).QUIT                                    02500000
+&C       SETA  0                                                        02520000
+&B       SETA  &B+1                                                     02540000
+&D       SETA  &D+4                                                     02560000
+&E       SETA  &D                                                       02580000
+         AGO   .LOOPA                                                   02600000
+.ALLDUN  AIF   (&C NE 0).CONTJ                                          02620000
+         ST    14,&E.(0,1)                       STORE INTO PARAM. LIST 02640000
+         AGO   .QUIT                                                    02660000
+.CONTJ   ANOP                                                           02680000
+&A       SETA  &C+14                                                    02700000
+         STM   14,&A,&E.(1)                      STORE INTO PARAM. LIST 02720000
+         AGO   .QUIT                                                    02740000
+.CONTC   AIF   ('&OPRNDS'(1,1) NE '(').LOOPB                            02760000
+         AIF   ('&OPRNDS'(2,1) EQ ',').CONTK                            02780000
+.LOOPB   AIF   ('&OPRNDS(&B+1)' EQ '').CONTK                            02800000
+&AA      SETC  '&OPRNDS(&B+1)'                                          02820000
+         AIF   ('&AA'(1,1) EQ '(').ISAREGA                              02840000
+         LA    0,&OPRNDS(&B+1)    PICKUP  PARAMETER                     02860000
+         ST    0,&D.(0,1)                        STORE INTO PARAM. LIST 02880000
+         AGO   .CONTK                                                   02900000
+.ISAREGA ANOP                                                           02920000
+         ST    &OPRNDS(&B+1),&D.(0,1)            STORE INTO PARAM. LIST 02940000
+.CONTK   AIF   (&B+1 EQ &ATTRN).QUIT                                    02960000
+&B       SETA  &B+1                                                     02980000
+&D       SETA  &D+4                                                     03000000
+         AGO   .LOOPB                                                   03020000
+.QUIT    AIF   (NOT &IHBSWA).END                                        03040000
+&A       SETA  &ATTRN*4-4                                               03060000
+         MVI   &A.(1),X'80'                      SET LAST WORD BIT ON   03080000
+         AGO   .END                                                     03100000
+.END     ANOP                                                           03120000
+         MEND                                                           03140000

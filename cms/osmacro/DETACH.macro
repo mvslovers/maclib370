@@ -1,0 +1,12 @@
+        MACRO                                                           00020020
+&NAME    DETACH &TCB,&STAE=                                       20021 00040020
+         AIF   ('&TCB' EQ '').E1                                        00060000
+&NAME    IHBINNRA &TCB                      LOAD REG 1                  00080000
+         AIF   ('&STAE' EQ '' OR '&STAE' EQ 'NO').G1              20021 00084020
+         LA    0,X'80'        GET BIT IN REGISTER                 20021 00088020
+         SLL   0,24           SHIFT INTO HIGH BIT POSITION        20021 00092020
+         OR    1,0            SET HIGH ORDER BIT IN REG 1         20021 00096020
+.G1     SVC   62             ISSUE DETACH SVC                           00106020
+         MEXIT                                                          00120000
+.E1      IHBERMAC 01,324                    MISSING PARAMETER           00140000
+         MEND                                                           00160000

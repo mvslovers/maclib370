@@ -1,0 +1,692 @@
+         MACRO                                                          00020000
+         DCBD  &DSORG=,&DEVD=                                           00040000
+         GBLB  &ONESW                                                   00060000
+         LCLA  &A0                                                      00080000
+         LCLB  &B0,&B1,&B2,&B3,&B4,&B5,&B6,&B7,&B8,&B9                  00100000
+         LCLB  &BA,&BB,&BC,&BD,&BE,&BF,&BG,&BH,&BS                      00110019
+         LCLB  &BI                                                      00120019
+         LCLB  &BJ,&BK                                                  00130020
+         LCLC  &C0                                                      00140000
+.*                                                                      00140520
+.*         RELEASE 22 DELETIONS/CHANGES                                 00141020
+.*         RELEASE 21 DELETIONS/CHANGES                                 00141520
+.*         RELEASE 20 DELETIONS/CHANGES                                 00142020
+.*                                                               S20038 00144020
+.*                                                               S20002 00145020
+.*                                                               M0018  00145120
+.*                                                               M0446  00145220
+.*                                                               A34468 00145320
+.*                                                               M0645  00145620
+.*         RELEASE 19 DELETIONS/CHANGES                                 00146020
+.* 034510-034534                                                  M4744 00150019
+.*                                                                      00160000
+.*                      TEST PREVIOUS USE OF THIS MACRO                 00180000
+.*                                                                      00200000
+         AIF   (NOT &ONESW).SETSW                                       00220000
+         IHBERMAC 172                                                   00240000
+         MEXIT                                                          00260000
+.SETSW   ANOP                                                           00280000
+&ONESW   SETB  1                                                        00300000
+.*                      ANALYZE DSORG OPERAND                           00320000
+.*                                                                      00340000
+&A0      SETA  N'&DSORG                                                 00360000
+.A1      AIF   (&A0 LE 0).D0           IF ZERO LOOP FINISHED            00380000
+&C0      SETC  '&DSORG(&A0)'                                            00400000
+.*                                                                      00420000
+         AIF   ('&C0' EQ 'IS' OR '&C0' EQ 'PS' OR '&C0' EQ 'BS' OR '&C0*00440000
+               ' EQ 'QS' OR '&C0' EQ 'DA' OR '&C0' EQ 'CX' OR '&C0' EQ *00460000
+               'CQ' OR '&C0' EQ 'MQ' OR '&C0' EQ 'LR').A2               00480000
+         AIF   ('&C0' EQ 'XE' OR '&C0' EQ 'XA' OR '&C0' EQ 'PO' OR '&C0*00500000
+               ' EQ 'BX' OR '&C0' EQ 'QX' OR '&C0' EQ 'GS' OR '&C0' EQ X00520000
+               'TQ' OR '&C0' EQ 'TX' OR '&C0' EQ '').A2  IF VALID DSORG 00540020
+         IHBERMAC 156,DSORG,&C0                                         00560000
+         AGO   .AA                                                      00580000
+.*                                                                      00600000
+.*                      SET CODES FOR DSORG                             00620000
+.*                                                                      00640000
+.A2      ANOP                                                           00660000
+&B0      SETB  (&B0 OR '&C0' EQ 'IS')                                   00680000
+&B1      SETB  (&B1 OR '&C0' EQ 'BX' OR '&C0' EQ 'CX')                  00700000
+&B2      SETB  (&B2 OR '&C0' EQ 'DA')                                   00720000
+&B3      SETB  (&B3 OR '&C0' EQ 'QX' OR '&C0' EQ 'CX')                  00740000
+&B4      SETB  (&B4 OR '&C0' EQ 'CQ')                                   00760000
+&B5      SETB  (&B5 OR '&C0' EQ 'MQ')                                   00780000
+&B6      SETB  (&B6 OR '&C0' EQ 'XA')                                   00800000
+&B7      SETB  (&B7 OR '&C0' EQ 'QS' OR '&C0' EQ 'PS')                  00820000
+&B8      SETB  (&B8 OR '&C0' EQ 'BS' OR '&C0' EQ 'PO' OR '&C0' EQ 'PS') 00840000
+&B9      SETB  (&B9 OR '&C0' EQ 'XE')                                   00860000
+&BE      SETB  (&BE OR '&C0' EQ 'LR')                                   00880000
+&BF      SETB  (&BF OR '&C0' EQ 'GS')                                   00900000
+&BJ      SETB  (&BJ OR '&C0' EQ 'TX')                                   00906020
+&BK      SETB  (&BK OR '&C0' EQ 'TQ')                                   00912020
+.AA      ANOP                                                           00920000
+&A0      SETA  &A0-1                   STEP ELEMENT COUNTER             00940000
+         AGO   .A1                     TO REPEAT LOOP                   00960000
+.D0      AIF   (&B0 OR &B1 OR &B2 OR &B3 OR &B4 OR &B5 OR &B6 OR &B7 OR*00980000
+                &B8 OR &B9 OR &BE OR &BF OR &BK OR &BJ).D0A             01000020
+         IHBERMAC 173                                                   01020000
+.D0A     AIF   (T'&DEVD NE 'O').D1     IF DEVD CODED                    01040000
+         AIF   ('&BF' EQ '1').B1                                        01060000
+         AIF   (NOT (&B7 OR &B8 OR &B9)).B1  IF NO ASSUMED DEV INT      01080000
+&BA      SETB  1                                                        01100000
+&BB      SETB  ('&DSORG' NE '(PO)')                                     01120000
+&BC      SETB  ('&DSORG' NE '(PO)')                                     01140000
+&BD      SETB  ('&DSORG' NE '(PO)')                                     01160000
+&BI      SETB  ('&DSORG' NE '(PO)')                                     01166019
+&BH      SETB  ('&DSORG' NE '(PO)')                                     01172019
+         AIF   ('&DSORG' EQ '(PO)').D1                                  01180000
+         IHBERMAC 174                                                   01200000
+         AGO   .B1                                                      01220000
+.D1      ANOP                                                           01240000
+&A0      SETA  N'&DEVD                 SET ELEMENT COUNT                01260000
+.D2      AIF   (&A0 LE 0).B1           IF ZERO LOOP FINISHED            01280000
+&C0      SETC  '&DEVD(&A0)'            ISOLATE ELEMENT                  01300000
+         AIF   ('&C0' EQ 'DA' OR '&C0' EQ 'TA' OR '&C0' EQ 'PT' OR '&C0*01320000
+               ' EQ 'PR' OR '&C0' EQ 'RD' OR '&C0' EQ 'PC' OR '&C0' EQ *01330014
+               'BS' OR '&C0' EQ 'WT').D3                                01340019
+         AIF   ('&C0' EQ 'MR' OR '&C0' EQ 'OR').D3                      01350019
+         AIF   ('&C0' EQ '').D4                                         01360000
+         IHBERMAC 157,DEVD,&C0                                          01380000
+         AGO   .D4                     TO DO NEW LOOP                   01400000
+.D3      ANOP                          TEST OPERAND VALUES              01420000
+&B9      SETB  (&B9 OR T'&DSORG EQ 'O')  FORCE EXCP EXTENDED            01440000
+&BA      SETB  ('&C0' EQ 'DA' OR &BA)  DIRECT ACCESS DEVICE             01460000
+&BB      SETB  ('&C0' EQ 'TA' OR &BB)  MAG TAPE DEVICE                  01480000
+&BC      SETB  ('&C0' EQ 'PT' OR &BC)  PAPER TAPE DEVICE                01500000
+&BD      SETB  ('&C0' EQ 'PR' OR '&C0' EQ 'RD' OR '&C0' EQ 'PC' OR &BD) 01520000
+&BS      SETB  ('&C0' EQ 'BS' OR &BS)                                   01530014
+&BG      SETB  (&BG OR '&C0' EQ 'WT')                                   01535017
+&BI      SETB  (&BI OR '&C0' EQ 'MR')   MAGNETIC CHAR READER            01536019
+&BH      SETB  ('&C0' EQ 'OR' OR &BH)   OPTICAL READER                  01537019
+.D4      ANOP                                                           01540000
+&A0      SETA  &A0-1                   STEP ELEMENT COUNTER             01560000
+         AGO   .D2                     TO DO NEW LOOP                   01580000
+.B1      AIF   ('&DSORG(1)' EQ 'LR').BA  SKIP OVER COMMENTS             01600000
+         SPACE 2                                                        01620000
+*                       DCB SYMBOLIC DEFINITION FOR                     01640000
+         AIF   (NOT &B0).B2                                             01660000
+*                       INDEXED SEQUENTIAL                              01680000
+.B2      AIF   (NOT (&B7 AND &B8)).B2A                                  01700000
+*                       PHYSICAL SEQUENTIAL                             01720000
+         AGO   .B3                                                      01740000
+.B2A     AIF   (NOT &B7).B2B                                            01760000
+*                       QSAM                                            01780000
+.B2B     AIF   (NOT &B8).B3                                             01800000
+*                       BSAM-BPAM                                       01820000
+.B3      AIF   (NOT &B2).B4                                             01840000
+*                       DIRECT ACCESS                                   01860000
+.B4      AIF   (NOT (&B1 AND &B3)).B4A                                  01880000
+*                       COMMUNICATIONS LINE GROUP                       01900000
+         AGO   .B5                                                      01920000
+.B4A     AIF   (NOT &B1).B4B                                            01940000
+*                       BTAM LINE GROUP                                 01960000
+.B4B     AIF   (NOT &B3).B5                                             01980000
+*                       QTAM LINE GROUP                                 02000000
+.B5      AIF   (NOT &B4).B6                                             02020000
+*                       COMMUNICATIONS DIRECT ACCESS QUEUE              02040000
+.B6      AIF   (NOT &B5).B7                                             02060000
+*                       MESSAGE QUEUE                                   02080000
+.B7      AIF   (NOT (&B6 AND &B9)).B8                                   02100000
+*                       EXCP WITH EXTENSION AND APPENDAGES              02120000
+         AGO   .BA                                                      02140000
+.B8      AIF   (NOT &B9).B9                                             02160000
+*                       EXCP WITH EXTENSION                             02180000
+         AGO   .BA                                                      02200000
+.B9      AIF   (NOT &B6).B0                                             02220000
+*                       EXCP WITH APPENDAGES                            02240000
+         AGO   .BA                                                      02260000
+.B0      AIF   (NOT &BF).B00                                            02280000
+*                        GRAPHICS WITH APPENDAGES                       02300000
+         AGO   .BA                                                      02320000
+.B00     AIF   (&B0 OR &B1 OR &B2 OR &B3 OR &B4 OR &B5 OR &B6 OR &B7 OR*02340000
+                &B8 OR &B9 OR &BE).BA  IF ANY VALID CODE                02360000
+*                       BASIC EXCP                                      02380000
+.BA      ANOP                                                           02400000
+         SPACE 1                                                        02420000
+IHADCB   DSECT                                                          02440000
+         SPACE 1                                                        02460000
+         AIF   ('&BF' EQ '1').SLIP                                      02480000
+.C0      AIF   (NOT (&BA OR &BB OR &BC OR &BD OR &BG OR &BH OR &BI)).C4 02500019
+*                       DEVICE INTERFACES                               02520000
+         SPACE 1                                                        02540000
+         AIF   (NOT &BA).C1            IF NOT DIRECT ACCESS             02560000
+*                  DIRECT ACCESS DEVICES                                02580000
+         SPACE 1                                                        02600000
+DCBRELAD DS    A                                                        02620000
+DCBKEYCN DS    AL1                                                      02640000
+DCBFDAD  DS    CL8                                                      02660000
+         ORG   *-1                                                      02680000
+DCBDVTBL DS    A                                                        02700000
+         DS    H                                                        02720000
+DCBTRBAL DS    AL2                                                      02740000
+.*                                                                      02760000
+.C1      AIF   (NOT &BB).C2            IF NOT MAGNETIC TAPE             02780000
+         SPACE 1                                                        02800000
+*                  MAGNETIC TAPE                                        02820000
+         SPACE 1                                                        02840000
+         ORG   IHADCB+4                                                 02860000
+DCBNERRS DS    F                                                        02880000
+DCBNOISE DS    0BL1                                                     02900000
+DCBUERRS DS    F                                                        02920000
+DCBBLKCT DS    F                                                        02940000
+DCBTRTCH DS    BL1                                                      02960000
+         DS    BL1                                                      02980000
+DCBDEN   DS    BL1                                                      03000000
+.*                                                                      03020000
+.C2      AIF   (NOT &BC).C3            IF NOT PAPER TAPE                03040000
+         SPACE 1                                                        03060000
+*                  PAPER TAPE                                           03080000
+         SPACE 1                                                        03100000
+         ORG   IHADCB+8                                                 03120000
+DCBLCTBL DS    A                                                        03140000
+DCBTRTBL DS    0A                                                       03160000
+DCBUCTBL DS    A                                                        03180000
+DCBCODE  DS    BL1                                                      03200000
+         SPACE 1                                                        03220000
+.*                                                                      03240000
+.C3      AIF   (NOT &BD).C3B      IF NOT UNIT RECORD                    03260017
+         SPACE 1                                                        03280000
+*                  UNIT RECORD DEVICES                                  03300000
+         SPACE 1                                                        03320000
+         ORG   IHADCB+16                                                03340000
+DCBMODE  DS    0BL1                                                     03360000
+DCBSTACK DS    0BL1                                                     03380000
+DCBPRTSP DS    BL1                                                      03400000
+         SPACE 1                                                        03420000
+.*                                                                      03421017
+.C3B     AIF   (NOT &BG).C3C            IF NOT WTTA                     03422019
+         SPACE  1                                                       03423017
+*                       WORLD TRADE TELEGRAPH DEVICE INTERFACE          03424017
+         SPACE 1                                                        03425017
+         ORG   IHADCB+16                                                03426017
+DCBBQFLG DS    BL1                                                      03427017
+DCBWTEOM DS    BL1                                                      03428017
+DCBWTEOT DS    BL1                                                      03429017
+DCBWTPAD DS    BL1                                                      03430017
+         SPACE 1                                                        03431017
+.C3C     AIF   (NOT (&BH OR &BI)).C4    IF NOT OCR AND NOT MICR BR      03431819
+         SPACE 1                                                        03432619
+         ORG   IHADCB                                                   03433419
+DCBWTOID DS    A                                                        03434219
+         AIF   (NOT &BH).C3D                                            03435019
+*                       OPTICAL READER DEVICES                          03435819
+         SPACE 1                                                        03436619
+         ORG   IHADCB+4                                                 03437419
+DCBERRCN DS    A                                                        03438219
+DCBDSPLY DS    A                                                        03439019
+DCBRDLNE DS    A                                                        03439819
+DCBRESCN EQU   DCBRDLNE                                                 03440619
+DCBORBYT DS    BL1                                                      03441419
+         DS    BL1                                                      03442219
+DCBEIB   DS    BL1                                                      03443019
+         DS    BL1                                                      03443819
+.C3D     AIF   (NOT &BI).C4             IF NOT MAG CHAR RDR             03444619
+*                       MAGNETIC CHARACTER READER DEVICES               03445419
+         SPACE 1                                                        03446219
+         ORG   IHADCB                                                   03447019
+DCBSSID  DS    CL8                                                      03447819
+         ORG   DCBSSID                                                  03448619
+         DS    A                                                        03449419
+DCBSSAD  DS    A                                                        03450219
+DCBMRFG  DS    0BL1                                                     03451019
+DCBIMAGE DS    A                                                        03451819
+DCBMRIND DS    0BL1                                                     03452619
+DCBECBLT DS    A                                                        03453419
+DCBMRFLG DS    BL1                                                      03454219
+         DS    BL1                      DCBDEVT MICR                    03455019
+DCBAPPIN DS    BL1                                                      03455819
+         DS    BL1                                                      03456619
+.C4      AIF   (NOT (&B0 OR &B2 OR &B7 OR &B8 OR &B9)).C5               03460000
+*                       ACCESS METHOD COMMON INTERFACE                  03480000
+         SPACE 1                                                        03500000
+         ORG   IHADCB+16                                                03520000
+DCBKEYLE DS    BL1                                                      03540000
+DCBDEVT  DS    0BL1                                                     03560000
+DCBREL   DS    AL3                                                      03580000
+DCBBUFNO DS    0BL1                                                     03600000
+DCBBUFCB DS    A                                                        03620000
+DCBBUFL  DS    H                                                        03640000
+DCBDSORG DS    BL2                                                      03660000
+DCBIOBAD DS    A                                                        03680000
+         SPACE 1                                                        03700000
+*                       FOUNDATION EXTENSION                            03720000
+         SPACE 1                                                        03740000
+DCBBFTEK DS    0BL1                                                     03760000
+DCBBFALN DS    0BL1                                                     03780000
+DCBHIARC DS    0BL1                                                     03790020
+DCBEODAD DS    A                                                        03800000
+DCBRECFM DS    0BL1                                                     03820000
+DCBEXLST DS    A                                                        03840000
+.*                                                                      03860000
+.C5      AIF   (NOT &B1).C5B           IF NOT BTAM LINE GROUP           03880000
+         AIF   (&B3 AND (&B0 OR &B2 OR &B7 OR &B8 OR &B9)).C5A          03900000
+*                       BTAM LINE GROUP INTERFACE                       03920000
+         SPACE 1                                                        03940000
+         AIF   (&B0 OR &B2 OR &B7 OR &B8 OR &B9).C5A                    03960000
+         ORG   IHADCB+20                                                03980000
+DCBBUFNO DS    0AL1                                                     04000000
+DCBBUFCB DS    A                                                        04020000
+DCBBUFL  DS    AL2                                                      04040000
+DCBDSORG DS    BL2                                                      04060000
+DCBIOBAD DS    A                                                        04080000
+DCBHIARC DS    0BL1                                                     04090018
+DCBBFTEK DS    BL1                                                      04100000
+DCBERROP DS    AL1                                                      04110017
+DCBBUFCT DS    AL1                                                      04120017
+         DS    AL1                                                      04130017
+DCBEXLST DS    A                                                        04160000
+.C5A     AIF   (&B3 OR &BJ).C5B                                         04180020
+         ORG   IHADCB+28                                                04200000
+DCBDEVTP DS    BL1                                                      04220000
+         ORG   IHADCB+36                                                04240000
+DCBEIOBX DS    BL1                                                      04260000
+.C5B     SPACE 1                                                        04280000
+         AIF   (NOT &BJ).C5B1                                           04282020
+*                    TCAM LINE GROUP INTERFACE                          04284020
+         SPACE 1                                                        04286020
+         ORG   IHADCB+20                                                04288020
+DCBBUFOU DS    0BL1                                                     04290020
+DCBBUFIN DS    BL1                                                      04292020
+DCBMH    DS    AL3                                                      04294020
+         DS    BL1                                                      04296020
+DCBPCI   DS    BL1                                                      04298020
+         AIF   (&B0 OR &B1 OR &B2 OR &B3 OR &B7 OR &B8 OR &B9 OR &B4).C*04300020
+               5B2                                                      04302020
+DCBDSORG DS    0BL2                                                     04304020
+.C5B2    ANOP                                                           04306020
+         DS    BL2                                                      04308020
+DCBBUFMA DS    0BL1                                                     04310020
+.C5B1    AIF   (NOT (&B3 OR &BJ)).C6                                    04312020
+*                       QTAM LINE GROUP INTERFACE                       04320000
+         SPACE 1                                                        04340000
+         ORG   IHADCB+20                                                04360000
+DCBBUFRQ DS    0BL1                                                     04380000
+DCBCLPS  DS    A                                                        04400000
+DCBINTVL DS    BL1                                                      04420000
+         DS    AL1                                                      04440013
+         AIF   (&BJ).C5C                                                04450020
+         AIF   (&B0 OR &B1 OR &B2 OR &B7 OR &B8 OR &B9).C5C             04460000
+DCBDSORG DS    BL2                                                      04480000
+DCBDEVTP DS    0BL1                                                     04500000
+DCBIOBAD DS    A                                                        04520000
+DCBCPRI  DS    0BL1                                                     04540000
+DCBLCBAD DS    A                                                        04560000
+DCBEIOBX DS    0BL1                                                     04580000
+DCBEXLST DS    A                                                        04600000
+         AGO   .C6                                                      04620000
+.C5C     ORG   IHADCB+28                                                04640000
+         AIF   (NOT &BJ).C5C1                                           04644020
+         AIF   (&B0 OR &B1 OR &B2 OR &B7 OR &B8 OR &B9 OR &B4).C5C1     04648020
+DCBIOBAD DS    0A                                                       04652020
+.C5C1    ANOP                                                           04656020
+DCBDEVTP DS    BL1                                                      04660000
+         DS    AL3                                                      04680000
+DCBCPRI  DS    0BL1                                                     04700000
+         AIF   (NOT &BJ).C5D                                            04703020
+         DS    BL1                                                      04706020
+DCBTRANS DS    AL3                                                      04709020
+.C5D     ANOP                                                           04712020
+         ORG   IHADCB+32                                                04715020
+DCBLCBAD DS    A                                                        04720000
+DCBEIOBX DS    0BL1                                                     04730020
+         AIF   (&B0 OR &B1 OR &B2 OR &B7 OR &B8 OR &B9).C6              04740020
+DCBEXLST DS    A                                                        04750020
+         SPACE 1                                                        04760020
+.C6      AIF   (NOT (&B5 OR &BK)).C7                                    04770020
+*                       QTAM PROBLEM PROGRAM MESSAGE QUEUE INTERFACE    04800000
+         SPACE 1                                                        04820000
+         ORG   IHADCB+20                                                04840000
+         AIF   (&B3 OR &BK).C6A                                         04860020
+DCBBUFRQ DS    0BL1                                                     04880000
+.C6A     ANOP                                                           04900000
+DCBTRMAD DS    A                                                        04920000
+DCBSOWA  DS    H                                                        04940000
+         AIF   (&B0 OR &B1 OR &B2 OR &B3 OR &B7 OR &B8 OR &B9 OR &BJ).CX04950020
+               6B                                                       04960020
+DCBDSORG DS    H                                                        04980000
+DCBIOBAD DS    A                                                        04990020
+.C6B     ORG   IHADCB+28                                                05000000
+DCBSEGAD DS    A                                                        05020000
+         AIF   (NOT &BK).C6B1                                           05025020
+DCBTHRES DS    0BL1                                                     05030020
+.C6B1    ANOP                                                           05035020
+         AIF   (&B0 OR &B2 OR &B7 OR &B8 OR &B9).C6C                    05040000
+DCBEODAD DS    A                                                        05060000
+DCBRECFM DS    0BL1                                                     05080000
+.C6C     AIF   (&B0 OR &B1 OR &B2 OR &B3 OR &B7 OR &B8 OR &B9 OR &BJ).C*05090020
+               7                                                        05100020
+DCBEXLST DS    A                                                        05120000
+.C7      AIF   (NOT &B4 OR (&B0 OR &B1 OR &B2 OR &B3 OR &B7 OR &B8 OR &*05140000
+               B9)).C8                                                  05160000
+*                       QTAM DIRECT ACCESS MESSAGE QUEUE                05180000
+         SPACE 1                                                        05200000
+         ORG   IHADCB+20                                                05208018
+DCBBUFNO DS    0AL1                                                     05216018
+DCBBUFCB DS    A                                                        05224018
+DCBBUFL  DS    AL2                                                      05232018
+DCBDSORG DS    BL2                                                      05240000
+DCBIOBAD DS    A                                                        05260000
+         SPACE 1                                                        05280000
+.C8      AIF   (&BE AND NOT (&B0 OR &B1 OR &B2 OR &B3 OR &B4 OR &B5 OR *05300000
+               &B6 OR &B7 OR &B8 OR &B9)).CF                            05320000
+         SPACE 1                                                        05340000
+*                       FOUNDATION BEFORE OPEN                          05360000
+         SPACE 1                                                        05380000
+         ORG   IHADCB+40                                                05400000
+DCBDDNAM DS    CL8                                                      05420000
+DCBOFLGS DS    BL1                                                      05440000
+DCBIFLG  DS    BL1                                                      05460000
+DCBMACR  DS    BL2                                                      05480000
+         SPACE 1                                                        05500000
+*                       FOUNDATION AFTER OPEN                           05520000
+         SPACE 1                                                        05540000
+         ORG   IHADCB+40                                                05560000
+DCBTIOT  DS    BL2                                                      05580000
+DCBMACRF DS    BL2                                                      05600000
+DCBIFLGS DS    0BL1                                                     05620000
+DCBDEBAD DS    A                                                        05640000
+         AIF   (NOT &BJ).C81                                            05643020
+         ORG   IHADCB+48                                                05646020
+         DS    BL1                                                      05649020
+DCBSCTAD DS    AL3                                                      05652020
+DCBILCT  DS    BL1                                                      05655020
+DCBUNTCT DS    CL1                                                      05658020
+DCBBUFSI DS    CL2                                                      05661020
+DCBRESER DS    CL4                                                      05664020
+DCBINVLI DS    A                                                        05667020
+         ORG   IHADCB+48                                                05670020
+.C81     AIF   (NOT(&B1 OR &B2 OR &B3 OR &B8)).C8A IF NOT READ/WRITE    05675020
+DCBREAD  DS    0A                                                       05680000
+DCBWRITE DS    0A                                                       05700000
+.C8A     AIF   (NOT(&B0 OR &B5 OR &B7)).C8B IF NOT GET/PUT              05720020
+DCBGET   DS    0A                                                       05740000
+DCBPUT   DS    0A                                                       05760000
+.C8B     SPACE 1                                                        05780000
+         AIF   (NOT &B6).C9                                             05800000
+*                       EXCP APPENDAGE LIST                             05820000
+         SPACE 1                                                        05840000
+         ORG   IHADCB+52                                                05860000
+DCBIMSK  DS    BL4                                                      05880000
+DCBUMSK  DS    BL4                                                      05900000
+DCBEOEA  DS    CL2                                                      05920000
+DCBPCIA  DS    CL2                                                      05940000
+DCBSIOA  DS    CL2                                                      05960000
+DCBCENDA DS    CL2                                                      05980000
+DCBXENDA DS    CL2                                                      06000000
+DCBAERR  DS    CL2                                                      06020000
+         SPACE 1                                                        06040000
+.C9      AIF   (NOT &B0).CA            IF NOT INDEXED SEQUENTIAL        06060000
+.*                                                                      06080000
+*                       BISAM-QISAM INTERFACE                           06100000
+         SPACE 1                                                        06120000
+         ORG   IHADCB+52                                                06140000
+DCBOPTCD DS    BL1                                                      06160000
+DCBMAC   DS    BL1                                                      06180000
+DCBNTM   DS    AL1                                                      06200000
+DCBCYLOF DS    AL1                                                      06220000
+DCBSYNAD DS    A                                                        06240000
+DCBRKP   DS    AL2                                                      06260000
+DCBBLKSI DS    AL2                                                      06280000
+DCBMSWA  DS    A                                                        06300000
+DCBSMSI  DS    AL2                                                      06320000
+DCBSMSW  DS    AL2                                                      06340000
+DCBNCP   DS    0AL1                                                     06360000
+DCBMSHI  DS    A                                                        06380000
+DCBSETL  DS    A                                                        06400000
+DCBEXCD1 DS    BL1                                                      06420000
+DCBEXCD2 DS    BL1                                                      06440000
+DCBLRECL DS    AL2                                                      06460000
+DCBESETL DS    A                                                        06480000
+DCBLRAN  DS    A                                                        06500000
+DCBLWKN  DS    A                                                        06520000
+DCBRELSE DS    A                                                        06540000
+DCBPUTX  DS    A                                                        06560000
+DCBRELEX DS    A                                                        06580000
+DCBFREED DS    A                                                        06600000
+DCBHIRTI DS    AL1                                                      06620019
+DCBFTMI2 DS    BL7                                                      06640000
+DCBLEMI2 DS    BL5                                                      06660000
+DCBFTMI3 DS    BL7                                                      06680000
+DCBLEMI3 DS    BL5                                                      06700000
+DCBNLEV  DS    AL1                                                      06720000
+DCBFIRSH DS    BL3                                                      06740000
+DCBHMASK DS    BL1                                                      06760018
+DCBLDT   DS    AL2                                                      06780000
+DCBHIRCM DS    AL1                                                      06800000
+DCBHIRPD DS    AL1                                                      06820000
+DCBHIROV DS    AL1                                                      06840000
+DCBHIRSH DS    AL1                                                      06860000
+DCBTDC   DS    AL2                                                      06880000
+DCBNCRHI DS    AL2                                                      06900000
+DCBRORG3 DS    A                                                        06920000
+DCBNREC  DS    A                                                        06940000
+DCBST    DS    BL1                                                      06960000
+DCBFTCI  DS    BL7                                                      06980000
+DCBHIIOV DS    BL1                                                      07000019
+DCBFTMI1 DS    BL7                                                      07020000
+DCBNTHI  DS    AL1                                                      07040000
+DCBFTHI  DS    BL7                                                      07060000
+DCBLPDA  DS    BL8                                                      07080000
+DCBLETI  DS    BL5                                                      07100000
+DCBOVDEV DS    BL1                                                      07120019
+DCBNBOV  DS    AL2                                                      07140000
+DCBLECI  DS    BL5                                                      07160000
+         DS    BL1                                                      07180000
+DCBRORG2 DS    AL2                                                      07200000
+DCBLEMI1 DS    BL5                                                      07220000
+         DS    BL1                                                      07240000
+DCBNOREC DS    AL2                                                      07260000
+DCBLIOV  DS    BL8                                                      07280000
+DCBRORG1 DS    AL2                                                      07300000
+         DS    H                                                        07320000
+DCBWKPT1 DS    A                                                        07340000
+DCBWKPT2 DS    A                                                        07360000
+DCBWKPT3 DS    A                                                        07380000
+DCBWKPT4 DS    A                                                        07400000
+DCBWKPT5 DS    A                                                        07420000
+DCBWKPT6 DS    A                                                        07440000
+         SPACE 1                                                        07460000
+.CA      AIF   (NOT &B2).CB            IF NOT BDAM                      07480000
+         SPACE 1                                                        07500000
+*                       BDAM INTERFACE                                  07520000
+         SPACE 1                                                        07540000
+         ORG   IHADCB+52                                                07560000
+         AIF   (&B0).CAA                                                07580000
+DCBOPTCD DS    0BL1                                                     07600000
+.CAA     ANOP                                                           07620000
+DCBCHECK DS    A                                                        07640000
+         AIF   (&B0).CAB                                                07660000
+DCBSYNAD DS    A                                                        07680000
+         DS    H                                                        07700000
+DCBBLKSI DS    AL2                                                      07720000
+.CAB     ORG   IHADCB+64                                                07740000
+DCBIOBSQ DS    A                                                        07760000
+DCBSQND  DS    A                                                        07780000
+DCBIOBUQ DS    A                                                        07800000
+DCBUQND  DS    A                                                        07820000
+         DS    BL1                                                      07840000
+DCBLIMCT DS    AL3                                                      07860000
+DCBXCNT  DS    0AL1                                                     07880000
+DCBXARG  DS    A                                                        07900000
+DCBDRDX  DS    A                                                        07920000
+DCBDFOR  DS    A                                                        07940000
+DCBDFBK  DS    A                                                        07960000
+DCBDYNB  DS    A                                                        07980000
+         SPACE 1                                                        08000000
+.CB      AIF   (NOT &B3).CC            IF NOT QTAM                      08020000
+         ORG   IHADCB+52                                                08023017
+DCBKSTAT DS    4AL1                                                     08026013
+         SPACE 1                                                        08032013
+*                       QTAM POLLING LIST ORIGIN                        08040000
+         SPACE 1                                                        08060000
+         ORG   IHADCB+56                                                08080013
+DCBCPOLL DS    A                                                        08100000
+         SPACE 1                                                        08120000
+.CC      AIF   (NOT &BK).CC1                                            08124020
+*                       TCAM MESSAGE QUEUE INTERFACE                    08128020
+         SPACE 1                                                        08132020
+.CC1     AIF   (&B7 OR &B8 OR &B0 OR &B2).CC2A                          08140020
+         ORG   IHADCB+52                                                08142020
+DCBOPTCD DS    0BL1                                                     08144020
+         AIF   (NOT &BK).CC2A                                           08148020
+         DS    3F                                                       08152020
+.CC2A    AIF   (NOT &B5).CD                                             08156020
+*                       QTAM PROBLEM PROGRAM MESSAGE QUEUE INTERFACE    08160000
+         SPACE 1                                                        08180000
+         ORG   IHADCB+52                                                08200000
+DCBRECRD DS    A                                                        08220000
+         AIF   (&B0 OR &B2).CCA                                         08240000
+DCBSYNAD DS    A                                                        08260000
+.CCA     ORG   IHADCB+60                                                08280000
+DCBEOBLK DS    A                                                        08300000
+         SPACE 1                                                        08320000
+.CD      AIF   (NOT &B1).CDF                                            08340000
+*                       BTAM INTERFACE                                  08344017
+         ORG   IHADCB+52                                                08348017
+DCBLERB  DS    A                                                        08352017
+         SPACE 1                                                        08356017
+         AIF   (NOT &BS).CDF                                            08360017
+*                       BSC INTERFACE                                   08362020
+DCBXMODE DS    BL1                                                      08364017
+DCBXCODE DS    BL1                                                      08368017
+DCBBSRSV DS    CL1                                                      08372017
+DCBBSWBT DS    CL1                                                      08376017
+DCBBSTSX DS    CL1                                                      08380017
+DCBBSSTX DS    CL1                                                      08384017
+DCBBSTEX DS    CL1                                                      08388017
+DCBBSETX DS    CL1                                                      08392017
+DCBBSAK0 DS    CL2                                                      08396017
+DCBBSAK1 DS    CL2                                                      08400017
+DCBBSENQ DS    CL1                                                      08404017
+DCBBSNAK DS    CL1                                                      08408017
+DCBBSETB DS    CL1                                                      08412017
+DCBBSDLE DS    CL1                                                      08416017
+DCBBSEOT DS    CL1                                                      08420017
+DCBBSSYN DS    CL3                                                      08424017
+DCBBSONL DS    CL2                                                      08428017
+DCBBSSAK DS    CL2                                                      08432017
+DCBBSRVI DS    CL2                                                      08436017
+.CDF     AIF   (NOT (&B7 OR &B8)).END                                   08440000
+*                       QSAM-BSAM-BPAM COMMON INTERFACE                 08460000
+         SPACE 1                                                        08480000
+         AIF   (&B2).CD1                                                08500000
+         ORG   IHADCB+52                                                08520000
+         AIF   (&B0).CDA                                                08540000
+DCBOPTCD DS    0BL1                                                     08560000
+.CDA     ANOP                                                           08580000
+DCBGERR  DS    0A                                                       08600000
+DCBPERR  DS    0A                                                       08620000
+DCBCHECK DS    A                                                        08640000
+.CD1     ORG   IHADCB+56                                                08660000
+DCBIOBL  DS    0BL1                                                     08680000
+         AIF   (&B0 OR &B2 OR &B5).CDB                                  08700000
+DCBSYNAD DS    A                                                        08720000
+.CDB     ORG   IHADCB+60                                                08740000
+DCBCIND1 DS    BL1                                                      08760000
+DCBCIND2 DS    BL1                                                      08780000
+         AIF   (&B0 OR &B2).CDC                                         08800000
+DCBBLKSI DS    H                                                        08820000
+.CDC     ORG   IHADCB+64                                                08840000
+DCBWCPO  DS    BL1                                                      08860000
+DCBWCPL  DS    BL1                                                      08880000
+DCBOFFSR DS    BL1                                                      08900000
+DCBOFFSW DS    BL1                                                      08920000
+DCBIOBA  DS    A                                                        08940000
+         ORG   IHADCB+80                                                08945020
+DCBUSASI DS    BL1                                                      08950020
+DCBBUFOF DS    BL1                                                      08955020
+         SPACE 1                                                        08960000
+         AIF   (NOT &B8).CE                                             08980000
+*                       BSAM-BPAM INTERFACE                             09000000
+         SPACE 1                                                        09020000
+         ORG   IHADCB+72                                         M0018  09030020
+         AIF   (&B0).CDD                                                09040000
+DCBNCP   DS    0BL1                                                     09060000
+.CDD     ANOP                                                           09080000
+DCBEOBR  DS    A                                                        09100000
+DCBEOBW  DS    A                                                        09120000
+DCBDIRCT DS    H                                                        09140000
+         AIF   (&B0).CDE                                                09160000
+DCBLRECL DS    H                                                        09180000
+.CDE     ORG   IHADCB+84                                                09200000
+DCBCNTRL DS    0A                                                       09220000
+DCBNOTE  DS    0A                                                       09240000
+DCBPOINT DS    A                                                        09260000
+         SPACE 1                                                        09280000
+.CE      AIF   (NOT &B7).END                                            09300000
+*                       QSAM INTERFACE                                  09320000
+         SPACE 1                                                        09340000
+         AIF   (NOT &B2).CE1                                            09360000
+         ORG   IHADCB+52                                                09380000
+DCBGERR  DS    0A                                                       09400000
+DCBPERR  DS    A                                                        09420000
+.CE1     ANOP                                                           09440000
+         ORG   IHADCB+72                                                09460000
+DCBLCCW  DS    0A                                                       09480000
+DCBEOBAD DS    A                                                        09500000
+DCBCCCW  DS    0A                                                       09520000
+DCBRECAD DS    A                                                        09540000
+DCBQSWS  DS    0AL2                                                     09550020
+         DS    AL1                                                      09560020
+DCBDIRCQ DS    AL1                                                      09570020
+         AIF   (&B0 OR &B8).CEE                                         09580000
+DCBLRECL DS    AL2                                                      09600000
+.CEE     ORG   IHADCB+84                                                09620000
+DCBEROPT DS    0BL1                                                     09640000
+         AIF   (&B8).CEF                                                09660000
+DCBCNTRL DS    A                                                        09680000
+.CEF     ORG   IHADCB+90                                                09700000
+DCBPRECL DS    AL2                                                      09720000
+DCBEOB   DS    A                                                        09740000
+         SPACE 1                                                        09760000
+.CF      AIF   (&B0 OR &B7 OR &B8 OR NOT &BE).END                       09780000
+         ORG   IHADCB+82                                                09800000
+DCBLRECL DS    AL2                                                      09820000
+         SPACE 1                                                        09840000
+         AGO   .END                                                     09860000
+.SLIP    ANOP                                                           09880000
+         ORG   IHADCB+0                                                 09900000
+         SPACE 1                                                        09920000
+*                        GRAPHIC DEVICE INTERFACE                       09940000
+         SPACE 1                                                        09960000
+         DS    BL4                                                      09980000
+         DS    BL4                                                      10000000
+         DS    BL4                                                      10020000
+DCBBRSA  DS    AL2                                                      10040000
+DCBGTYPE DS    BL1                                                      10060000
+         DS    BL1                                                      10080000
+DCBBFRST DS    AL2                                                      10100000
+DCBBFRSZ DS    AL2                                                      10120000
+         SPACE 1                                                        10140000
+*                        COMMON                                         10160000
+         SPACE 1                                                        10180000
+         ORG   IHADCB+20                                                10200000
+         DS    BL6                                                      10220000
+DCBDSORG DS    BL2                                                      10240000
+DCBIOBAD DS    A                                                        10260000
+         SPACE 1                                                        10280000
+*                        FOUNDATION EXTENSION                           10300000
+         SPACE 1                                                        10320000
+         ORG   IHADCB+32                                                10340000
+DCBGNCP  DS    0BL1                                                     10360000
+DCBPOLST DS    A                                                        10380000
+DCBEXLST DS    A                                                        10400000
+         SPACE 1                                                        10420000
+*                        FOUNDATION BEFORE OPEN                         10440000
+         SPACE 1                                                        10460000
+         ORG   IHADCB+40                                                10480000
+DCBDDNAM DS    CL8                                                      10500000
+DCBOFLG  DS    BL1                                                      10520000
+DCBIFLG  DS    BL1                                                      10540000
+DCBMACR  DS    BL2                                                      10560000
+         SPACE 1                                                        10580000
+*                        FOUNDATION AFTER OPEN                          10600000
+         SPACE 1                                                        10620000
+         ORG   IHADCB+40                                                10640000
+DCBTIOT  DS    AL2                                                      10660000
+DCBMACRF DS    BL2                                                      10680000
+DCBIFLGS DS    0BL1                                                     10700000
+DCBDEBAD DS    A                                                        10720000
+DCBOFLGS DS    0BL1                                                     10740000
+DCBGIOCR DS    A                                                        10760000
+.END     MEND                                                           10780000

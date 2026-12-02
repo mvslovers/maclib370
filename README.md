@@ -7,7 +7,7 @@ system itself would give its assembler.
 | system | directory | libraries | version | details |
 |---|---|---|---|---|
 | MVS 3.8j (TK5) | `mvs/` | `maclib/` (`SYS1.MACLIB`, 747 members), `amodgen/` (`SYS1.AMODGEN`, 288 members) | `mvs/VERSION` | [`mvs/README.md`](mvs/README.md) |
-| VM/370 CMS | `cms/` | one directory per CMS MACLIB (not yet populated, #10) | `cms/VERSION` | `cms/README.md` (with #10) |
+| VM/370 CMS (Community Edition 1.2) | `cms/` | `cmslib/` (102 members), `dmsgpi/` (102, none installed), `osmacro/` (111), installed 213 by the order in `cms/SEARCH` | `cms/VERSION` | [`cms/README.md`](cms/README.md) |
 
 Each system has its own source, version and provenance record (`VERSION`,
 `MANIFEST.tsv` and `README.md` in its directory), so a new CMS level does not
@@ -24,8 +24,8 @@ Each system installs into a directory of its own, `<sysroot>/maclib370/<system>/
     mvs/macros/        SYS1.MACLIB + SYS1.AMODGEN members, flat
     mvs/MANIFEST.tsv   mvs/VERSION   mvs/README.md
     macros/            transition copy of mvs/macros/ (2.x only, see below)
-    cms/macros/        every CMS MACLIB's members, flat
-    cms/MANIFEST.tsv   cms/VERSION   cms/README.md
+    cms/macros/        every CMS MACLIB's members, flat (by cms/SEARCH)
+    cms/MANIFEST.tsv   cms/VERSION   cms/SEARCH   cms/README.md
     README.md   LICENSE
 ```
 
@@ -33,7 +33,11 @@ The two systems never share a directory: CMS ships its own versions of the OS
 macros, and a CMS assembly must not see MVS's. Within one system the libraries
 are flattened into one `macros/` directory; the build fails on a member name
 two libraries of one system share (compared without case, because a Homebrew
-install can land on a case-insensitive file system).
+install can land on a case-insensitive file system) -- unless the system has
+a `SEARCH` file, as `cms/` has: CMS resolves a macro through the libraries of
+`GLOBAL MACLIB` in order, so there the first library in `SEARCH` supplies a
+name and the same-named members of the later ones are not installed (the
+build lists them; `cms/README.md` says which and why).
 
 The consumers of the old path `<sysroot>/maclib370/macros` -- `as370` (cc370),
 libc370 (`sdk/maclib370.json`, `include/sys/_cc370.h`, `sdk/pairtest.sh`) and
@@ -68,14 +72,23 @@ not two; `tools/checkpkg.sh` compares the two directories member for member and
 plus the Homebrew formula in `mvslovers/homebrew-tap`.
 
 `tools/extract.py --verify` checks every system's members against its
-`MANIFEST.tsv`; `tools/smoke.sh` assembles a sample against an installed or
-staged `<system>/macros`.
+`MANIFEST.tsv`; `tools/extract_cms.py` writes the CMS libraries from MACLIB
+files of a VM/370 CE guest; `tools/smoke.sh` assembles a sample against an
+installed or staged `<system>/macros` (and the CMS sample, `test/cms/`,
+against `cms/macros`).
 
 ## Origin and licenses
 
 - `mvs/maclib/`, `mvs/amodgen/` and the other systems' libraries: IBM's
   macros, as distributed with the system named in that system's README.
+  For `cms/`, the three libraries taken are of VM/370 Release 6 origin, which
+  the Community Edition's own documents call the last unlicensed version and a
+  public domain system; no explicit licence for the libraries was found. The
+  libraries the Community Edition added (`CMSHRC`, `DMKHRC`, `DMSLCL`,
+  `XMACRO`, `XMSOURCE`) are not taken, their terms being undetermined:
+  `cms/README.md` has the table of all 14 libraries of the image.
   This repository records where they came from; it makes no statement about
   them beyond that, and `LICENSE` does not cover them.
+  [`THIRD-PARTY.md`](THIRD-PARTY.md) lists it with the origin and terms.
 - Everything else (`tools/`, the `MANIFEST.tsv` and `VERSION` files, the
   READMEs): MIT, see `LICENSE`.

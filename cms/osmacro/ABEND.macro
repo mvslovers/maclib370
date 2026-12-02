@@ -1,0 +1,37 @@
+         MACRO                                                          00020000
+&NAME    ABEND &CC,&DUMP,&STEP                                    19872 00030019
+.*000400,000800,001600-001700,001800-002600,003400-005400         19872 00040019
+.*005800-006000,006200,006800-007200,007600-008400,008800         19872 00050019
+         LCLA  &CTR                                                     00060000
+         LCLB  &B(2)                                              19872 00070019
+&NAME    DS    0H                                                       00080019
+         AIF   ('&CC' EQ '').E1                                         00100000
+&B(1)    SETB  ('&DUMP' EQ 'DUMP')                                      00120000
+&B(2)    SETB  ('&STEP' EQ 'STEP')                                      00140000
+         AIF   ('&DUMP' NE '' AND NOT &B(1)).E2                   19872 00150019
+.TEST    AIF   ('&STEP' NE '' AND NOT &B(2)).E3                   19872 00160019
+.SETFLGS ANOP                                                           00175018
+&CTR     SETA  128*&B(1)+64*&B(2)                                 19872 00225019
+         AIF   ('&CC'(1,1) EQ '(').CONTA                                00280000
+         AIF   (T'&CC NE 'N' OR '&DUMP&STEP' NE '').AA                  00300000
+         AIF   (&CC GT 4095).AA                                         00320000
+.CONTA   ANOP                                                           00560000
+         IHBINNRA &CC         LOAD REG1 WITH COMPCODE             19872 00580019
+         AIF   (&CTR EQ 0).SVC                                    19872 00600019
+         LA    0,&CTR         PICK UP DUMP/STEP CODE                    00620019
+         SLL   0,24(0)                           SHIFT TO HIGH BYTE     00640000
+         OR    1,0                               OR IN WITH COMPCODE    00660000
+         AGO   .SVC                                                     00740000
+.AA      CNOP  0,4                                                      00860000
+         B     *+8            BRANCH AROUND CONSTANT                    00880019
+         DC    AL1(&CTR)                         DUMP/STEP CODE         00900000
+         DC    AL3(&CC)                          COMPLETION CODE        00920000
+         L     1,*-4                             LOAD CODES INTO REG 1  00940000
+.SVC     SVC   13                                LINK TO ABEND ROUTINE  00960000
+         MEXIT                                                          00980000
+.E2      IHBERMAC  37,,&DUMP                                            00984018
+         AGO   .TEST                                                    00988018
+.E3      IHBERMAC  38,,&STEP                                            00992018
+         AGO   .SETFLGS                                                 00996018
+.E1      IHBERMAC 28,303                                                01000000
+         MEND                                                           01020000

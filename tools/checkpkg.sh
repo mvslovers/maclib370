@@ -4,9 +4,10 @@
 # Needs dpkg-deb and rpm (CI: Ubuntu).  The systems and their member counts are
 # taken from the repository, not written down here: every system directory
 # (mvs/, cms/) that has a library must be in the packages, in a directory of
-# its own, and no file may sit where two systems would share it.  The one
-# exception is macros/, the transition copy of the MVS set (removed in 3.0.0):
-# it holds exactly mvs/macros' members, byte for byte.
+# its own, and no file may sit where two systems would share it.  A system with
+# a SEARCH file (cms/) installs the first library's member of each name, see
+# package.py.  The one exception is macros/, the transition copy of the MVS set
+# (removed in 3.0.0): it holds exactly mvs/macros' members, byte for byte.
 #
 # RC: 0 when every check passed, 1 otherwise; each check prints one line.
 
@@ -81,7 +82,19 @@ check "files outside the sysroot (rpm)" \
 for mf in "$ROOT"/*/MANIFEST.tsv; do
     [ -f "$mf" ] || continue
     sys=$(basename "$(dirname "$mf")")
-    members=$(find "$ROOT/$sys" -name '*.macro' | wc -l | tr -d ' ')
+    if [ -f "$ROOT/$sys/SEARCH" ]; then
+        # libraries sharing names: the installed members are the distinct
+        # names of the libraries in SEARCH (first library wins, none twice)
+        members=$(for l in $(grep -v '^[[:space:]]*#' "$ROOT/$sys/SEARCH"); do
+                      ls "$ROOT/$sys/$l"; done | grep '\.macro$' \
+                  | tr a-z A-Z | sort -u | wc -l | tr -d ' ')
+        check "tarball has $sys/SEARCH" "$(echo "$t" | grep -cx "$sys/SEARCH")" "1"
+        check "$sys: every library directory is in SEARCH" \
+            "$(ls -d "$ROOT/$sys"/*/ | xargs -n1 basename | sort | tr '\n' ' ')" \
+            "$(grep -v '^[[:space:]]*#' "$ROOT/$sys/SEARCH" | sort | tr '\n' ' ')"
+    else
+        members=$(find "$ROOT/$sys" -name '*.macro' | wc -l | tr -d ' ')
+    fi
     [ "$members" -gt 0 ] || continue
     check "tarball $sys members = repository members" \
         "$(echo "$t" | grep -c "^$sys/macros/[^/]*\.macro\$")" "$members"

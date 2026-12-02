@@ -1,0 +1,38 @@
+         MACRO                                                          00020000
+&NAME    LINK  &EP=,&EPLOC=,&DE=,&PARAM=,&DCB=,&VL=,&HIARCHY=,         X00030017
+               &ID=,&SF=I,&MF=I                                         00040017
+         GBLB  &IHBSWA,&IHBSWB                                          00060000
+.*3781000400,001600,002600                                         LCS0 00070017
+&IHBSWA  SETB  ('&VL' EQ '1')                                           00080000
+&IHBSWB  SETB  ('&SF' EQ '(E,(15))')                                    00100000
+         AIF   ('&MF' EQ 'L').E1                                        00120000
+         AIF   ('&SF' EQ 'L' AND '&MF&PARAM&ID&VL' NE 'I').E2           00140000
+         AIF   ('&HIARCHY' NE '').E0                                    00150017
+.CONT    AIF   ('&NAME' EQ '' OR '&SF' EQ 'L').CONTA                    00160017
+&NAME    DS    0H                                                       00180000
+.CONTA   AIF   ('&PARAM' EQ '' AND '&MF(1)' NE 'E').CONTB               00200000
+         IHBOPLST ,&PARAM,MF=&MF                                        00220000
+.CONTB   ANOP                                                           00240000
+&NAME    IHBINNRB  &EP,&EPLOC,&DE,&DCB,&HIARCHY,SF=&SF                  00260017
+         AIF   ('&SF' EQ 'L').END                                       00280000
+         AIF   ('&MF(1)' NE 'E' AND '&SF(1)' NE 'E').LCS                00282017
+         AIF   ('&HIARCHY' EQ '').LCS                                   00284017
+         AIF   ('&HIARCHY' EQ '0').OVER                                 00286017
+         MVI   4(15),X'02'                                              00288017
+         AGO   .LCS                                                     00290017
+.OVER    ANOP                                                           00292017
+         MVI   4(15),X'01'                                              00294017
+.LCS     ANOP                                                           00296017
+         SVC   6                                 ISSUE LINK SVC         00300000
+         AIF   ('&ID' EQ '').END                                        00320000
+         DC    X'4700'                           NOP INSTRUCTION WITH   00340000
+         DC    AL2(&ID)                          ID IN LAST TWO BYTES   00360000
+         MEXIT                                                          00380000
+.E0      AIF   ('&HIARCHY' LT '0' OR '&HIARCHY' GT '1').E3              00386017
+         AGO   .CONT                                                    00392017
+.E1      IHBERMAC 84                                                    00400000
+         MEXIT                                                          00420000
+.E2      IHBERMAC 75                                                    00440000
+         MEXIT                                                          00446017
+.E3      IHBERMAC 195                                                   00453017
+.END     MEND                                                           00460000

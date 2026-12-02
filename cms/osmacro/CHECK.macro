@@ -1,0 +1,31 @@
+         MACRO                                                          00020000
+&NAME    CHECK &DECB,&DSORG=                                            00040017
+         AIF   ('&DECB' EQ '').E1                                       00060000
+         AIF   ('&DSORG'EQ'').A1                                        00063017
+         AIF   ('&DSORG'EQ'IS').A2                                      00066017
+         AIF   ('&DSORG'EQ'ALL').A3                                     00069017
+         IHBERMAC 180,DSORG,ALL        DSORG OPERAND INVALID-SET TO ALL 00071018
+         AGO   .A3                                                      00073018
+.A1      ANOP                                                           00075017
+&NAME    IHBINNRA &DECB                                                 00080000
+         L     14,8(0,1)                         PICK UP DCB ADDRESS    00100000
+         L     15,52(0,14)                       LOAD CHECK ROUT. ADDR. 00120000
+         BALR  14,15                             LINK TO CHECK ROUTINE  00140000
+         MEXIT                                                          00160000
+.A2      ANOP                                                           00161017
+&NAME    IHBINNRA &DECB                                                 00162017
+         L     14,8(0,1)        PICK UP DCB ADDRESS                     00163017
+         L     15,76(0,14)        LOAD  CHECK RTN-ADDR FOR ISAM         00164017
+         BALR  14,15                 LINK TO CHECK ROUT ADDRESS         00165017
+         MEXIT                                                          00166017
+.A3      ANOP                                                           00167017
+&NAME    IHBINNRA &DECB                                                 00168017
+         L     14,8(0,1)        PICK UP DCB ADDRESS                     00169017
+         L     15,76(0,14)        LOAD  CHECK RTN-ADDR FOR ISAM         00170017
+         TM    26(14),X'80'         CHECK  ISAM                         00171017
+         BO    *+8                                                      00172017
+         L     15,52(0,14)                       LOAD CHECK ROUT.       00173017
+         BALR  14,15                 LINK TO CHECK ROUT ADDRESS         00174017
+         MEXIT                                                          00175017
+.E1      IHBERMAC 7                     DECB OPERAND MISSING            00185018
+         MEND                                                           00200000

@@ -1,0 +1,28 @@
+         MACRO                                                          03000013
+&NAME    SKIP  &PAR1                                                    06000013
+         LCLA  &K                                                       09000013
+         AIF   ('&PAR1' NE '').OK                                       12000013
+         MNOTE 12,'***  IHB004  REQUIRED OPERAND(S) NOT SPECIFIED'      15000013
+         MEXIT                                                          18000013
+.OK      AIF   ('&PAR1'(1,1) EQ 'X' OR '&PAR1'(1,1) EQ 'C').CHAR        21000013
+         AIF   (K'&PAR1 GT 3).ER                                        24000013
+&K       SETA  K'&PAR1                                                  27000013
+.TEST    AIF   ('&PAR1'(&K,1) GT '9' OR '&PAR1'(&K,1) LT '0').ER        30000013
+&K       SETA  &K-1                                                     33000013
+         AIF   (&K NE 0).TEST                                           36000013
+&NAME    L     15,=V(IECKSKPC)         SKIP COUNT ROUTINE ADDRESS       39000013
+         BALR  14,15                   BRANCH TO THE SKIP ROUTINE       42000013
+         DC    AL2(&PAR1)                                               45000013
+         AGO   .END                                                     48000013
+.CHAR    AIF   (K'&PAR1 LT 4).ER                                        51000013
+&K       SETA  K'&PAR1-3                                                54000013
+         AIF   ('&PAR1'(1,1) NE 'X').NOHEX                              57000013
+&K       SETA  (&K+1)/2                                                 60000013
+.NOHEX   AIF   ('&PAR1'(2,1) NE '''' OR '&PAR1'(K'&PAR1,1) NE '''').ER  63000013
+&NAME    L     15,=V(IECKSKPS)         SKIP CHARACTER ROUTINE ADDRESS   66000013
+         BALR  14,15                   BRANCH TO SKIP ROUTINE           69000013
+         DC    AL2(&K)                                                  72000013
+         DC    &PAR1                                                    75000013
+         AGO   .END                                                     78000013
+.ER      MNOTE 12,'***  IHB002  INVALID SKIP OPERAND SPECIFIED'         81000013
+.END     MEND                                                           84000013

@@ -1,0 +1,9 @@
+         MACRO                                                          00020000
+&NAME    PUT   &DCB,&AREA,&DUMMY=                                       00040017
+         AIF   ('&DCB' EQ '').ERR                                       00060000
+&NAME    IHBINNRA &DCB,&AREA                                            00080000
+         L     15,48(0,1)                        LOAD PUT ROUTINE ADDR. 00100000
+         BALR  14,15                             LINK TO PUT ROUTINE    00120000
+         MEXIT                                                          00140000
+.ERR     IHBERMAC 6                                                     00160000
+         MEND                                                           00180000

@@ -1,0 +1,16 @@
+         MACRO                                                          00020000
+&NAME    DELETE &EP=,&EPLOC=,&DE=                                       00040000
+         AIF   ('&EP' NE '').EPPRES                                     00060000
+         AIF   ('&EPLOC' EQ '' AND '&DE' EQ '').E1 BOTH MISSING         00080000
+         AIF   ('&EPLOC' NE '' AND '&DE' NE '').E2 BOTH PRESENT         00100000
+&NAME    IHBINNRA ,&EPLOC&DE                LOAD REG 0                  00120000
+         AGO   .SVC                                                     00140000
+.EPPRES  AIF   ('&EPLOC' NE '' OR '&DE' NE '').E2                       00160000
+&NAME    BAL   0,*+12                            LOAD ADDR OF EP SYMBOL 00180000
+         DC    CL8'&EP'                          EP SYMBOL              00200000
+.SVC     SVC   9                                 ISSUE DELETE SVC       00220000
+         MEXIT                                                          00240000
+.E1      IHBERMAC 01,318                    PARAM MISSING               00260000
+         MEXIT                                                          00280000
+.E2      IHBERMAC 88,318                    TWO MANY PARAMS             00300000
+         MEND                                                           00320000

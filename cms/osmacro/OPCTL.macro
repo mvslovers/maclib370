@@ -1,0 +1,84 @@
+         MACRO                                                          01000013
+&NAME    OPCTL &CTLMSG=,&TERM=,&ALTERM=,&INTRCPT=                       02000013
+         GBLB  &MULT,&RHDR                                              03000013
+         GBLC  &TEXT                                                    04000013
+         LCLA  &L,&ALT                                                  05000013
+         LCLB  &NOGO                                                    06000013
+         AIF   ('&NAME' NE '').GO                                       07000013
+         MNOTE 12,'***  IHB001  OPCTL NAME OPERAND REQ''D-NOT SPECIFIEDX08000013
+               '                                                        09000013
+&NOGO    SETB  1                                                        10000013
+.GO      AIF   (NOT &MULT).OK                                           11000013
+         MNOTE 4,'***  IHB067  OPCTL MACRO PREVIOUSLY USED'             12000013
+&NOGO    SETB  1                                                        13000013
+.OK      AIF   (&RHDR).KEY1                                             14000013
+         MNOTE 12,'***  IHB070  SEQUENCE ERROR-MUST FOLLOW RCVHDR MACROX15000013
+               '                                                        16000013
+&NOGO    SETB  1                                                        17000013
+.KEY1    ANOP                                                           18000013
+&MULT    SETB  1                                                        19000013
+         AIF   ('&CTLMSG' NE '').NB1                                    20000013
+         MNOTE 12,'***  IHB001  MESSAGE NAME OPERAND REQ''D-NOT SPECIFIX21000013
+               ED'                                                      22000013
+&NOGO    SETB  1                                                        23000013
+         AGO   .KEY2                                                    24000013
+.NB1     AIF   (K'&CTLMSG LE 8).KEY2                                    25000013
+         MNOTE 12,'***  IHB002  INVALID MESSAGE NAME OPERAND SPECIFIED' 26000013
+&NOGO    SETB  1                                                        27000013
+.KEY2    AIF   ('&TERM' NE '').NB2                                      28000013
+         MNOTE 12,'***  IHB001  TERMINAL OPERAND REQ''D-NOT SPECIFIED'  29000013
+&NOGO    SETB  1                                                        30000013
+         AGO   .KEY3                                                    31000013
+.NB2     AIF   (K'&TERM LE 8).KEY3                                      32000013
+         MNOTE 12,'***  IHB002  INVALID TERMINAL OPERAND SPECIFIED'     33000013
+&NOGO    SETB  1                                                        34000013
+.KEY3    ANOP                                                           35000013
+&ALT     SETA  0                                                        36000013
+         AIF   ('&ALTERM' EQ '').KEY4                                   37000013
+         AIF   (K'&ALTERM LE 8).SET01                                   38000013
+         MNOTE 12,'***  IHB002  INVALID ALT. TERMINAL OPERAND SPECIFIEDX39000013
+               '                                                        40000013
+&NOGO    SETB  1                                                        41000013
+         AGO   .KEY4                                                    42000013
+.SET01   ANOP                                                           43000013
+&ALT     SETA  01                                                       44000013
+.KEY4    AIF   ('&INTRCPT' EQ '').ERRCHK                                45000013
+         AIF   ('&INTRCPT' EQ 'YES' OR '&INTRCPT' EQ 'NO').OK1          46000013
+         MNOTE 12,'***  IHB002  INVALID INTERCPT OPERAND SPECIFIED'     47000013
+&NOGO    SETB  1                                                        48000013
+         AGO   .ERRCHK                                                  49000013
+.OK1     AIF   ('&INTRCPT' EQ 'NO').ERRCHK                              50000013
+         AIF   ('&ALTERM' EQ '').SET02                                  51000013
+&ALT     SETA  03                                                       52000013
+         AGO   .ERRCHK                                                  53000013
+.SET02   ANOP                                                           54000013
+&ALT     SETA  02                                                       55000013
+.ERRCHK  AIF   (&NOGO).EXIT                                             56000013
+&L       SETA  K'&CTLMSG                                                57000013
+         CNOP  0,4                                                      58000013
+&NAME    BAL   1,IHB&SYSNDX.A LOAD PARAMETER LIST ADDRESS IN REGISTER 1 59000013
+         DC    V(IECKOPAW)                                              60000013
+         DC    AL1(&L)             LENGTH OF CONTROL MESSAGE IDENTIFIER 61000013
+         DC    AL1(&ALT) '00' - NEITHER ALTERM NOR INTERCPT SPECIFIED   62000013
+*                        '01' - ALTERM SPECIFIED BUT NOT INTERCPT       63000013
+*                        '02' - INTERCPT SPECIFIED BUT NOT ALTERM       64000013
+*                        '03' - ALTERM AND INTERCPT BOTH SPECIFIED      65000013
+         DC    AL2(&TERM-TERMTBL)  OFFSET TO CONTROL TERMINAL           66000013
+         AIF   ('&ALTERM' EQ '').NO4                                    67000013
+         DC    AL2(&ALTERM-TERMTBL) OFFSET TO ALTERNATE CTL TERMINAL    68000013
+.NO4     ANOP                                                           69000013
+         AIF   ('&INTRCPT' EQ 'NO' OR '&INTRCPT' EQ '').NO5             70000013
+         DC    AL2(INTERCPT-IECKTERM) OFFSET TO INTERCEPT FIELD         71000013
+.NO5     ANOP                                                           72000013
+         DC    C'&CTLMSG'          CONTROL MESSAGE NAME IDENTIFIER      73000013
+IHB&SYSNDX.A CLC   10(2,6),6(1) IS MESSAGE FROM A CONTROL TERMINAL      74000013
+         AIF   ('&ALTERM' EQ '').NO1                                    75000013
+         BE    *+14                BRANCH IF YES FOR LINKAGE            76000013
+         CLC   10(2,6),8(1)        IS MESSAGE FROM ALTERNATE TERMINAL   77000013
+.NO1     ANOP                                                           78000013
+         BNE   IHB&SYSNDX+6 BRANCH IF NO TO NEXT MACRO                  79000013
+.NO2     ANOP                                                           80000013
+         L     15,=V(IECKOCTL)     LOAD ADDRESS OF OPCTL ROUTINE        81000013
+IHB&SYSNDX BALR 14,15              LINK TO OPERATOR CONTROL ROUTINE     82000013
+         B     &TEXT               GO TO ENDRCV MACRO EXPANSION         83000013
+.EXIT    MEND                                                           84000013

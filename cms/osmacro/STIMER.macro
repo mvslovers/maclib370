@@ -1,0 +1,45 @@
+         MACRO                                                          00020000
+&NAME    STIMER &TYPE,&EXIT,&DINTVL=,&BINTVL=,&TUINTVL=,&TOD=           00040000
+         LCLB  &B(7)                                                    00060000
+         LCLA  &SUM                                                     00080000
+         AIF   ('&TYPE' EQ '' OR '&DINTVL&BINTVL&TUINTVL&TOD' EQ '').E3 00100000
+&B(1)    SETB  ('&TYPE' EQ 'TASK')                                      00120000
+&B(2)    SETB  ('&TYPE' EQ 'REAL')                                      00140000
+&B(3)    SETB  ('&TYPE' EQ 'WAIT')                                      00160000
+&B(4)    SETB  ('&DINTVL' NE '')                                        00180000
+&B(5)    SETB  ('&BINTVL' NE '')                                        00200000
+&B(6)    SETB  ('&TUINTVL' NE '')                                       00220000
+&B(7)    SETB  ('&TOD' NE '')                                           00240000
+         AIF   (&B(1)+&B(2)+&B(3) NE 1).E1                              00260000
+         AIF   (&B(4)+&B(5)+&B(6)+&B(7) NE 1).E2                        00280000
+&NAME    IHBINNRA &DINTVL&BINTVL&TUINTVL&TOD,&EXIT                      00300000
+         AIF   ('&EXIT' NE '').CONTA                                    00320000
+         AIF   (&B(1) AND &B(6)).SRSVC                                  00340000
+         AIF   (&B(1) AND &B(7)).SPZRT                                  00360000
+&SUM     SETA  &B(3)+3*&B(2)+16*&B(5)+48*&B(4)+112*&B(7)                00380000
+         LA    0,&SUM.(0,0)                      LOAD FLAG BYTE         00400000
+.ZSHIFT  SLL   0,24(0)                           SHIFT TO HI-ORDER BYTE 00420000
+         AGO   .SVC                                                     00440000
+.SRSVC   SR    0,0                               INDICATE TASK,TUINTVL= 00460000
+         AGO   .SVC                                                     00480000
+.SPZRT   LA    0,48(0,0)                         LOAD FLAG BYTE         00500000
+         AGO   .ZSHIFT                                                  00520000
+.CONTA   AIF   (&B(1) AND &B(6)).SVC                                    00540000
+         AIF   (&B(1) AND &B(7)).SPECRT                                 00560000
+         AIF   (NOT &B(3)).NMNOTE                                A26596 00565019
+         MNOTE 12,'WAIT AND EXIT ADDRESS INVALID'                A26596 00570019
+.NMNOTE  ANOP                                                    A26596 00575019
+&SUM     SETA  &B(3)+3*&B(2)+16*&B(5)+48*&B(4)+112*&B(7)                00580000
+         LA    14,&SUM.(0,0)                     LOAD FLAG BYTE         00600000
+.SHIFT   SLL   14,24(0)                          SHIFT TO HI-ORDER BYTE 00620000
+         OR    0,14                              AND PACK WITHEXIT ADDR 00640000
+.SVC     SVC   47                                ISSUE STIMER SVC       00660000
+         MEXIT                                                          00680000
+.SPECRT  LA    14,48(0,0)                        LOAD FLAG BYTE         00700000
+         AGO   .SHIFT                                                   00720000
+.E1      IHBERMAC 36,,&TYPE                                             00740000
+         MEXIT                                                          00760000
+.E2      IHBERMAC 38                                                    00780000
+         MEXIT                                                          00800000
+.E3      IHBERMAC 01                                                    00820000
+         MEND                                                           00840000

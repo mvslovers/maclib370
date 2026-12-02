@@ -1,0 +1,19 @@
+         MACRO                                                          00020000
+&NAME    FREEPOOL &PAR,&DUMMY=                                          00040017
+         AIF   ('&PAR' EQ '').E1                                        00060000
+&NAME    IHBINNRA &PAR                                                  00080000
+         L     15,20(0,1)               LOAD BUFCB ADDRESS              00100019
+         OI    23(1),1                           INDICATE NO BUFCB ADDR 00120000
+         SR    14,14                   CLEAR REGISTER                   00130020
+         IC    14,5(0,15)              COMPUTE SIZE                     00140020
+         MH    14,6(0,15)               TO BE FREED                     00160019
+         TM    32(1),1                           TEST BUFALN            00180000
+         BO    *+12                              BRANCH IF BUFALN=F     00200000
+         LA    0,8(0,14)                ADD SIZE OF BUFCB               00220019
+         B     *+8                               AND BRANCH AROUND      00240000
+         LA    0,16(0,14)               ADD SIZE OF BUFCB+PAD           00260019
+         LA    1,0(0,15)                LOAD AREA ADDRESS               00280019
+         SVC   10                                ISSUE FREEMAIN SVC     00300000
+         MEXIT                                                          00320000
+.E1      IHBERMAC 01                                                    00340000
+         MEND                                                           00360000

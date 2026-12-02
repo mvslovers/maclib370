@@ -1,0 +1,21 @@
+         MACRO                                                          00001000
+         AFTSECT                                                        00002000
+AFTSTART DS    0D                                                       00003000
+         ENTRY AFTSTART                                                 00004000
+*                                                                       00005000
+*        ACTIVE FILE TABLE                                              00006000
+*                                                                       00007000
+         DC    41F'0' -       1ST AFT BLOCK                             00008000
+         DC    A(*+4)                                                   00009000
+         DC    41F'0' -       2ND AFT BLOCK                             00010000
+         DC    A(*+4)                                                   00011000
+         DC    41F'0' -       3RD AFT BLOCK                             00012000
+         DC    A(*+4)                                                   00013000
+         DC    41F'0' -       4TH AFT BLOCK                             00014000
+         DC    A(*+4)                                                   00015000
+         DC    41F'0' -       5TH AFT BLOCK                             00016000
+         DC    A(0) -         ADDR OF NEXT AFT BLOCK (IN FREE STORAGE)  00017000
+         SPACE 3                                                        00018000
+         DC    2F'0' -        RESERVED FOR FUTURE USE                   00019000
+         EJECT                                                          00020000
+         MEND                                                           00021000

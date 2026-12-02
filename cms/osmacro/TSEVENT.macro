@@ -1,0 +1,120 @@
+         MACRO                                                          00020020
+&LABEL   TSEVENT    &EVENT,&TJID=,&ENTRY=SVC,&MF=I                      00030020
+         LCLA       &EVENTO                                             00040020
+         AIF        ('&MF(1)'EQ'E').EOKX                                00050020
+&EVENTO  SETA       0                                                   00060020
+         AIF        ('&EVENT'EQ'PPMODE').EOK                            00070020
+&EVENTO  SETA       1                                                   00080020
+         AIF        ('&EVENT'EQ'TSLICE').EOK                            00090020
+&EVENTO  SETA  2                                                        00100020
+         AIF        ('&EVENT'EQ'TERMWAIT').EOK                          00110020
+&EVENTO  SETA  3                                                        00120020
+         AIF        ('&EVENT'EQ'NIOWAIT').EOK                           00130020
+&EVENTO  SETA  4                                                        00140020
+         AIF        ('&EVENT'EQ'USERRDY').EOK                           00150020
+&EVENTO  SETA  5                                                        00160020
+         AIF        ('&EVENT'EQ'RUSRTRMW').EOK                          00170020
+&EVENTO  SETA  6                                                        00180020
+         AIF        ('&EVENT'EQ'REQSTMC').EOK                           00190020
+&EVENTO  SETA  7                                                        00200020
+         AIF        ('&EVENT'EQ'RELMC').EOK                             00210020
+&EVENTO  SETA  8                                                        00220020
+         AIF        ('&EVENT'EQ'DISPBAC').EOK                           00230020
+&EVENTO  SETA  9                                                        00240020
+         AIF        ('&EVENT'EQ'DISPSYS').EOK                           00250020
+&EVENTO  SETA  10                                                       00260020
+         AIF        ('&EVENT'EQ'DISPTS').EOK                            00270020
+&EVENTO  SETA  11                                                       00280020
+         AIF        ('&EVENT'EQ'DISPWAIT').EOK                          00290020
+&EVENTO  SETA  12                                                       00300020
+         AIF        ('&EVENT'EQ'QSCEST').EOK                            00310020
+&EVENTO  SETA  13                                                       00320020
+         AIF        ('&EVENT'EQ'QSCEMP').EOK                            00330020
+&EVENTO  SETA  14                                                       00340020
+         AIF        ('&EVENT'EQ'SWOUTST').EOK                           00350020
+&EVENTO  SETA  15                                                       00360020
+         AIF        ('&EVENT'EQ'SWOUTCMP').EOK                          00370020
+&EVENTO  SETA  16                                                       00380020
+         AIF        ('&EVENT'EQ'SWINST').EOK                            00390020
+&EVENTO  SETA  17                                                       00400020
+         AIF        ('&EVENT'EQ'SWINCMP').EOK                           00410020
+&EVENTO  SETA  18                                                       00420020
+         AIF   ('&EVENT'EQ'RSTORST').EOK                                00430020
+&EVENTO  SETA  19                                                       00440020
+         AIF   ('&EVENT'EQ'RSTORCMP').EOK                               00450020
+&EVENTO  SETA  25                                                       00460020
+         AIF   ('&EVENT'EQ'LOGACCT').EOK                                00470020
+&EVENTO  SETA  26                                                       00480020
+         AIF   ('&EVENT'EQ'CHGTOD').EOK                                 00490020
+&EVENTO  SETA  27                                                       00500020
+         AIF   ('&EVENT'EQ'SPRGNSZ').EOK                                00510020
+&EVENTO  SETA  29                                                       00520020
+         AIF   ('&EVENT'EQ'LOGOFF').EOK                                 00530020
+&EVENTO  SETA  30                                                       00540020
+         AIF   ('&EVENT'EQ'LOGON').EOK                                  00550020
+&EVENTO  SETA  31                                                       00560020
+         AIF   ('&EVENT'EQ'REQRGNID').EOK                               00570020
+&EVENTO  SETA  32                                                       00580020
+         AIF   ('&EVENT'EQ'SWINERR').EOK                                00590020
+&EVENTO  SETA  33                                                       00600020
+         AIF   ('&EVENT'EQ'SWOUTERR').EOK                               00610020
+&EVENTO  SETA  34                                                       00620020
+         AIF   ('&EVENT'EQ'TGETTPUT').EOK                               00630020
+&EVENTO  SETA  35                                                       00640020
+         AIF   ('&EVENT'EQ'ATTN').EOK                                   00650020
+&EVENTO  SETA  36                                                       00660020
+         AIF   ('&EVENT'EQ'IOERROR').EOK                                00670020
+&EVENTO  SETA  37                                                       00680020
+         AIF   ('&EVENT'EQ'TERMDSCN').EOK                               00690020
+&EVENTO  SETA  40                                                       00700020
+         AIF   ('&EVENT'EQ'RGNFAIL').EOK                                00710020
+&EVENTO  SETA  41                                                       00720020
+         AIF   ('&EVENT'EQ'DONTSWAP').EOK                               00730020
+&EVENTO  SETA  42                                                       00740020
+         AIF   ('&EVENT'EQ'OKSWAP').EOK                                 00750020
+&EVENTO  SETA  43                                                       00760020
+         AIF   ('&EVENT'EQ'UPDATACC').EOK                               00770020
+&EVENTO   SETA  44                                                      00780020
+          AIF   ('&EVENT'EQ'FEDIAG').EOK                                00790020
+&EVENTO  SETA  45                                                       00800020
+         AIF   ('&EVENT'EQ'ENQWAIT').EOK                                00810020
+         MNOTE 4,'INVALID EVENT NAME(&EVENT)'                           00820020
+         MEXIT                                                          00830020
+.EOK     AIF   ('&MF(1)'EQ'L').MFL                                      00840020
+         AIF   ('&TJID'EQ''AND'&MF(1)'EQ'I').NULLI                      00850020
+.EOKX    AIF   ('&TJID'EQ'').NULLID                                     00860020
+         AIF   ('&TJID'(1,1)EQ'(').IDREG                                00870020
+&LABEL   LH    0,&TJID                 PICK UP TJID                     00880020
+         AGO   .IDIN                                                    00890020
+.IDREG   AIF   ('&TJID'EQ'(0)').SKPREG                                  00900020
+&LABEL   LR    0,&TJID                 TJID INTO REG 0                  00910020
+         AGO   .IDIN                                                    00920020
+.SKPREG  ANOP                                                           00930020
+&LABEL   DS    0H                                                       00940020
+.IDIN    SLL   0,16                    ALIGN TJID FOR TSIP              00950020
+         AGO   .IDSHF                                                   00960020
+.NULLID  ANOP                                                           00970020
+&LABEL   SR    0,0                     TJID=0                           00980020
+.IDSHF   AIF   ('&MF(1)'EQ'E').ORIN                                     00990020
+         IC    0,*+9                   PICK UP ENTRY CODE               01000020
+         B     *+6                     AROUND ECODE ADCON               01010020
+         DC    AL2(&EVENTO)                                             01020020
+         AGO   .SETUP                                                   01030020
+.ORIN    AIF   ('&MF(2)'(1,1)EQ'(').ORINR                               01040020
+         O     0,&MF(2)                    ECODE INTO REG 0             01050020
+         AGO   .SETUP                                                   01060020
+.ORINR   O     0,0(,&MF(2))            ECODE INTO REG 0                 01070020
+         AGO   .SETUP                                                   01080020
+.NULLI   ANOP                                                           01090020
+&LABEL   LA    0,&EVENTO               TJID=0 AND LOAD ECODE            01100020
+.SETUP   AIF   ('&ENTRY'EQ'BRANCH').BR                                  01110020
+         SVC   95  ISSUE TSIP SVC                                       01120020
+         MEXIT                                                          01130020
+.BR      BALR  14,15                   TO TSIP                          01140020
+         MEXIT                                                          01150020
+.MFL     ANOP                                                           01160020
+&LABEL   DC    A(&EVENTO)                                               01170020
+         AIF   ('&ENTRY'EQ'SVC' AND '&TJID'EQ'').ZEND                   01180020
+         MNOTE 'ENTRY AND/OR TJID SPECIFIED-IGNORED FOR MF=L'           01190020
+.ZEND    ANOP                                                           01200020
+         MEND                                                           01210020

@@ -6,6 +6,29 @@ to the tooling alone is a patch.
 
 ## [Unreleased]
 
+### Added
+- **CMS macro libraries (#10).** `cms/cmslib/` (102 members), `cms/dmsgpi/`
+  (102 of the library's 104; `EPLIST` and `USERSAVE` are not taken, their terms
+  being undetermined) and `cms/osmacro/` (111) of the VM/370 Community Edition, CMS V1 R1.2
+  (image `rosspatterson/vm370:1.6.12`), one `NAME.macro` file per member, with
+  `cms/MANIFEST.tsv` (a SHA-256 per member), `cms/VERSION` (1.0.0) and
+  `cms/README.md` (image and digest, `q cmslevel`, date stamp and checksum of
+  each MACLIB file, and the origin and terms of all 14 libraries of the image:
+  the three above are taken, the libraries the Community Edition added
+  are not, their terms being undetermined). `tools/extract_cms.py` writes them
+  from the guest's MACLIB files and stops on any other input.
+- **`cms/SEARCH`**, the order of a `GLOBAL MACLIB` (`cmslib`, `dmsgpi`,
+  `osmacro`). `tools/package.py` flattens the libraries into `cms/macros` by
+  it: the first library that has a name supplies it, the same-named members
+  of later ones are not installed (213 members installed; all 102 `dmsgpi`
+  members shadowed, 99 of them identical to `cmslib`'s). Systems without
+  `SEARCH` (MVS) still fail the build on a shared name. `tools/checkpkg.sh`
+  checks the member count by it and that every library is listed.
+- `tools/smoke.sh` assembles `test/cms/hello.assemble` (`SAVE`, `WRTERM`,
+  `RETURN`) against `cms/macros` and compares the object with the TEXT deck
+  the guest's ASSEMBLE wrote (`test/cms/hello.text`): identical but for the
+  assembler identification in columns 33-47 of the END card.
+
 ### Changed
 - **Layout per system (#9).** `maclib/` and `amodgen/` moved to
   `mvs/maclib/` and `mvs/amodgen/`, `MANIFEST.tsv` to `mvs/MANIFEST.tsv`; the

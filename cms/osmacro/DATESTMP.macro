@@ -1,0 +1,12 @@
+         MACRO                                                          07000013
+&NAME    DATESTMP                                                       14000013
+         GBLB  &RHDR,&SHDR                                              21000013
+         AIF   (&RHDR OR &SHDR).OK                                      28000013
+         MNOTE 12,'***  IHB070  SEQUENCE ERROR-MUST FOLLOW SENDHDR OR RX35000013
+               CVHDR MACRO'                                             42000013
+         MEXIT                                                          49000013
+.OK      ANOP                                                           56000013
+&NAME    L     15,=V(IECKDATE)         ADDRESS OF DATE STAMP ROUTINE    63000013
+         BALR  14,15                   BRANCH TO DATESTAMP ROUTINE      70000013
+         DC    XL2'07'                                                  77000013
+         MEND                                                           84000013

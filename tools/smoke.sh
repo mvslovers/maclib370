@@ -1,9 +1,11 @@
 #!/bin/sh
-# smoke.sh AS370 MACROS [COPY] - assemble test/smoke.s with an as370 against an
-# installed or staged <system>/macros directory of the MVS system (#3, #6, #9).
+# smoke.sh AS370 MACROS [COPY [CMSMACROS]] - assemble test/smoke.s with an
+# as370 against an installed or staged <system>/macros directory of the MVS
+# system (#3, #6, #9), and with CMSMACROS the CMS sample (#10).
 # MACROS is the directory that holds mvs/macros' members, e.g.
 # <sysroot>/maclib370/mvs/macros.  COPY is the transition copy of the MVS set
 # at <sysroot>/maclib370/macros (default: MACROS, which has the same members).
+# CMSMACROS is the directory of the CMS system, <sysroot>/maclib370/cms/macros.
 #
 #   1. slot: a copy of the as370 in a throwaway tree that has MACROS at
 #      <exedir>/../maclib370/mvs/macros assembles it with no -I (an as370 that
@@ -21,6 +23,17 @@
 #   3. with -I MACROS it assembles at RC 0, for any as370, to the same
 #      object as in 1
 #
+# With CMSMACROS, test/cms/hello.assemble (SAVE, WRTERM, RETURN):
+#   4. with -I CMSMACROS it assembles, for any as370, to the TEXT deck the
+#      guest's ASSEMBLE wrote for it (test/cms/hello.text; test/cms/cmpdeck.py:
+#      every card the same but the assembler identification on the END card)
+#   5. control: against MACROS (the MVS set) it does not assemble: the macros
+#      of 4 came from CMSMACROS
+#   6. slot: with -mcms and CMSMACROS at <exedir>/../maclib370/cms/macros it
+#      assembles with no -I to the same object as in 4.  An as370 without
+#      -mcms (before the cc370 release that has maclib370 2.x support) skips
+#      this; with MACLIB370_SMOKE_CMS=1 it is required
+#
 # The copies keep an installed as370 out of it: cc370's install.sh puts
 # maclib370 beside its as370, and that copy must not stand in for MACROS.
 #
@@ -29,8 +42,9 @@
 AS=$1
 MAC=$2
 COPY=${3:-$2}
-[ -x "$AS" ] && [ -d "$MAC" ] && [ -d "$COPY" ] \
-    || { echo "usage: smoke.sh AS370 MACROS [COPY]"; exit 2; }
+CMS=$4
+[ -x "$AS" ] && [ -d "$MAC" ] && [ -d "$COPY" ] && { [ -z "$CMS" ] || [ -d "$CMS" ]; } \
+    || { echo "usage: smoke.sh AS370 MACROS [COPY [CMSMACROS]]"; exit 2; }
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 W=$(mktemp -d)
 fail=0
@@ -76,6 +90,38 @@ if [ $slot = 1 ] && [ -s "$W/c.obj" ]; then
         echo "ok    slot and -I give the same object"
     else
         echo "FAIL  slot and -I give different objects"; fail=1
+    fi
+fi
+if [ -n "$CMS" ]; then
+    H="$ROOT/test/cms/hello.assemble"
+    if "$W/bare/bin/as370" "$H" -I "$CMS" -o "$W/h.obj" > "$W/log4" 2>&1 \
+            && [ -s "$W/h.obj" ]; then
+        if python3 "$ROOT/test/cms/cmpdeck.py" "$ROOT/test/cms/hello.text" "$W/h.obj"; then
+            echo "ok    cms: hello.assemble assembles against $CMS to the guest's TEXT deck"
+        else
+            echo "FAIL  cms: hello.assemble does not give the guest's TEXT deck"; fail=1
+        fi
+    else
+        echo "FAIL  cms: hello.assemble does not assemble against $CMS"; tail -20 "$W/log4"; fail=1
+    fi
+    if "$W/bare/bin/as370" "$H" -I "$MAC" -o "$W/n.obj" > "$W/log5" 2>&1; then
+        echo "FAIL  cms control: hello.assemble assembles against the MVS macros"; fail=1
+    else
+        echo "ok    cms control: against the MVS macros it does not assemble"
+    fi
+    mkdir -p "$W/cslot/bin" "$W/cslot/maclib370/cms"
+    cp "$AS" "$W/cslot/bin/as370"
+    cp -R "$CMS" "$W/cslot/maclib370/cms/macros"
+    if "$W/cslot/bin/as370" -mcms "$H" -o "$W/s.obj" > "$W/log6" 2>&1 && [ -s "$W/s.obj" ]; then
+        if cmp -s "$W/h.obj" "$W/s.obj"; then
+            echo "ok    cms slot: -mcms with maclib370/cms/macros beside as370, no -I, same object"
+        else
+            echo "FAIL  cms slot and -I give different objects"; fail=1
+        fi
+    elif [ "$MACLIB370_SMOKE_CMS" = 1 ]; then
+        echo "FAIL  cms slot: -mcms does not assemble hello.assemble"; tail -20 "$W/log6"; fail=1
+    else
+        echo "skip  cms slot: this as370 has no working -mcms"
     fi
 fi
 rm -rf "$W"

@@ -1,0 +1,282 @@
+         MACRO                                                          00020000
+&NAME    ENQ   &PARAM,&SMC=,&RET=,&UCB=,&MF=I                           00030016
+         GBLB  &IHBRES                                             SDS1 00040016
+         GBLB  &IHBDEQ                                                  00060000
+         GBLC  &LABLE                                              0242 00066013
+         LCLA  &CTR8                                               0721 00072013
+         LCLA  &CTR,&CTR1,&CTR2,&CTR3,&CTR4,&CTR5,&CTR6,&CTR7,&NUMBER   00080000
+         LCLB  &B(8),&BB(5),&DENQ                                  SDS1 00100016
+         LCLC  &C                                                       00120000
+.*2663 0007,0013,0024,0063,0066,0140-0142,0247                          00130013
+.*0460 0004,0010,0102-0108,0144,0246,0268,0276-0278,0318-0320,0332-0336 00133016
+.*0340-0344,0348                                                   SDS1 00136016
+&DENQ    SETB  (NOT(&IHBDEQ))                                           00140000
+         AIF   ('&MF(1)' EQ 'E').ARND                                   00160000
+         AIF   ('&PARAM' EQ '').E1                                      00180000
+.ARND    ANOP                                                           00200000
+&NUMBER  SETA  N'&PARAM                                                 00220000
+         AIF   ('&NUMBER' GT '5' AND '&UCB' NE '').ENQ130          SDS1 00240016
+.SMC     AIF   ('&SMC' EQ '' OR '&SMC' EQ 'NONE').RET                   00260000
+&B(2)    SETB  ('&SMC' EQ 'SYSTEM')                                     00280000
+&B(3)    SETB  ('&SMC' EQ 'STEP')                                       00300000
+         AIF   (&B(2) OR &B(3)).RET                                     00320000
+         IHBERMAC 157,SMC,&SMC                                          00340000
+.RET     AIF   ('&RET' EQ '' OR '&RET' EQ 'NONE').LOOP                  00360000
+         AIF   (&IHBDEQ).DEQ0                                           00380000
+&B(5)    SETB  ('&RET' EQ 'TEST')                                       00400000
+&B(6)    SETB  ('&RET' EQ 'TEST' OR '&RET' EQ 'USE' OR '&RET' EQ 'CHNG'X00420020
+               )                                                 20021  00430020
+&B(7)    SETB  ('&RET' EQ 'TEST' OR '&RET' EQ 'USE' OR '&RET' EQ 'HAVE'X00440000
+               )                                                        00460000
+         AGO   .ENQ0                                                    00480000
+.DEQ0    ANOP                                                           00500000
+&B(7)    SETB  ('&RET' EQ 'HAVE')                                       00520000
+.ENQ0    AIF   (&B(7) OR '&RET' EQ 'CHNG').LOOP                   20021 00540020
+         IHBERMAC 157,RET,&RET                                          00560000
+.LOOP    ANOP                                                           00580000
+&LABLE   SETC  'IHB'.'&SYSNDX'                                     0242 00590015
+         AIF   ('&MF(1)' EQ 'E').EROUT                                  00600000
+         AIF   ('&MF' EQ 'L').DS                                        00620000
+         CNOP  0,4                                                      00640000
+&NAME    BAL   1,&LABLE                          BRANCH AROUND LIST0242 00660013
+         AGO   .NEXT                                                    00680000
+.DS      ANOP                                                           00700000
+&NAME    DS    0F                                                       00720000
+.NEXT    ANOP                                                           00740000
+&CTR     SETA  1                                                        00760000
+.LOOP1   AIF   (&CTR GT &NUMBER).END                               5345 00780019
+&B(8)    SETB  0                                                        00800000
+&B(1)    SETB  0                                                        00820000
+&B(4)    SETB  0                                                   SDS1 00830016
+&CTR1    SETA  &CTR+1                                                   00840000
+&CTR2    SETA  &CTR1+&DENQ                                              00860000
+&CTR3    SETA  &CTR2+1                                                  00880000
+&CTR7    SETA  &CTR3+1                                                  00900000
+         AIF   (&IHBDEQ).NOB0                                           00920000
+         AIF   ('&PARAM(&CTR2)' EQ '' OR '&PARAM(&CTR2)' EQ 'E').NOB0   00940000
+&B(8)    SETB  ('&PARAM(&CTR2)' EQ 'S')                                 00960000
+         AIF   (&B(8)).NOB0                                             00980000
+         IHBERMAC 157,CODE,&PARAM(&CTR2)                                01000000
+.NOB0    AIF   ('&UCB' NE '').ENQ020                               SDS1 01007016
+         AIF   ('&PARAM(&CTR7)' EQ '' OR '&PARAM(&CTR7)' EQ 'STEP').ENQX01014016
+               030                                                 SDS1 01021016
+&B(1)    SETB  ('&PARAM(&CTR7)' EQ 'SYSTEMS')                      SDS1 01028016
+&B(4)    SETB  ('&PARAM(&CTR7)' EQ 'SYSTEMS')                      SDS1 01035016
+         AIF   (&B(1)).ENQ030                                      SDS1 01042016
+&B(1)    SETB  ('&PARAM(&CTR7)' EQ 'SYSTEM')                       SDS1 01049016
+         AIF   (&B(1)).ENQ030                                      SDS1 01056016
+         IHBERMAC 157,SYSTEMS,&PARAM(&CTR7)                        SDS1 01063016
+         AGO   .ENQ030                                             SDS1 01070016
+.ENQ020  ANOP                                                      SDS1 01077016
+&B(4)    SETB  1                                                   SDS1 01084016
+.ENQ030  ANOP                                                      SDS1 01091016
+.NOB     AIF   (&CTR+4+&DENQ GT &NUMBER).LAST                           01100000
+         DC    AL1(0)                                                   01120000
+         AGO   .LENGTH                                                  01140000
+.LAST    DC    AL1(255)                      LAST ENTRY INDICATION      01160000
+.LENGTH  AIF   ('&PARAM(&CTR3)' EQ '' AND '&MF' EQ 'L').NAMEL           01180000
+         AIF   ('&PARAM(&CTR1)' EQ '').SKIP                       17892 01190017
+         AIF   ('&PARAM(&CTR3)' EQ '' AND '&PARAM(&CTR1)'(1,1) EQ '(').X01200000
+               E2                                                       01220000
+.SKIP    AIF    ('&PARAM(&CTR3)' EQ '').NAMEL                     17892 01240017
+         AIF   ('&PARAM(&CTR3)'(1,1) EQ '(').REGL                       01260000
+         DC    AL1(&PARAM(&CTR3))                 LENGTH                01280000
+         AGO   .CODE                                                    01300000
+.REGL    AIF   ('&MF' EQ 'L').E3                                        01320000
+.ZEROL   DC    AL1(0)                             LENGTH                01340000
+         AGO   .CODE                                                    01360000
+.NAMEL   AIF   ('&PARAM(&CTR1)' EQ '').ZEROL                            01380000
+&CTR8    SETA  L'&PARAM(&CTR1)                                     0721 01400013
+         DC    AL1(&CTR8)                   LENGTH                 0721 01420013
+.CODE    DC    BL1'&B(8)&B(1)&B(2)&B(3)&B(4)&B(5)&B(6)&B(7)'       SDS1 01440016
+         DC    AL1(0)                             RETURN CODE FIELD     01460000
+         AIF   ('&PARAM(&CTR)' EQ '' AND '&MF' EQ 'L').ZEROQ            01480000
+         AIF   ('&PARAM(&CTR)' EQ '').E2                                01500000
+         AIF   ('&PARAM(&CTR)'(1,1) EQ '(').REGQ                        01520000
+         DC    A(&PARAM(&CTR))                    QNAME ADDRESS         01540000
+         AGO   .RNAME                                                   01560000
+.REGQ    AIF   ('&MF' EQ 'L').E3                                        01580000
+.ZEROQ   DC    A(0)                               QNAME ADDRESS         01600000
+.RNAME   AIF   ('&PARAM(&CTR1)' EQ '' AND '&MF' EQ 'L').ZEROR           01620000
+         AIF   ('&PARAM(&CTR1)' EQ '').E2                               01640000
+         AIF   ('&PARAM(&CTR1)'(1,1) EQ '(').REGR                       01660000
+         DC    A(&PARAM(&CTR1))                   RNAME ADDRESS         01680000
+         AGO   .CONT                                                    01700000
+.REGR    AIF   ('&MF' EQ 'L').E3                                        01720000
+.ZEROR   DC    A(0)                               RNAME ADDRESS         01740000
+.CONT    ANOP                                                           01760000
+&CTR     SETA  &CTR+4+&DENQ                                             01780000
+         AGO   .LOOP1                                                   01800000
+.END     ANOP                                                           01820000
+         AIF   ('&UCB' EQ '').ENQ050                               SDS1 01822016
+         AIF   ('&UCB'(1,1) EQ '(').ENQ040                         SDS1 01824016
+         DC    A(&UCB)            UCB PARAMETER                    SDS1 01826016
+         AGO   .ENQ050                                             SDS1 01828016
+.ENQ040  AIF   ('&MF' EQ 'L').E3                                   SDS1 01830016
+         DC    A(0)               UCB PARAMETER                    SDS1 01832016
+.ENQ050  ANOP                                                      SDS1 01834016
+         AIF   ('&MF' NE 'L').NEXT1                                     01840000
+&IHBDEQ  SETB  0                                                        01860000
+&IHBRES  SETB  0                                                   SDS1 01870016
+         MEXIT                                                          01880000
+.NEXT1   ANOP                                                           01900000
+&LABLE   DS    0H                                                  0242 01910015
+&CTR     SETA  1                                                        01920000
+&CTR2    SETA  0                                                        01940000
+.LOOP2   AIF   (&CTR GT &NUMBER).END1                                   01960000
+&CTR1    SETA  &CTR+1                                                   01980000
+&CTR3    SETA  &CTR+2+&DENQ                                             02000000
+&CTR2    SETA  &CTR2+1                                                  02020000
+         AIF   ('&PARAM(&CTR3)' EQ '').NOREGL                           02040000
+         AIF   ('&PARAM(&CTR3)'(1,1) NE '(').NOREGL                     02060000
+&CTR4    SETA  K'&PARAM(&CTR3)-2                                        02080000
+&C       SETC  '&PARAM(&CTR3)'(2,&CTR4)                                 02100000
+         STC   &C,&CTR2.(0,1)                     STORE RNAME LENGTH    02120000
+.NOREGL  ANOP                                                           02140000
+&CTR2    SETA  &CTR2+3                                                  02160000
+         AIF   ('&PARAM(&CTR)'(1,1) NE '(').NOREGQ                      02180000
+&CTR4    SETA  K'&PARAM(&CTR)-2                                         02200000
+&C       SETC  '&PARAM(&CTR)'(2,&CTR4)                                  02220000
+         ST    &C,&CTR2.(0,1)                     STORE QNAME ADDRESS   02240000
+.NOREGQ  ANOP                                                           02260000
+&CTR2    SETA  &CTR2+4                                                  02280000
+         AIF   ('&PARAM(&CTR1)'(1,1) NE '(').NOREGR                     02300000
+&CTR4    SETA  K'&PARAM(&CTR1)-2                                        02320000
+&C       SETC  '&PARAM(&CTR1)'(2,&CTR4)                                 02340000
+         ST    &C,&CTR2.(0,1)                     STORE RNAME ADDRESS   02360000
+.NOREGR  ANOP                                                           02380000
+&CTR2    SETA  &CTR2+4                                                  02400000
+&CTR     SETA  &CTR+4+&DENQ                                             02420000
+         AGO   .LOOP2                                                   02440000
+.END1    AIF   ('&UCB' EQ '').ENQ060                               SDS1 02445016
+         AIF   ('&UCB'(1,1) NE '(').ENQ060                         SDS1 02450016
+&CTR4    SETA  K'&UCB-2                                            SDS1 02455016
+&C       SETC  '&UCB'(2,&CTR4)                                     SDS1 02460016
+         ST    &C,&CTR2.(0,1)     STORE UCB PARAMETER              SDS1 02465016
+.ENQ060  AIF   (&IHBDEQ OR &IHBRES).MEXIT                          SDS1 02470016
+         SVC   56                                                       02480000
+.MEXIT   MEXIT                                                          02500000
+.EROUT   ANOP                                                           02520000
+         AIF   (N'&MF NE 2).E4                                          02540000
+&NAME    IHBINNRA &MF(2)                                                02560000
+&CTR     SETA  1                                                        02580000
+&CTR6    SETA  0                                                        02600000
+&BB(1)   SETB  ('&SMC' EQ '')                                           02620000
+&BB(2)   SETB  ('&RET' EQ '')                                           02640000
+&BB(5)   SETB  ('&UCB' EQ '')                                      SDS1 02650016
+         AIF   ('&PARAM' NE '').LLOOP                                   02660000
+         AIF   (&BB(1) AND &BB(2) AND &BB(5)).ENQ060               SDS1 02680016
+&BB(3)   SETB  1                                                        02700000
+&BB(4)   SETB  1                                                        02720000
+         AIF   (&BB(5)).ENQ065                                     SDS1 02724016
+&BB(4)   SETB  0                                                   SDS1 02728016
+&B(4)    SETB  1                                                   SDS1 02732016
+.ENQ065  ANOP                                                      SDS1 02736016
+&CTR6    SETA  2                                                        02740000
+         AGO   .ENQ080                                             SDS1 02760016
+.LLOOP   AIF   (&CTR GE &NUMBER).ENQ110                            SDS1 02780016
+&CTR1    SETA  &CTR+1                                                   02800000
+&CTR2    SETA  &CTR1+&DENQ                                              02820000
+&CTR3    SETA  &CTR2+1                                                  02840000
+&CTR7    SETA  &CTR3+1                                                  02860000
+         AIF   (&IHBDEQ).SHR                                            02880000
+&BB(3)   SETB  ('&PARAM(&CTR2)' EQ '')                                  02900000
+.SHR     ANOP                                                           02920000
+&BB(4)   SETB  ('&PARAM(&CTR7)' EQ '')                                  02940000
+&CTR6    SETA  &CTR6+1                                                  02960000
+         AIF   ('&PARAM(&CTR3)' EQ '').ECODES                           02980000
+         AIF   ('&PARAM(&CTR3)'(1,1) EQ '(').EREGL                      03000000
+         MVI   &CTR6.(1),&PARAM(&CTR3)        MOVE RNAME LENGTH TO LIST 03020000
+         AGO   .ECODES                                                  03040000
+.EREGL   ANOP                                                           03060000
+&CTR4    SETA  K'&PARAM(&CTR3)-2                                        03080000
+&C       SETC  '&PARAM(&CTR3)'(2,&CTR4)                                 03100000
+         STC   &C,&CTR6.(0,1)                                           03120000
+.ECODES  ANOP                                                           03140000
+&CTR6    SETA  &CTR6+1                                                  03160000
+         AIF   (&BB(1) AND &BB(2) AND &BB(5) AND (&BB(3) OR &IHBDEQ) ANX03180016
+               D &BB(4)).ENQ090                                    SDS1 03200016
+         AIF   (&IHBDEQ).SHRD                                           03220000
+&B(8)    SETB  ('&PARAM(&CTR2)' EQ 'S')                                 03240000
+         AIF   (&B(8) OR &BB(3) OR '&PARAM(&CTR2)' EQ 'E').SHRD         03260000
+         IHBERMAC 157,CODE,&PARAM(&CTR2)                                03280000
+.SHRD    ANOP                                                           03290019
+&BB(4)   SETB  0                                                   SDS1 03304016
+&BB(5)   SETB  0                                                   SDS1 03308016
+         AIF   (&IHBRES).ENQ070                                    SDS1 03312019
+         AIF   ('&PARAM(&CTR7)' EQ '' OR '&PARAM(&CTR7)' EQ 'STEP').ENQX03316019
+               080                                                 SDS1 03320016
+&B(1)    SETB  ('&PARAM(&CTR7)' EQ 'SYSTEMS')                      SDS1 03324016
+&B(4)    SETB  ('&PARAM(&CTR7)' EQ 'SYSTEMS')                      SDS1 03328016
+         AIF   (&B(1)).ENQ080                                      SDS1 03332016
+&B(1)    SETB  ('&PARAM(&CTR7)' EQ 'SYSTEM')                       SDS1 03336016
+         AIF   (&B(1)).ENQ080                                      SDS1 03340016
+         IHBERMAC 157,SYSTEMS,&PARAM(&CTR7)                        SDS1 03344016
+         AGO   .ENQ080                                             SDS1 03348016
+.ENQ070  ANOP                                                      SDS1 03352016
+&B(4)    SETB  1                                                   SDS1 03356016
+.ENQ080  ANOP                                                      SDS1 03360016
+&CTR5    SETA  128*&BB(3)+64*&BB(4)+48*&BB(1)+8*&BB(5)+7*&BB(2)    SDS1 03364016
+         NI    &CTR6.(1),&CTR5                    TURN OFF OPTIONS      03380000
+&CTR5    SETA  128*&B(8)+64*&B(1)+32*&B(2)+16*&B(3)+8*&B(4)+4*&B(5)+2*&X03400016
+               B(6)+&B(7)                                          SDS1 03420016
+         AIF   (&CTR5 EQ 0).ENQ090                                 SDS1 03440016
+         OI    &CTR6.(1),&CTR5                    TURN ON OPTIONS       03460000
+.ENQ090  AIF   ('&PARAM' EQ '').ENQ100                             SDS1 03480016
+&CTR6    SETA  &CTR6+2                                                  03500000
+         AIF   ('&PARAM(&CTR)' EQ '').ERN                               03520000
+         AIF   ('&PARAM(&CTR)'(1,1) EQ '(').EQNREG                      03540000
+         LA    14,&PARAM(&CTR)                    GET QNAME ADDRESS     03560000
+         ST    14,&CTR6.(0,1)                     STORE QNAME ADDRESS   03580000
+         AGO   .ERN                                                     03600000
+.EQNREG  ANOP                                                           03620000
+&CTR4    SETA  K'&PARAM(&CTR)-2                                         03640000
+&C       SETC  '&PARAM(&CTR)'(2,&CTR4)                                  03660000
+         ST    &C,&CTR6.(0,1)                     STORE QNAME ADDRESS   03680000
+.ERN     ANOP                                                           03700000
+&CTR6    SETA  &CTR6+4                                                  03720000
+         AIF   ('&PARAM(&CTR1)' EQ '').EEND                             03740000
+         AIF   ('&PARAM(&CTR1)'(1,1) EQ '(').ERNREG                     03760000
+         LA    14,&PARAM(&CTR1)                   GET RNAME ADDRESS     03780000
+         ST    14,&CTR6.(0,1)                     STORE RNAME ADDRESS   03800000
+         AGO   .EEND                                                    03820000
+.ERNREG  ANOP                                                           03840000
+&CTR4    SETA  K'&PARAM(&CTR1)-2                                        03860000
+&C       SETC  '&PARAM(&CTR1)'(2,&CTR4)                                 03880000
+         ST    &C,&CTR6.(0,1)                     STORE RNAME ADDRESS   03900000
+.EEND    ANOP                                                           03920000
+&CTR6    SETA  &CTR6+4                                                  03940000
+&CTR     SETA  &CTR+4+&DENQ                                             03960000
+         AGO   .LLOOP                                                   03980000
+.ENQ100  ANOP                                                      SDS1 03981016
+&CTR6    SETA  12                                                  SDS1 03982016
+.ENQ110  AIF   ('&UCB' EQ '').ENQ060                               SDS1 03983016
+         AIF   ('&UCB'(1,1) EQ '(').ENQ120                         SDS1 03984016
+         LA    14,&UCB            GET UCB PARAMETER                SDS1 03985016
+         ST    14,&CTR6.(0,1)     STORE UCB PARAMETER              SDS1 03986016
+         AGO   .ENQ060                                             SDS1 03987016
+.ENQ120  ANOP                                                      SDS1 03988016
+&CTR4    SETA  K'&UCB-2                                            SDS1 03989016
+&C       SETC  '&UCB'(2,&CTR4)                                     SDS1 03990016
+         ST    &C,&CTR6.(0,1)     STORE UCB PARAMETER              SDS1 03991016
+         AGO   .ENQ060                                             SDS1 03992016
+.ENQ130  ANOP                                                      SDS1 03993016
+         IHBERMAC 196                                              SDS1 03994016
+&IHBRES  SETB  0                                                   SDS1 03995016
+         MEXIT                                                          03996016
+.E1      IHBERMAC 2                                                     04000000
+&IHBDEQ  SETB  0                                                        04020000
+&IHBRES  SETB  0                                                   SDS1 04030016
+         MEXIT                                                          04040000
+.E2      IHBERMAC  24                                                   04060000
+&IHBDEQ  SETB  0                                                        04080000
+&IHBRES  SETB  0                                                   SDS1 04090016
+         MEXIT                                                          04100000
+.E3      IHBERMAC 69                                                    04120000
+&IHBDEQ  SETB  0                                                        04140000
+&IHBRES  SETB  0                                                   SDS1 04150016
+         MEXIT                                                          04160000
+.E4      IHBERMAC  35,,&MF                                              04180000
+&IHBDEQ  SETB  0                                                        04200000
+&IHBRES  SETB  0                                                   SDS1 04210016
+         MEND                                                           04220000

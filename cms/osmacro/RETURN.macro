@@ -1,0 +1,45 @@
+         MACRO                                                          00020000
+&NAME    RETURN &REG,&PARA,&RC=O                                        00040000
+         LCLA  &A                                                       00060000
+         AIF   ('&NAME' EQ '').GO                                       00080000
+&NAME    DS    0H                                                       00100000
+.GO      AIF   ('&REG' EQ '').CONTA                                     00120000
+         AIF   ('&RC' EQ '(15)').SPECRT                                 00140000
+.COMBACK ANOP                                                           00160000
+&A       SETA  &REG(1)*4+20                                             00180000
+         AIF   (&A LE 75).CONTB                                         00200000
+&A       SETA  &A-64                                                    00220000
+.CONTB   AIF   (N'&REG NE 2).CONTC                                      00240000
+         LM    &REG(1),&REG(2),&A.(13)           RESTORE THE REGISTERS  00260000
+         AGO   .CONTA                                                   00280000
+.SPECRT  AIF   ('&REG(1)' NE '14' AND '&REG(1)' NE '15').COMBACK        00300000
+         AIF   ('&REG(1)' EQ '14' AND N'&REG  EQ 1).COMBACK             00320000
+         AIF   ('&REG(1)' EQ '15' AND N'&REG EQ 1).CONTA                00340000
+         AIF   ('&REG(1)' EQ '14').SKIP                                 00360000
+         AIF   ('&REG(2)' EQ '0').ZTWO                                  00380000
+.LM      LM    0,&REG(2),20(13)                  RESTORE THE REGISTERS  00400000
+         AGO   .CONTA                                                   00420000
+.ZTWO    L     0,20(13,0)                        RESTORE REGISTER ZERO  00440000
+         AGO   .CONTA                                                   00460000
+.SKIP    L     14,12(13,0)                       RESTORE REGISTER 14    00480000
+         AIF   ('&REG(2)' EQ '15').CONTA                                00500000
+         AIF   ('&REG(2)' EQ '0').ZTWO                                  00520000
+         AGO   .LM                                                      00540000
+.CONTC   AIF   (N'&REG NE 1).ERROR1                                     00560000
+         L     &REG(1),&A.(13,0)                 RESTORE REGISTER       00580000
+.CONTA   AIF   ('&PARA' EQ '').CONTD                                    00600000
+         AIF   ('&PARA' NE 'T').ERROR2                                  00620000
+         MVI   12(13),X'FF'                      SET RETURN INDICATION  00640000
+.CONTD   AIF   ('&RC' EQ 'O').CONTE                                     00660000
+         AIF   ('&RC'(1,1) EQ '(').ISAREG                               00680000
+         LA    15,&RC.(0,0)                      LOAD RETURN CODE       00700000
+         AGO   .CONTE                                                   00720000
+.ISAREG  AIF   ('&RC(1)' EQ '15').CONTE                                 00740000
+         IHBERMAC 61,,&RC                                               00760000
+         MEXIT                                                          00780000
+.CONTE   BR    14                                RETURN                 00800000
+         AGO   .END                                                     00820000
+.ERROR1  IHBERMAC 36,,&REG                                              00840000
+         MEXIT                                                          00860000
+.ERROR2  IHBERMAC 37,,&PARA                                             00880000
+.END     MEND                                                           00900000

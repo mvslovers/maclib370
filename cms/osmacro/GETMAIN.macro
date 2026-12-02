@@ -1,0 +1,413 @@
+* */                                                                    00001000
+* GETMAIN: MACRO KEYS(LV,LA,A,SP,BNDRY,BRANCH,MF,RTCD,KEY,RELATED);     00002000
+*          ANS('?'||MACLABEL||'GETMAINP '||MACLIST||MACKEYS||';');      00003000
+*%     END GETMAIN;                                                     00004000
+* %/*                                                                   00005000
+         MACRO                                                          00006000
+&NAME    GETMAIN &MODE,&LV=,&LA=,&A=,&SP=,&MF=I,&HIARCHY=,&BNDRY=,     X00007000
+               &KEY=,&BRANCH=,&RELATED=,&LOC=              *MVS380*     00008000
+*      OS/VS2 RELEASE 4 VERSION -- 10/21/75                             00009000
+         LCLA  &SVCN,&PRG                                               00010000
+         LCLB  &B,&C,&D,&GLBR,&BR,&SPREG,&UNCND,&BND,&L,&V,&CND         00011000
+         LCLB  &RL,&VA,&VB                                 *MVS380*     00012000
+         LCLB  &KEYRG,&LVREG                                            00013000
+         LCLC  &GNAME                                                   00014000
+.*0000000400,012200,013000-013200,016800-017600,026600-026800      LC0A 00015000
+.*    047000                                                       LC0A 00016000
+&GNAME   SETC  'IHB'.'&SYSNDX'                                          00017000
+&PRG     SETA  15                 DEFAULT REGISTER FOR RC AND RU        00018000
+         AIF   ('&MODE' EQ '').NOMODE                                   00019000
+         AIF   ('&MODE'(1,1) NE 'V' AND '&MODE'(1,1) NE 'E' AND        *00020000
+               '&MODE'(1,1) NE 'L' AND '&MODE'(1,1) NE 'R' AND         *00021000
+               '&MODE'(1,1) NE 'P').ERROR7                     @Z30EN9G 00022000
+         AIF   (K'&MODE EQ 1).MODE1    SINGLE CHARACTER MODE?           00023000
+         AIF   ('&MODE'(2,1) NE 'U' AND '&MODE'(2,1) NE 'C').ERROR7     00024000
+.MODE1   ANOP                                                           00025000
+&L       SETB  ('&MODE'(1,1) EQ 'V' OR '&MODE'(1,1) EQ 'L')             00026000
+&V       SETB  ('&MODE'(1,1) EQ 'V')                                    00027000
+         AIF   ('&MODE'(1,1) EQ 'R' OR '&MODE'(1,1) EQ 'P').NOMODE      00028000
+         AIF   (K'&MODE EQ 1).ERROR7                                    00029000
+&CND     SETB  ('&MODE'(2,1) EQ 'C')                                    00030000
+.NOMODE  AIF   ('&BNDRY' EQ '').NOBNDRY                                 00031000
+&BND     SETB  ('&BNDRY' EQ 'PAGE')                                     00032000
+.NOBNDRY AIF   ('&LOC' EQ '').NOLOC                        *MVS380*     00033000
+.*                                                         *MVS380*     00034000
+.*   LOC ADDED FOR THE MVS/380 PROJECT FOR COMPATIBILITY   *MVS380*     00035000
+.*   WITH THE X/A AND LATER VERSIONS OF THE SYSTEM.        *MVS380*     00036000
+.*   BITS ARE (CURRENTLY) IGNORED BY THE SVC 120           *MVS380*     00037000
+.*   INTERCEPT CODE.                                       *MVS380*     00038000
+.*   USE RC/RU, AND LV>=16mb FOR ABOVE THE LINE MEMORY     *MVS380*     00039000
+.*                                                         *MVS380*     00040000
+         AIF   (N'&LOC LE 2).LOCNUGH   TOO MANY OPERANDS?  *MVS380*     00041000
+         IHBERMAC 1012,LOC   TOO MANY OPERANDS             *MVS380*     00042000
+.LOCNUGH AIF   (N'&LOC EQ 1).LOCONE    JUST ONE ?          *MVS380*     00043000
+         AIF   ('&LOC(2)' EQ '').LOCONE  COMMA ONLY?       *MVS380*     00044000
+         AIF   ('&LOC(2)' EQ 'BELOW' AND '&LOC(1)' NE 'EXPLICIT').ERR22 00045000
+         AIF   ('&LOC(2)' EQ 'BELOW').LOCONE  W/EXPLICIT?  *MVS380*     00046000
+&RL      SETB  ('&LOC(2)' EQ 'ANY')    SET OPTION IF SPEC. *MVS380*     00047000
+         AIF   ('&LOC(2)' EQ 'ANY').LOCONE                 *MVS380*     00048000
+.ERR22   IHBERMAC 1007,LOC(2)     INVALID                  *MVS380*     00049000
+         MEXIT ,                                           *MVS380*     00050000
+.LOCONE  AIF   ('&LOC(1)' EQ '' OR '&LOC(1)' EQ 'BELOW').NOLOC 380*     00051000
+&VA      SETB  ('&LOC(1)' EQ 'ANY' OR '&LOC(1)' EQ 'EXPLICIT') 380*     00052000
+&VB      SETB  ('&LOC(1)' EQ 'ANY' OR '&LOC(1)' EQ 'BELOW') MVS380*     00053000
+&RL      SETB  ('&LOC(1)' EQ 'ANY' AND N'&LOC EQ 1)        *MVS380*     00054000
+         AIF   ('&LOC(1)' EQ 'RES' OR '&LOC(1)' EQ 'BELOW').NOLOC       00055000
+         AIF   ('&LOC(1)' EQ 'ANY').NOLOC                  *MVS380*     00056000
+.*  NOTE WE DO NOT CHECK FOR 'EXPLICIT', NOR (,ANY)        *MVS380*     00057000
+         IHBERMAC 1007,LOC(1)                              *MVS380*     00058000
+         MEXIT ,                                           *MVS380*     00059000
+.NOLOC   AIF   ('&KEY' EQ '').SKIP                         *MVS380*     00060000
+         AIF   ('&MODE' NE 'RC' AND '&MODE' NE 'RU').ERRORA             00061000
+         AIF   ('&BRANCH' EQ '').ERRORE                                 00062000
+         AIF   ('&BRANCH' NE 'YES' AND '&BRANCH'(1,1) NE '(').ERRORA    00063000
+         AIF   ('&BRANCH(1)' NE 'YES').ERRORE                           00064000
+         AIF   ('&KEY'(1,1) EQ '(').SKIP                                00065000
+         AIF   (T'&KEY NE 'N').SKIP   CAN'T CHECK EQUATED VALUE         00066000
+         AIF   (&KEY GT 15).ERRORB                                      00067000
+.SKIP    AIF   ('&MF' EQ 'L' AND '&BRANCH' NE '').ERRORC                00068000
+         AIF   ('&BRANCH' EQ '').BRCNT                                  00069000
+         AIF   (N'&BRANCH LT 2).BRSNG                                   00070000
+       AIF   ('&BRANCH(1)' NE 'YES' OR '&BRANCH(2)' NE 'GLOBAL').ERRORD 00071000
+         AIF   ('&BRANCH(2)' EQ 'GLOBAL' AND '&MODE' NE 'RC' AND       *00072000
+               '&MODE' NE 'RU').ERRORF                                  00073000
+&GLBR    SETB  1                                                        00074000
+&BR      SETB  1                                                        00075000
+         AGO   .BRCNT                                                   00076000
+.BRSNG   AIF   ('&BRANCH' NE 'YES').ERRORD                              00077000
+&BR      SETB  1                                                        00078000
+.BRCNT   ANOP                                                           00079000
+&SVCN    SETA  4                                                        00080000
+         AIF   ('&MODE' EQ '' AND '&MF' EQ 'I').ERROR1                  00081000
+         AIF   ('&LV' NE '' AND '&LA' NE '').ERROR5                     00082000
+         AIF   ('&MODE' EQ '').CONT1                                    00083000
+         AIF   ('&MODE'(1,1) EQ 'E' AND '&LA' NE '').ERROR6             00084000
+         AIF   ('&MODE'(1,1) EQ 'R' AND '&LA' NE '').ERROR6             00085000
+         AIF   ('&BNDRY' NE '' AND '&BNDRY' NE 'DBLWD' AND '&BNDRY'    X00086000
+               NE 'PAGE').ERROR10                                       00087000
+         AIF   ('&BNDRY' EQ 'PAGE' AND '&MODE' EQ 'R').ERR10A           00088000
+         AIF   ('&MODE'(1,1) EQ 'L' AND '&LV' NE '').ERROR4             00089000
+         AIF   ('&MODE'(1,1) EQ 'V' AND '&LV' NE '').ERROR4             00090000
+         AIF   ('&HIARCHY' EQ '' OR '&HIARCHY' EQ '0' OR '&HIARCHY' EQ X00091000
+               '1').CONT1                                               00092000
+         IHBERMAC 195                                                   00093000
+         MEXIT                                                          00094000
+.CONT1   AIF   ('&MF' EQ 'L').LROUT                                     00095000
+         AIF   ('&MF' EQ 'I').IROUT                                     00096000
+         AIF   (N'&MF LE 1).ERROR2                                      00097000
+         AIF   ('&MF(1)' NE 'E').ERROR2                                 00098000
+&NAME    IHBINNRA &MF(2)                                                00099000
+         AIF   ('&LV' EQ '').CONTB                                      00100000
+         AIF   ('&LV'(1,1) EQ '(').ISAREG                               00101000
+         AIF   (T'&LV NE 'N').CONTBB                                    00102000
+         AIF   (&LV LE 4095).CONTAA                                     00103000
+.CONTBB  CNOP  0,4                                                      00104000
+         B     *+8                               BRANCH AROUND LENGTH   00105000
+         DC    A(&LV)                            LENGTH                 00106000
+         MVC   0(4,1),*-4                        MOVE LENGTH INTO LIST  00107000
+         AGO   .CONTB                                                   00108000
+.CONTAA  LA    14,&LV.(0,0)                      PICK UP LENGTH         00109000
+         ST    14,0(0,1)                         STORE INTO LIST        00110000
+         AGO   .CONTB                                                   00111000
+.ISAREG  ST    &LV(1),0(0,1)                     STORE LENGTH INTO LIST 00112000
+.CONTB   AIF   ('&LA' EQ '').CONTD                                      00113000
+         AIF   ('&LA'(1,1) EQ '(').ISAREGA                              00114000
+         LA    14,&LA                            PICK UP LIST ADDRESS   00115000
+         ST    14,0(0,1)                         STORE INTO PARAM LIST  00116000
+         AGO   .CONTD                                                   00117000
+.ISAREGA ST    &LA(1),0(0,1)                     STORE LA IN PARAM LIST 00118000
+.CONTD   AIF   ('&MODE' EQ '' AND '&BNDRY' EQ '').CONTE                 00119000
+         MVI   8(1),B'&L&V&CND&BND.0000'         SET MODE / BNDRY FLGS  00120000
+.CONTE   AIF   ('&A' EQ '').CONTI                                       00121000
+         AIF   ('&A'(1,1) EQ '(').ISAREGB                               00122000
+         LA    14,&A                             LOAD AREA LIST ADDRESS 00123000
+         ST    14,4(0,1)                         STORE INTO PARAM LIST  00124000
+         AGO   .CONTI                                                   00125000
+.ISAREGB ST    &A(1),4(1,0)                      STORE INTO PARAM LIST  00126000
+.CONTI   AIF   ('&SP' EQ '').FINI                                       00127000
+         AIF   ('&SP'(1,1) EQ '(').ISAREGC                              00128000
+         MVI   9(1),&SP                          MOVE IN SUBPOOL VALUE  00129000
+         AGO   .FINI                                                    00130000
+.ISAREGC STC   &SP(1),9(1,0)                     STORE SUBPOOL VALUE    00131000
+         AGO   .FINI                                                    00132000
+.LROUT   AIF   ('&LV' EQ  '').CONTJ                                     00133000
+         AIF   ('&LV'(1,1) EQ '(').ERROR3                               00134000
+&NAME    DC    A(&LV)                            LENGTH                 00135000
+         AGO   .CONTLL                                                  00136000
+.CONTJ   AIF   ('&LA' EQ '').CONTK                                      00137000
+         AIF   ('&LA'(1,1) EQ '(').ERROR3                               00138000
+&NAME    DC    A(&LA)                            ADDR. OF LENGTH LIST   00139000
+         AGO   .CONTLL                                                  00140000
+.CONTK   ANOP                                                           00141000
+&NAME    DC   A(0)                               LA OR LU               00142000
+.CONTLL  AIF   ('&A' EQ '').CONTM                                       00143000
+         AIF   ('&A'(1,1) EQ '(').ERROR3                                00144000
+         DC    A(&A)                             ADDR. OF ADDR. LIST    00145000
+         AGO   .CONTN                                                   00146000
+.CONTM   DC    A(0)                              ADDR. OF ADDR. LIST    00147000
+.CONTN   DC    BL1'&L&V&CND&BND.0000'            MODE AND OPTION FLAGS  00148000
+         AIF   ('&SP' EQ '').CONTU                                      00149000
+         AIF   ('&SP'(1,1) EQ '(').ERROR3                               00150000
+         DC    AL1(&SP)                          SUBPOOL VALUE          00151000
+         AGO   .FINISH                                                  00152000
+.CONTU   DC    AL1(0)                            SUBPOOL VALUE          00153000
+.FINISH  MEXIT                                                          00154000
+.IROUT   AIF   ('&MODE'(1,1) EQ 'R').RROUT                              00155000
+         AIF   ('&MODE'(1,1) EQ 'P').PROUT                     @Z30EN9G 00156000
+         AIF   ('&LV' EQ '' AND '&LA' EQ '').ERROR8                     00157000
+         CNOP  0,4                                                      00158000
+&NAME    BAL   1,*+14                            BRANCH AROUND LIST     00159000
+         AIF   ('&LV' EQ '').CNTA                                       00160000
+         AIF   ('&LV'(1,1) EQ '(').CNTB                                 00161000
+         DC    A(&LV)                            LENGTH                 00162000
+         AGO   .CNTC                                                    00163000
+.CNTB    DC    A(0)                              LENGTH                 00164000
+&B       SETB  1                                                        00165000
+         AGO   .CNTC                                                    00166000
+.CNTA    AIF   ('&LA'(1,1) EQ '(').CNTD                                 00167000
+         DC    A(&LA)                            ADDR. OF LENGTH LIST   00168000
+         AGO   .CNTC                                                    00169000
+.CNTD    DC    A(0)                              ADDR. OF LENGTH LIST   00170000
+&C       SETB  1                                                        00171000
+.CNTC    AIF   ('&A' EQ '').ERROR8                                      00172000
+         AIF   ('&A'(1,1) EQ '(').CNTE                                  00173000
+         DC    A(&A)                  ADDR. OF ADDR. LIST               00174000
+         AGO   .CNTF                                                    00175000
+.CNTE    DC    A(0)                              ADDR. OF ADDR. LIST    00176000
+&D       SETB  1                                                        00177000
+.CNTF    DC    BL1'&L&V&CND&BND.0000'            MODE AND OPTION FLAGS  00178000
+         AIF   ('&SP' EQ '').CNTL                                       00179000
+         AIF   ('&SP'(1,1) EQ '(').ISAREGQ                              00180000
+         DC    AL1(&SP)                          SUBPOOL VALUE          00181000
+         AGO   .CNTM                                                    00182000
+.ISAREGQ DC    AL1(0)                            SUBPOOL VALUE          00183000
+         STC   &SP(1),9(0,1)                     STORE SP INTO LIST     00184000
+         AGO   .CNTM                                                    00185000
+.CNTL    DC    AL1(0)                            SUBPOOL VALUE          00186000
+.CNTM    AIF   (NOT &B).CNTN                                            00187000
+         ST    &LV(1),0(0,1)                     STORE LENGTH INTO LIST 00188000
+         AGO   .CNTO                                                    00189000
+.CNTN    AIF   (NOT &C).CNTO                                            00190000
+         ST    &LA(1),0(0,1)                     STORE LA INTO LIST     00191000
+.CNTO    AIF   (NOT &D).FINI                                            00192000
+         ST    &A(1),4(0,1)                      STORE INTO PARAM LIST  00193000
+         AGO   .FINI                                                    00194000
+.PROUT   ANOP                                                  @Z30EN9G 00195000
+         AIF   ('&SP' EQ '').ERROR8                            @Z30EN9G 00196000
+         AIF   ('&BRANCH' EQ '').ERROR8                        @Z30EN9G 00197000
+         AGO   .PROUT1                                         @Z30EN9G 00198000
+.*       R-FORM GETMAIN (REGMAIN) OR RC OR RU FORMS                     00199000
+.RROUT   AIF   ('&A' NE '').ERROR9                                      00200000
+         AIF   ('&LV' EQ '').ERROR8                                     00201000
+         AIF   (K'&MODE EQ 2).NREGM                                     00202000
+&SVCN    SETA  10                                                       00203000
+         AIF   ('&LV'(1,1) EQ '(').ISARGA                               00204000
+         AIF   ('&SP' EQ '').CTUA                                       00205000
+.PROUT1  ANOP                                                  @Z30EN9G 00206000
+         AIF   ('&SP'(1,1) EQ '(').ISARGB                               00207000
+         CNOP  0,4                                                      00208000
+         AIF   ('&MODE' EQ 'P').PMODE                          @Z30EN9G 00209000
+&NAME    BAL   1,*+8                             BRANCH AROUND SP+LV    00210000
+         DC    AL1(&SP)                          SUBPOOL VALUE          00211000
+         DC    AL3(&LV)                          LENGTH                 00212000
+         L     0,0(0,1)                          LOAD SP AND LV         00213000
+         AGO   .FINI                                                    00214000
+.PMODE   ANOP                                                  @Z30EN9G 00215000
+&NAME    LA    0,&SP.(0,0)      PICK UP SUBPOOL                @Z30EN9G 00216000
+         SLL   0,24(0)          SHIFT TO HIGH-ORDER BYTE       @Z30EN9G 00217000
+         BAL   1,*+4            INDICATE GETMAIN               @Z30EN9G 00218000
+         AGO   .FINI                                           @Z30EN9G 00219000
+.CTUA    AIF   (T'&LV NE 'N').CTUAA                                     00220000
+         AIF   (&LV LE 4095).CONTCC                                     00221000
+.CTUAA   CNOP  0,4                                                      00222000
+&NAME    BAL   1,*+8                             BRANCH AROUND LENGTH   00223000
+         DC    A(&LV)                            LENGTH                 00224000
+         L     0,0(0,1)                          LOAD LENGTH            00225000
+         AGO   .FINI                                                    00226000
+.CONTCC  ANOP                                                           00227000
+&NAME    LA    0,&LV.(0,0)                       LOAD LENGTH            00228000
+         AGO   .NOP2                                                    00229000
+.ISARGB  AIF   ('&MODE' EQ 'P').PMODE2                         @Z30EN9G 00230000
+         AIF   (T'&LV NE 'N').CONTFF                           @Z30EN9G 00231000
+         AIF   (&LV LE 4095).CONTEE                                     00232000
+.CONTFF  CNOP  0,4                                                      00233000
+&NAME    BAL   1,*+8                             BRANCH AROUND LENGTH   00234000
+         DC    A(&LV)                            LENGTH                 00235000
+         LR    0,&SP(1)                          PICK UP SUBPOOL        00236000
+         SLL   0,24(0)                           SHIFT TO HI-ORDER BYTE 00237000
+         O     0,0(0,1)                          PACK SP AND LV         00238000
+         AGO   .FINI                                                    00239000
+.PMODE2  ANOP                                                  @Z30EN9G 00240000
+         AIF   ('&SP(1)' EQ '0').PMODE3                        @Z30EN9G 00241000
+&NAME    LR    0,&SP(1)         PICK UP SUBPOOL                @Z30EN9G 00242000
+         CNOP  0,4                                             @Z30EN9G 00243000
+         SLL   0,24(0)          SHIFT TO HIGH-ORDER BYTE       @Z30EN9G 00244000
+         BAL   1,*+4            INDICATE GETMAIN               @Z30EN9G 00245000
+         AGO   .FINI                                           @Z30EN9G 00246000
+.PMODE3  ANOP                                                  @Z30EN9G 00247000
+         CNOP  0,4                                             @Z30EN9G 00248000
+&NAME    SLL   0,24(0)          SHIFT SUBPOOL TO HIGH-BYTE     @Z30EN9G 00249000
+         BAL   1,*+4            INDICATE GETMAIN               @Z30EN9G 00250000
+         AGO   .FINI                                           @Z30EN9G 00251000
+.CONTEE  ANOP                                                           00252000
+&NAME    LR    0,&SP(1)                          PICK UP SUBPOOL        00253000
+         SLL   0,24(0)                           SHIFT TO HI-ORDER BYTE 00254000
+         LA    1,&LV.(0,0)                       LOAD LENGTH            00255000
+         OR    0,1                               PACK SP AND LV         00256000
+         AGO   .NOP2                                                    00257000
+.ISARGA  AIF   ('&LV(1)' EQ '0').ZEROUT                                 00258000
+         AIF   ('&SP' EQ '').CTUB                                       00259000
+         AIF   ('&SP'(1,1) EQ '(').ISARGC                               00260000
+&NAME    LA    0,&SP.(0,0)                       PICK UP SUBPOOL        00261000
+.NOP1    SLL   0,24(0)                           SHIFT TO HI-ORDER BYTE 00262000
+         OR    0,&LV(1)                          PACK SP AND LV         00263000
+.NOP2    BAL   1,*+4                             INDICATE GETMAIN       00264000
+         AGO   .FINI                                                    00265000
+.CTUB    ANOP                                                           00266000
+&NAME    LR    0,&LV(1)                          LOAD LENGTH            00267000
+         AGO   .NOP2                                                    00268000
+.ISARGC  ANOP                                                           00269000
+&NAME    LR    0,&SP(1)                          PICK UP SUBPOOL        00270000
+         AGO   .NOP1                                                    00271000
+.ZEROUT  AIF   ('&SP' NE '').ERROR0                                     00272000
+&NAME    BAL   1,*+4                             INDICATE GETMAIN       00273000
+         AGO   .FINI                                                    00274000
+.NREGM   ANOP    RC AND RU FORMS OF GETMAIN                             00275000
+&SVCN    SETA  120                                                      00276000
+&UNCND   SETB  ('&MODE' EQ 'RU')  CONDITIONAL REQUEST FLAG              00277000
+         AIF   (NOT &BR).COND     CHECK FOR BRANCH ENTRY TO GETMAIN     00278000
+&PRG     SETA  3                  SET PARAMETER REG FOR BRANCH ENTRY    00279000
+.COND    AIF   ('&SP' EQ '').CREG1                                      00280000
+&SPREG   SETB  ('&SP'(1,1) EQ '(')                                      00281000
+.CREG1   AIF   ('&KEY' EQ '').CREG01                                    00282000
+&KEYRG   SETB  ('&KEY'(1,1) EQ '(')                                     00283000
+.CREG01  ANOP                                                           00284000
+&LVREG   SETB  ('&LV'(1,1) EQ '(')                                      00285000
+&B       SETB  (&SPREG AND &KEYRG)                                      00286000
+         CNOP  0,4                                                      00287000
+&NAME    B     *+12-4*&LVREG-2*&B                BRANCH AROUND DATA     00288000
+         AIF   (&LVREG).CREG11                                          00289000
+         DC    A(&LV)                            LENGTH                 00290000
+.CREG11  ANOP                                                           00291000
+&GNAME.F DC    AL1(0)                            RESERVED               00292000
+         AIF   ('&KEY' EQ '').CREG1A             KEY OMITTED ?          00293000
+         AIF   (&KEYRG).CREG1B                   KEY IN REGISTER?       00294000
+         DC    AL1(&KEY*16)                      STORAGE KEY            00295000
+         AGO   .CREG1B                                                  00296000
+.CREG1A  DC    AL1(0)                            RESERVED               00297000
+.CREG1B  AIF   ('&SP' EQ '').SPNULL1             SUBPOOL OMITTED?       00298000
+         AIF   (&SPREG).CREG1C                   SUBPOOL IN REGISTER?   00299000
+         DC    AL1(&SP)                          SUBPOOL                00300000
+         AGO   .CREG1C                                                  00301000
+.CREG1E  AIF   ('&LV(1)' EQ '0').CREG1D                        @ZA07133 00302000
+         LR    0,&LV(1)                          LOAD LENGTH   @ZA07133 00303000
+         AGO   .CREG1D                                         @ZA07133 00304000
+.SPNULL1 DC    AL1(0)                            SUBPOOL                00305000
+.CREG1C  DC    BL1'0&RL&VA&VB.0&BND&UNCND.0'     MODE BYTE *MVS380*     00306000
+         AIF   (&LVREG).CREG1E                                 @ZA07133 00307000
+         L     0,*-8+2*&B                        LOAD LENGTH            00308000
+.CREG1D  AIF   (&KEYRG OR &SPREG).KORSREG                               00309000
+.*       NEITHER KEY OR SP IS A REGISTER.                               00310000
+         L     &PRG.,&GNAME.F                    LOAD GETMAIN PARMS     00311000
+         AGO   .LVCHK                                                   00312000
+.*       EITHER KEY OR SP IS A REGISTER.                                00313000
+.KORSREG AIF   (&KEYRG AND &SPREG).BOTHREG                              00314000
+.*       ONLY ONE OF THEM IS A REGISTER                                 00315000
+         AIF   (NOT &SPREG).KEYREG                                      00316000
+.*       ONLY SP IS A REGISTER                                          00317000
+         AIF   ('&SP(1)' EQ '&PRG').SPINPRG                             00318000
+.*       SP IS NOT IN THE PREFERRED PARM REG.                           00319000
+         LR    &PRG.,&SP(1)                      OBTAIN SUBPOOL ID      00320000
+.SPINPRG SLL   &PRG.,8(0)                 MOVE SUBPOOL TO BYTE 2 YM1995 00321000
+         ICM   &PRG.,13,&GNAME.F                 ADD REMAINING PARMS    00322000
+         AGO   .LVCHK                                                   00323000
+.* ONLY KEY IS A REGISTER                                               00324000
+.KEYREG  AIF   ('&KEY(1)' EQ '&PRG').KYINPRG                            00325000
+.*       KEY IS NOT IN THE PREFERRED REGISTER                           00326000
+         LR    &PRG.,&KEY(1)                     GET STORAGE KEY        00327000
+.KYINPRG SLL   &PRG.,16(0)                   SHIFT KEY TO BYTE 1 YM1995 00328000
+         ICM   &PRG.,11,&GNAME.F                 ADD REMAINING PARMS    00329000
+         AGO      .LVCHK                                                00330000
+.*       BOTH KEY AND SP ARE IN REGISTERS                               00331000
+.BOTHREG AIF   ('&KEY(1)' NE '&SP(1)').NOTSAME                          00332000
+.*       BOTH KEY AND SP ARE IN THE SAME REGISTER.                      00333000
+         AIF   ('&KEY(1)' EQ '&PRG').BOTHPRG                            00334000
+.*       THE COMMON REGISTER IS NOT THE PREFERRED PARM REGISTER.        00335000
+         LR    &PRG.,&KEY(1)                     GET STORAGE KEY        00336000
+.BOTHPRG ICM   &PRG.,9,&GNAME.F                  ADD REMAINING PARMS    00337000
+         AGO   .LVCHK                                                   00338000
+.* BOTH ARE IN REGISTERS, BUT THEY ARE DIFFERENT REGISTERS.             00339000
+.NOTSAME AIF   ('&KEY(1)' EQ '&PRG' OR '&SP(1)' EQ '&PRG').PRGIS1       00340000
+.*       NEITHER REGISTER IS THE PREFERRED PARM REGISTER.               00341000
+         LR    &PRG.,&KEY(1)                     GET STORAGE KEY        00342000
+.ADDSP   SLL   &PRG.,8(0)                  SHIFT KEY OVER FOR SP YM1995 00343000
+         OR    &PRG.,&SP(1)                      ADD SUBPOOL NUMBER     00344000
+         SLL   &PRG.,8(0)                 MOVE PAIR TO BYTES 1-2 YM1995 00345000
+         AGO   .BOTHPRG                                                 00346000
+.PRGIS1  AIF   ('&KEY(1)' EQ '&PRG').ADDSP                              00347000
+.*       SP IN IN THE PREFERRED PARM REGISTER.                          00348000
+         SLL   &PRG.,8(0)                 MOVE SUBPOOL TO BYTE 2 YM1995 00349000
+         SLL   &KEY(1),16(0)                 SHIFT KEY TO BYTE 1 YM1995 00350000
+         OR    &PRG.,&KEY(1)                     COMBINE KEY & SP       00351000
+         AGO   .BOTHPRG                                                 00352000
+.LVCHK   ANOP                                                  @ZA07133 00353000
+.FINI    AIF   ('&MODE' NE 'RC' AND '&MODE' NE 'RU').FINI1              00354000
+         SR    1,1                               ZERO RESERVED REG 1    00355000
+.FINI1   AIF   (&BR).SETBE                    TEST FOR BRANCH=YES       00356000
+         SVC   &SVCN                             ISSUE GETMAIN SVC      00357000
+         MEXIT                                                          00358000
+.SETBE   L     15,CVTPTR(0,0)                    LOAD THE CVT ADDRESS   00359000
+         AIF   ('&MODE' EQ 'P').CBBE                           @Z30EN9G 00360000
+         AIF   (&SVCN EQ 120).CRBE                                      00361000
+         AIF   (&SVCN EQ 10).RMBE                                       00362000
+         L     15,CVTGMBR-CVTMAP(0,15)           GETMAIN ENTRY ADDRESS  00363000
+         AGO   .SBE                                                     00364000
+.CBBE    ANOP                                                  @Z30EN9G 00365000
+         L     15,CVTCBBR-CVTMAP(0,15)  GETMAIN ENTRY ADDRESS  @Z30EN9G 00366000
+         AGO   .SBE                                            @Z30EN9G 00367000
+.RMBE    L     15,CVTRMBR-CVTMAP(0,15)           GETMAIN ENTRY ADDRESS  00368000
+         AGO   .SBE                                                     00369000
+.CRBE    AIF   (&GLBR).GLBE   GLOBAL BRANCH ENTRY?                      00370000
+         L     15,CVTCRMN-CVTMAP(0,15)           GETMAIN ENTRY ADDRESS  00371000
+         AGO   .SBE                                                     00372000
+.GLBE    L     4,CVTSPSA-CVTMAP(0,15)            SAVE AREA VECTOR       00373000
+         L     4,WSAGGMFM-WSAG(0,4)              GLOBAL SAVE AREA ADDR  00374000
+         L     15,CVTGLMN-CVTMAP(0,15)           GLBRANCH ENTRY ADDR    00375000
+.SBE     BALR  14,15                             BRANCH TO GETMAIN      00376000
+         MEXIT                                                          00377000
+.ERROR0  IHBERMAC 92                                                    00378000
+         MEXIT                                                          00379000
+.ERROR1  IHBERMAC 17                                                    00380000
+         MEXIT                                                          00381000
+.ERROR2  IHBERMAC 1001,MF,&MF                                           00382000
+         MEXIT                                                          00383000
+.ERROR3  IHBERMAC 69                                                    00384000
+         MEXIT                                                          00385000
+.ERROR4  IHBERMAC 89                                                    00386000
+         MEXIT                                                          00387000
+.ERROR5  IHBERMAC 91                                                    00388000
+         MEXIT                                                          00389000
+.ERROR6  IHBERMAC 90                                                    00390000
+         MEXIT                                                          00391000
+.ERROR7  IHBERMAC 1001,MODE,&MODE                                       00392000
+         MEXIT                                                          00393000
+.ERROR8  IHBERMAC 01                                                    00394000
+         MEXIT                                                          00395000
+.ERROR9  IHBERMAC 93                                                    00396000
+         MEXIT                                                          00397000
+.ERROR10 IHBERMAC 1014,BNDRY                                            00398000
+         MEXIT                                                          00399000
+.ERR10A  IHBERMAC 1020,&BNDRY,&MODE                                     00400000
+         MEXIT                                                          00401000
+.ERRORA  IHBERMAC 1020,KEY,&MODE                                        00402000
+         MEXIT                                                          00403000
+.ERRORB  IHBERMAC 1001,KEY,&KEY                                         00404000
+         MEXIT                                                          00405000
+.ERRORC  IHBERMAC 1020,BRANCH,''MF=L''                                  00406000
+         MEXIT                                                          00407000
+.ERRORD  IHBERMAC 1001,BRANCH,&BRANCH                                   00408000
+         MEXIT                                                          00409000
+.ERRORE  IHBERMAC 1020,KEY,''BRANCH=''&BRANCH                           00410000
+         MEXIT                                                          00411000
+.ERRORF  IHBERMAC 1020,&BRANCH(2),&MODE                                 00412000
+         MEND                                                           00413000

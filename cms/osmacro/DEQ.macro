@@ -1,0 +1,38 @@
+         MACRO                                                          02000016
+&NAME    DEQ   &PARAM,&RMC=,&RET=,&UCB=,&MF=I                           04000016
+         GBLB  &IHBDEQ                                             SDS1 06000016
+.*0460 000000-999999                                               SDS1 07000016
+&IHBDEQ  SETB  1                                                   SDS1 08000016
+         AIF   ('&RMC' EQ '' AND '&RET' EQ '' AND '&UCB' EQ '').DEQ010  10000016
+         AIF   ('&RMC' EQ '' AND '&RET' EQ '').DEQ020              SDS1 12000016
+         AIF   ('&RMC' EQ '' AND '&UCB' EQ '').DEQ030              SDS1 14000016
+         AIF   ('&RET' EQ '' AND '&UCB' EQ '').DEQ040              SDS1 16000016
+         AIF   ('&RMC' EQ '').DEQ050                               SDS1 18000016
+         AIF   ('&RET' EQ '').DEQ060                               SDS1 20000016
+         AIF   ('&UCB' EQ '').DEQ070                               SDS1 22000016
+&NAME    ENQ   &PARAM,SMC=&RMC,RET=&RET,UCB=&UCB,MF=&MF                 24000016
+         AGO   .DEQ080                                             SDS1 26000016
+.DEQ010  ANOP                                                      SDS1 28000016
+&NAME    ENQ   &PARAM,MF=&MF                                            30000016
+         AGO   .DEQ080                                             SDS1 32000016
+.DEQ020  ANOP                                                      SDS1 34000016
+&NAME    ENQ   &PARAM,UCB=&UCB,MF=&MF                                   36000016
+         AGO   .DEQ080                                             SDS1 38000016
+.DEQ030  ANOP                                                      SDS1 40000016
+&NAME    ENQ   &PARAM,RET=&RET,MF=&MF                                   42000016
+         AGO   .DEQ080                                             SDS1 44000016
+.DEQ040  ANOP                                                      SDS1 46000016
+&NAME    ENQ   &PARAM,SMC=&RMC,MF=&MF                                   48000016
+         AGO   .DEQ080                                             SDS1 50000016
+.DEQ050  ANOP                                                      SDS1 52000016
+&NAME    ENQ   &PARAM,RET=&RET,UCB=&UCB,MF=&MF                          54000016
+         AGO   .DEQ080                                             SDS1 56000016
+.DEQ060  ANOP                                                      SDS1 58000016
+&NAME    ENQ   &PARAM,SMC=&RMC,UCB=&UCB,MF=&MF                          60000016
+         AGO   .DEQ080                                             SDS1 62000016
+.DEQ070  ANOP                                                      SDS1 64000016
+&NAME    ENQ   &PARAM,SMC=&RMC,RET=&RET,MF=&MF                          66000016
+.DEQ080  AIF   (NOT(&IHBDEQ)).DEQ090                               SDS1 68000016
+&IHBDEQ  SETB  0                                                   SDS1 70000016
+         SVC   48                                                  SDS1 72000016
+.DEQ090  MEND                                                           74000016

@@ -1,0 +1,33 @@
+         MACRO                                                          00020000
+&NAME    CHAP  &VALUE,&TCB                                              00040000
+         LCLA  &K                                                 MO19  00045019
+         LCLC  &NUM                                               MO19  00050019
+.*    001400,001800,002000,002400,002600                          MO19  00055019
+         AIF   ('&VALUE' EQ '').E1                                      00060000
+         AIF   ('&TCB' EQ '' OR '&TCB' EQ '''S''').SR                   00080000
+&NAME    IHBINNRA &TCB                                                  00100000
+.CONT    AIF   ('&VALUE'(1,1) EQ '(').REG                               00120000
+         AIF   ('&VALUE'(1,1) EQ '+' OR '&VALUE'(1,1) EQ '-').SIGN      00160000
+         AIF   ('&VALUE'(1,1) GE '0' AND '&VALUE'(1,1) LE '9').NUM MO19 00164019
+         B     *+6                                                      00168019
+         DC    AL2(&VALUE)                       DELTA VALUE            00172019
+         LH    0,*-2                             LOAD VALUE             00176019
+         AGO   .SVC                                                MO19 00180019
+.NUM     ANOP                                                      MO19 00184019
+         LA    0,&VALUE                          LOAD VALUE             00190019
+         AGO   .SVC                                                     00220000
+.SIGN    ANOP                                                     MO19  00228019
+&K       SETA  K'&VALUE-1                                         MO19  00236019
+&NUM     SETC  '&VALUE'(2,&K)                                     MO19  00244019
+         LA    0,&NUM                            LOAD VALUE             00252019
+         AIF   ('&VALUE'(1,1) EQ '+').SVC                         MO19  00260019
+         LNR   0,0                               LOAD NEGATIVE VALUE    00268019
+         AGO   .SVC                                                     00280000
+.REG     IHBINNRA ,&VALUE                                               00300000
+.SVC     SVC   44                                ISSUE CHAP SVC         00320000
+         MEXIT                                                          00340000
+.SR      ANOP                                                           00360000
+&NAME    SR    1,1                               NO SUBTASK TCBLOC      00380000
+         AGO   .CONT                                                    00400000
+.E1      IHBERMAC 15,312                                                00420000
+         MEND                                                           00440000
