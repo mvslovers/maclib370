@@ -1,5 +1,7 @@
-# Build and check the packages on every PR and push to main (#3); release.yml
-# calls it with the tag's version.
+# Build and check the packages on every PR and push to main and next (#3, #12);
+# release.yml calls it with the tag's version.  next is the integration branch
+# for 2.0.0 and builds on push so the merge result is checked, not only the
+# head of each PR.
 #
 #   verify   tools/extract.py --verify: every member against MANIFEST.tsv
 #   package  tools/package.py (fails on a name both libraries carry, compared
@@ -12,7 +14,7 @@ name: Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, next]
   pull_request:
   workflow_call:
     inputs:
