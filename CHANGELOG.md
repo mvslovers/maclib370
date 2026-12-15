@@ -27,7 +27,8 @@ to the tooling alone is a patch.
 - `tools/smoke.sh` assembles `test/cms/hello.assemble` (`SAVE`, `WRTERM`,
   `RETURN`) against `cms/macros` and compares the object with the TEXT deck
   the guest's ASSEMBLE wrote (`test/cms/hello.text`): identical but for the
-  assembler identification in columns 33-47 of the END card.
+  assembler identification, version and assembly date in columns 33-52 of the
+  END card.
 
 ### Changed
 - **Layout per system (#9).** `maclib/` and `amodgen/` moved to
