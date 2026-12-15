@@ -135,9 +135,9 @@ goes into this table.
 deck. `tools/smoke.sh` assembles the same source with `as370` against this
 directory's `cms/macros` as installed (`-I`, and `-mcms` with the packaged
 tree) and compares the object card by card with `test/cms/cmpdeck.py`: six of
-the seven cards are identical; the `END` card differs in columns 33-47 only,
-where each assembler puts its own identification (the guest's `15741SC103`
-and release date, `as370`'s `ASM370`). The control, the same program against
+the seven cards are identical; the `END` card differs in columns 33-52 only,
+where each assembler puts its own identification, version and the date of the
+assembly (the guest's `15741SC103` 0201, `as370`'s `ASM370` 0100). The control, the same program against
 `mvs/macros`, must fail: MVS's `SAVE` does not know CMS's `SAVE` operands.
 
 ## Reproduction
